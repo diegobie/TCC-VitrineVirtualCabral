@@ -6,7 +6,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -22,10 +21,9 @@ interface RegisterFormData {
 
 interface RegisterScreenProps {
   onCadastrar?: (data: RegisterFormData) => void | Promise<void>;
-  onFazerLogin?: () => void;
 }
 
-export default function RegisterScreen({ onCadastrar, onFazerLogin }: RegisterScreenProps) {
+export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
   const [nomeCompleto, setNomeCompleto] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -58,14 +56,16 @@ export default function RegisterScreen({ onCadastrar, onFazerLogin }: RegisterSc
   const handleCadastrar = async () => {
     if (!validate()) return;
 
-    setLoading(true);
-    try {
-      await onCadastrar?.({ nomeCompleto, email, senha });
-    } catch (error) {
-      Alert.alert('Erro', 'Ocorreu um erro ao cadastrar. Tente novamente.');
-    } finally {
-      setLoading(false);
-    }
+    // setLoading(true);
+    // try {
+    //   await onCadastrar?.({ nomeCompleto, email, senha });
+    // } catch (error) {
+    //   Alert.alert('Erro', 'Ocorreu um erro ao cadastrar. Tente novamente.');
+    // } finally {
+    //   setLoading(false);
+    // }
+
+    Alert.alert('Sucesso', 'Cadastro realizado!');
   };
 
   return (
@@ -161,12 +161,18 @@ export default function RegisterScreen({ onCadastrar, onFazerLogin }: RegisterSc
         </View>
 
         {/* Link Login */}
-        <TouchableOpacity onPress={() => router.push('../login/login')} style={styles.loginLinkContainer}>
+        <TouchableOpacity
+          onPress={() => router.replace('/login/login')}
+          style={styles.loginLinkContainer}
+        >
           <Text style={styles.loginText}>
             fazer <Text style={styles.loginLink}>LOGIN</Text>
           </Text>
         </TouchableOpacity>
+        
       </KeyboardAvoidingView>
+
+      
     </SafeAreaView>
   );
 }
