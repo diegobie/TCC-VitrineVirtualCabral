@@ -1,8 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 //import Login from './src/pages/cadastro/cadastro';
-import RegisterScreen from './src/app/cadastro/cadastro';
-import LoginScreen from './src/app/login/login';
+import RegisterScreen from './src/app/usuario/cadastro/cadastro';
+import LoginScreen from './src/app/usuario/login/login';
 
 export default function App() {
   return (
