@@ -9,7 +9,7 @@ import {
   Image,
 } from 'react-native';
 
-import { styles, COLORS } from './styles_inicial';
+import { styles, COLORS } from './styles_home';
 
 interface Restaurant {
   id: string;
