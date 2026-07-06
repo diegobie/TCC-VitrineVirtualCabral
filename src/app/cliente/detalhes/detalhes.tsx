@@ -1,17 +1,3 @@
-/**
- * detalhes.tsx
- *
- * Versão React Native (Expo) da tela de detalhes do restaurante.
- *
- * Ícones: @expo/vector-icons já vem incluso no Expo, não precisa instalar
- * nada a mais (resolve o "Cannot find module 'lucide-react'", que é uma
- * lib feita para web/React, não para React Native).
- *
- * Cole este conteúdo no lugar do seu arquivo src/app/detalhes/detalhes.tsx.
- * O types.ts continua exatamente o mesmo, ele não muda entre web e RN.
- */
-
-import React from "react";
 import {
   View,
   Text,
@@ -20,7 +6,9 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
+
 import { Feather, AntDesign } from "@expo/vector-icons";
+
 import {
   TelaDetalhesProps,
   DEFAULT_RESTAURANT,

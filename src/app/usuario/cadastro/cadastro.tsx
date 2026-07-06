@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { router } from 'expo-router';
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
   Text,
@@ -8,7 +9,6 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ActivityIndicator,
   Alert,
 } from 'react-native';
@@ -107,7 +107,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
           <View style={styles.inputWrapper}>
             <TextInput
               style={[styles.input, errors.email ? styles.inputError : null]}
-              placeholder="email"
+              placeholder="Email"
               placeholderTextColor="#8FA8C8"
               value={email}
               onChangeText={(text) => {
@@ -128,7 +128,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
           <View style={styles.inputWrapper}>
             <TextInput
               style={[styles.input, errors.senha ? styles.inputError : null]}
-              placeholder="senha"
+              placeholder="Senha"
               placeholderTextColor="#8FA8C8"
               value={senha}
               onChangeText={(text) => {
@@ -162,7 +162,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
 
         {/* Link Login */}
         <TouchableOpacity
-          onPress={() => router.replace('/login/login')}
+          onPress={() => router.replace('/usuario/login/login')}
           style={styles.loginLinkContainer}
         >
           <Text style={styles.loginText}>

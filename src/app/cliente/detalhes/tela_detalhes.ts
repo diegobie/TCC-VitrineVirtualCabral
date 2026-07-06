@@ -27,7 +27,9 @@ export interface TelaDetalhesProps {
   onProfilePress?: () => void;
   onFilterPress?: () => void;
   onHelpPress?: () => void;
-  onCommentsPress?: () => void;
+  onCommentsPress?: () => {
+    
+  };
   onTabChange?: (tab: NavTab) => void;
 }
 

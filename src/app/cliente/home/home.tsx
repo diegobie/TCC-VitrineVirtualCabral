@@ -1,4 +1,3 @@
-import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -8,34 +7,11 @@ import {
   StatusBar,
   Image,
 } from 'react-native';
+import { router } from 'expo-router';
 
 import { styles, COLORS } from './styles_home';
+import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
 
-interface Restaurant {
-  id: string;
-  name: string;
-  rating: number;
-  image: { uri: string } | number;
-}
-
-const RESTAURANTS: Restaurant[] = [
-  {
-    id: '1',
-    name: 'comida Boa\nrestaurante',
-    rating: 4,
-    image: {
-      uri: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&q=80',
-    },
-  },
-  {
-    id: '2',
-    name: 'Sol & neve\nSorveteria',
-    rating: 4,
-    image: {
-      uri: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=400&q=80',
-    },
-  },
-];
 
 function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
   return (
@@ -54,7 +30,7 @@ function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
 
 function RestaurantCard({ item }: { item: Restaurant }) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.85}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={descricao}>
       <Image source={item.image} style={styles.cardImage} resizeMode="cover" />
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{item.name}</Text>
@@ -63,6 +39,12 @@ function RestaurantCard({ item }: { item: Restaurant }) {
     </TouchableOpacity>
   );
 }
+
+const descricao = async () => {
+  // Navegar para a tela de detalhes do restaurante
+  router.push('/cliente/detalhes/detalhes')
+  };
+
 
 export default function RestaurantesScreen() {
   return (

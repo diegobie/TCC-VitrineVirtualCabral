@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { router } from 'expo-router';
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
   Text,
@@ -9,7 +10,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ActivityIndicator,
   Alert,
 } from 'react-native';
@@ -55,14 +55,18 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleCadastrar = async () => {
+  const handleLogin = async () => {
     if (!validate()) return;
 
     setLoading(true);
+
     try {
       await onLogin?.({ email, senha });
+
+      router.push('/cliente/home/home')
+
     } catch (error) {
-      Alert.alert('Erro', 'Ocorreu um erro ao cadastrar. Tente novamente.');
+      Alert.alert('Erro', 'Ocorreu um erro ao fazer Login. Tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -90,7 +94,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
           <View style={styles.inputWrapper}>
             <TextInput
               style={[styles.input, errors.email ? styles.inputError : null]}
-              placeholder="email"
+              placeholder="Email"
               placeholderTextColor="#8FA8C8"
               value={email}
               onChangeText={(text) => {
@@ -111,7 +115,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
           <View style={styles.inputWrapper}>
             <TextInput
               style={[styles.input, errors.senha ? styles.inputError : null]}
-              placeholder="senha"
+              placeholder="Senha"
               placeholderTextColor="#8FA8C8"
               value={senha}
               onChangeText={(text) => {
@@ -121,7 +125,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
               secureTextEntry
               autoCapitalize="none"
               returnKeyType="done"
-              onSubmitEditing={handleCadastrar}
+              onSubmitEditing={handleLogin}
             />
             {errors.senha ? (
               <Text style={styles.errorText}>{errors.senha}</Text>
@@ -131,7 +135,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
           {/* Botão Login */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleCadastrar}
+            onPress={handleLogin}
             activeOpacity={0.85}
             disabled={loading}
           >
@@ -144,7 +148,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
         </View>
 
         {/* Link Cadastrar */}
-        <TouchableOpacity onPress={() => router.push('../cadastro/cadastro')} style={styles.loginLinkContainer}>
+        <TouchableOpacity onPress={() => router.push('/usuario/cadastro/cadastro')} style={styles.loginLinkContainer}>
           <Text style={styles.loginText}>
             fazer <Text style={styles.loginLink}>CADASTRO</Text>
           </Text>

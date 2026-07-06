@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true
     },
+    "scheme": "vitrinevirtualcabral",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
