@@ -9,8 +9,12 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { styles, COLORS } from './styles_home';
+import { styles } from './styles_home';
+import {Cores} from '../../globais/cores';
+import {Props} from '../../globais/props';
 import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
+import Header from "../../componentes/header";
+import Footer from '../../componentes/footer';
 
 
 function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
@@ -46,25 +50,22 @@ const descricao = async () => {
   };
 
 
-export default function RestaurantesScreen() {
+export default function RestaurantesScreen({
+  onProfilePress,
+  onFilterPress,
+  onHelpPress,
+  onTabChange,
+  activeTab,
+}:Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.navyDark} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.verdeEscuro} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.headerBtn}>
-          <Text style={styles.headerIcon}>👤</Text>
-        </TouchableOpacity>
 
-        <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Filtrar</Text>
-        </View>
-
-        <TouchableOpacity style={styles.headerBtn}>
-          <Text style={styles.headerIcon}>❓</Text>
-        </TouchableOpacity>
-      </View>
+      <Header onProfilePress={onProfilePress} 
+        onFilterPress={onFilterPress}
+        onHelpPress={onHelpPress}/>
 
       {/* List */}
       <FlatList
@@ -76,19 +77,9 @@ export default function RestaurantesScreen() {
       />
 
       {/* Bottom Navigation */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity style={styles.navBtn}>
-          <Text style={styles.navIcon}>📍</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={[styles.navBtn, styles.navBtnActive]}>
-          <Text style={styles.navIcon}>🏠</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navBtn}>
-          <Text style={styles.navIcon}>📢</Text>
-        </TouchableOpacity>
-      </View>
+      <Footer onTabChange={onTabChange} 
+      activeTab="home"/>
+      
     </SafeAreaView>
   );
 }

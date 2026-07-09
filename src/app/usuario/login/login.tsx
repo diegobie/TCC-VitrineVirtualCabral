@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { styles } from './styles_login';
+import { styles } from '../styles';
 interface RegisterFormData {
   //nomeCompleto: string;
   email: string;

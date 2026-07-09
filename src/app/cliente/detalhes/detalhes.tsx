@@ -10,22 +10,18 @@ import {
 import { Feather, AntDesign } from "@expo/vector-icons";
 
 import {
-  TelaDetalhesProps,
+  // TelaDetalhesProps,
   DEFAULT_RESTAURANT,
   formatCurrencyBRL,
-} from "./tela_detalhes";
+} from "../../globais/props";
 
-const COLORS = {
-  navy: "#151b4d",
-  navyLight: "#222b6e",
-  bg: "#dde4f8",
-  commentBg: "#cfdaf6",
-  address: "#3658c0",
-  muted: "#3a4a7a",
-  accent: "#e9583f",
-  navBg: "#2c3e84",
-  white: "#ffffff",
-};
+import { styles } from './styles_detalhes';
+import {Cores} from '../../globais/cores';
+import Header from "../../componentes/header";
+import Footer from "../../componentes/footer";
+import {Props} from "../../globais/props";
+
+
 
 interface StarRatingProps {
   rating: number;
@@ -37,9 +33,9 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
     <View style={styles.starsRow}>
       {Array.from({ length: max }).map((_, index) =>
         index < rating ? (
-          <AntDesign key={index} name="star" size={20} color={COLORS.accent} />
+          <AntDesign key={index} name="star" size={20} color={Cores.laranja} />
         ) : (
-          <AntDesign key={index} name="star" size={20} color={COLORS.navy} />
+          <AntDesign key={index} name="star" size={20} color={Cores.cinza} />
         )
       )}
     </View>
@@ -54,31 +50,13 @@ export default function TelaDetalhes({
   onHelpPress,
   onCommentsPress,
   onTabChange,
-}: TelaDetalhesProps) {
+}:Props) {
   return (
     <View style={styles.screen}>
       {/* Cabeçalho */}
-      <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="Perfil"
-          onPress={onProfilePress}
-          style={styles.circleButton}
-        >
-          <Feather name="user" size={20} color={COLORS.navy} />
-        </Pressable>
-
-        <Pressable onPress={onFilterPress} style={styles.filterButton}>
-          <Text style={styles.filterButtonText}>Filtrar</Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityLabel="Ajuda"
-          onPress={onHelpPress}
-          style={styles.circleButton}
-        >
-          <Feather name="help-circle" size={20} color={COLORS.navy} />
-        </Pressable>
-      </View>
+      <Header onProfilePress={onProfilePress} 
+        onFilterPress={onFilterPress}
+        onHelpPress={onHelpPress}/>
 
       <ScrollView contentContainerStyle={styles.content}>
         {/* Cartão do restaurante */}
@@ -138,214 +116,11 @@ export default function TelaDetalhes({
       </ScrollView>
 
       {/* Navegação inferior */}
-      <View style={styles.nav}>
-        <Pressable
-          accessibilityLabel="Localização"
-          onPress={() => onTabChange?.("location")}
-          style={styles.navButton}
-        >
-          <Feather name="map-pin" size={20} color={COLORS.white} />
-        </Pressable>
+      <Footer activeTab="home"
+      onTabChange={onTabChange}/>
 
-        <Pressable
-          accessibilityLabel="Início"
-          onPress={() => onTabChange?.("home")}
-          style={[
-            styles.navButton,
-            styles.navButtonHome,
-            activeTab === "home" && styles.navButtonHomeActive,
-          ]}
-        >
-          <Feather
-            name="home"
-            size={22}
-            color={activeTab === "home" ? COLORS.navy : COLORS.white}
-          />
-        </Pressable>
-
-        <Pressable
-          accessibilityLabel="Avisos"
-          onPress={() => onTabChange?.("announcements")}
-          style={styles.navButton}
-        >
-          <Feather name="volume-2" size={20} color={COLORS.white} />
-        </Pressable>
-      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  header: {
-    backgroundColor: COLORS.navy,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  circleButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  filterButton: {
-    flex: 1,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.navyLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  filterButtonText: {
-    color: COLORS.white,
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 16,
-    gap: 20,
-  },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: 12,
-    flexDirection: "row",
-    gap: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  cardImage: {
-    width: 112,
-    height: 112,
-    borderRadius: 12,
-  },
-  cardInfo: {
-    flex: 1,
-    justifyContent: "center",
-    gap: 4,
-  },
-  restaurantName: {
-    color: COLORS.navy,
-    fontWeight: "700",
-    fontSize: 18,
-    lineHeight: 22,
-  },
-  restaurantAddress: {
-    color: COLORS.address,
-    fontSize: 14,
-  },
-  ratingWrapper: {
-    marginTop: 4,
-  },
-  starsRow: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  commentsLabelWrapper: {
-    alignSelf: "flex-start",
-  },
-  commentsLabel: {
-    color: COLORS.navy,
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  commentsBox: {
-    backgroundColor: COLORS.commentBg,
-    borderRadius: 16,
-    padding: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  commentLines: {
-    flex: 1,
-    gap: 6,
-  },
-  commentLine: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "rgba(21, 27, 77, 0.6)",
-  },
-  commentThumbWrapper: {
-    width: 64,
-    height: 64,
-  },
-  commentThumb: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 8,
-  },
-  extraBadge: {
-    position: "absolute",
-    bottom: -4,
-    right: -4,
-    backgroundColor: COLORS.navy,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: COLORS.commentBg,
-  },
-  extraBadgeText: {
-    color: COLORS.white,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  averageSpend: {
-    textAlign: "center",
-    fontSize: 14,
-    color: COLORS.muted,
-    lineHeight: 20,
-    paddingHorizontal: 8,
-  },
-  averageSpendValue: {
-    fontWeight: "700",
-    color: COLORS.navy,
-  },
-  nav: {
-    backgroundColor: COLORS.navBg,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 32,
-    paddingVertical: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-  },
-  navButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  navButtonHome: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
-  navButtonHomeActive: {
-    backgroundColor: COLORS.white,
-    borderWidth: 4,
-    borderColor: COLORS.accent,
-  },
-});
+

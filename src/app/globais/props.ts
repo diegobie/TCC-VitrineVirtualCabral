@@ -1,3 +1,16 @@
+
+
+export type NavTab = "location" | "home" | "announcements";
+
+export interface Props {
+  restaurant?: RestaurantDetail;
+  activeTab?: NavTab;
+  onProfilePress?: () => void;
+  onFilterPress?: () => void;
+  onHelpPress?: () => void;
+  onCommentsPress?: () => void;
+  onTabChange?: (tab: NavTab) => void;
+}
 /**
  * types.ts
  *
@@ -19,19 +32,7 @@ export interface RestaurantDetail {
   extraPhotosCount?: number;
 }
 
-export type NavTab = "location" | "home" | "announcements";
 
-export interface TelaDetalhesProps {
-  restaurant?: RestaurantDetail;
-  activeTab?: NavTab;
-  onProfilePress?: () => void;
-  onFilterPress?: () => void;
-  onHelpPress?: () => void;
-  onCommentsPress?: () => {
-    
-  };
-  onTabChange?: (tab: NavTab) => void;
-}
 
 export const DEFAULT_RESTAURANT: RestaurantDetail = {
   name: "comida Boa restaurante",

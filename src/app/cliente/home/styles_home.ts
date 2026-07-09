@@ -1,60 +1,16 @@
 import { StyleSheet } from 'react-native';
-
-const COLORS = {
-  navyDark: '#1B3A8C',
-  navyMid: '#2B56C8',
-  skyBlue: '#C8D8F0',
-  gold: '#F5A623',
-  white: '#FFFFFF',
-  starEmpty: '#555F7A',
-};
-
-export { COLORS };
+import {Cores} from '../../globais/cores';
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.navyDark,
+    //backgroundColor: Cores.verdeEscuro,
   },
 
-  header: {
-    backgroundColor: COLORS.navyDark,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
 
-  headerBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  headerIcon: {
-    fontSize: 18,
-  },
-
-  headerTitleContainer: {
-    backgroundColor: COLORS.navyMid,
-    paddingHorizontal: 32,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-
-  headerTitle: {
-    color: COLORS.white,
-    fontSize: 16,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
 
   list: {
-    backgroundColor: COLORS.skyBlue,
+    backgroundColor: Cores.fundo,
     flex: 1,
   },
 
@@ -64,12 +20,14 @@ export const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: COLORS.navyDark,
+    backgroundColor: Cores.fundo,
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
     marginBottom: 12,
+    borderColor: Cores.cinzaClaro,
+    borderWidth: 1,
   },
 
   cardImage: {
@@ -87,7 +45,7 @@ export const styles = StyleSheet.create({
   },
 
   cardName: {
-    color: COLORS.white,
+    color: Cores.verdeEscuro,
     fontSize: 15,
     fontWeight: '700',
     lineHeight: 20,
@@ -104,15 +62,15 @@ export const styles = StyleSheet.create({
   },
 
   starFilled: {
-    color: COLORS.gold,
+    color: Cores.laranja,
   },
 
   starEmpty: {
-    color: COLORS.starEmpty,
+    color: Cores.cinza,
   },
 
   bottomNav: {
-    backgroundColor: COLORS.navyDark,
+    backgroundColor: Cores.verdeEscuro,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
@@ -129,7 +87,7 @@ export const styles = StyleSheet.create({
   },
 
   navBtnActive: {
-    backgroundColor: COLORS.gold,
+    backgroundColor: Cores.laranja,
   },
 
   navIcon: {
