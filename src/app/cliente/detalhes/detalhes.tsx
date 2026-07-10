@@ -81,6 +81,15 @@ export default function TelaDetalhes({
           </View>
         </View>
 
+        
+        {/* Gasto médio */}
+        <Text style={styles.averageSpend}>
+          Com base nos registros, a média gasta por pessoa é:{"\n"}
+          <Text style={styles.averageSpendValue}>
+            {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
+          </Text>
+        </Text>
+
         {/* Prévia de comentários */}
         <Pressable onPress={onCommentsPress} style={styles.commentsLabelWrapper}>
           <Text style={styles.commentsLabel}>ver comentários:</Text>
@@ -110,13 +119,6 @@ export default function TelaDetalhes({
           )}
         </View>
 
-        {/* Gasto médio */}
-        <Text style={styles.averageSpend}>
-          Com base nos registros, a média gasta por pessoa é:{"\n"}
-          <Text style={styles.averageSpendValue}>
-            {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
-          </Text>
-        </Text>
       </ScrollView>
 
       {/* Navegação inferior */}

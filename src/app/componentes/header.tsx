@@ -1,18 +1,25 @@
 import {
   View,
+  TextInput,
   Text,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
 } from "react-native";
+import React, {useState} from "react";
 import {Cores} from '../globais/cores';
 import { Feather, AntDesign } from "@expo/vector-icons";
 
 import {Props} from '../globais/props';
 
-export default function Header({ onProfilePress, onFilterPress, onHelpPress }: Props){
-    return (
+export default function Header({ onProfilePress, onFilterPress, onHelpPress, onSearch}: Props){
+  const [searchText, setSearchText]= useState("");  
+  const handleTextChange = (text: string)=>{
+    setSearchText(text);
+    onSearch?.(text);
+  }
+  return (
         <View style={styles.header}>
             <Pressable
             accessibilityLabel="Perfil"
@@ -22,9 +29,22 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress }: P
             <Feather name="filter" size={20} color={Cores.verdeEscuro} />
             </Pressable>
 
-            <Pressable onPress={onFilterPress} style={styles.filterButton}>
-            <Text style={styles.filterButtonText}>Filtrar</Text>
-            </Pressable>
+            {/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
+            <Text style={styles.filterButtonText}>Pesquisar</Text>
+            </Pressable> */}
+            <View style={styles.searchContainer}>
+                <Feather name="search" size={18} color={Cores.branco} style={styles.searchIcon} />
+                <TextInput
+                    style={styles.searchInput}
+                    placeholder="Pesquisar..."
+                    placeholderTextColor="rgba(255, 255, 255, 0.6)" // Cor do texto de exemplo
+                    value={searchText}
+                    onChangeText={handleTextChange} // Atualiza o estado ao digitar
+                    returnKeyType="search" // Muda o botão do teclado para "Pesquisar"
+                    underlineColorAndroid="transparent"
+                    onSubmitEditing={() => console.log("Pesquisar por:", searchText)} // Ação ao clicar em buscar no teclado
+                />
+            </View>
 
             <Pressable
             accessibilityLabel="Ajuda"
@@ -43,7 +63,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     paddingHorizontal: 20,
-    paddingTop: 24,
+    paddingTop: 20,
     paddingBottom: 20,
     flexDirection: "row",
     alignItems: "center",
@@ -69,5 +89,33 @@ const styles = StyleSheet.create({
     color: Cores.branco,
     fontWeight: "700",
     fontSize: 16,
+  },
+  searchContainer: {
+    flex: 1,
+    flexDirection: "row",
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Cores.verdePrincipal,
+    alignItems: "center",
+    paddingHorizontal: 12,
+    // Garante que o container não mude de tamanho de jeito nenhum
+    overflow: 'hidden', 
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    height: "100%",
+    color: Cores.branco,
+    fontSize: 15,
+    fontWeight: "500",
+    // ISSO IMPEDE O TEXTINPUT DE SE MOVER OU CRIAR BORDAS INTERNAS:
+    paddingVertical: 0,   
+    margin: 0,
+    borderWidth: 0,
+    outlineStyle: 'none', 
+    outlineWidth: 0,
+    boxShadow: 'none', // Garante que nenhum efeito de sombra apareça na Web
   },
 });

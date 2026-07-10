@@ -1,3 +1,4 @@
+import React, {useState} from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -51,10 +52,10 @@ function RestaurantCard({ item }: { item: Restaurant }) {
   );
 }
 
-const descricao = async () => {
-  // Navegar para a tela de detalhes do restaurante
-  router.push('/cliente/detalhes/detalhes')
-  };
+// const descricao = async () => {
+//   // Navegar para a tela de detalhes do restaurante
+//   router.push('/cliente/detalhes/detalhes')
+//   };
 
 
 export default function RestaurantesScreen({
@@ -64,6 +65,19 @@ export default function RestaurantesScreen({
   onTabChange,
   activeTab,
 }:Props) {
+
+  const [comerciosExibidos, setComerciosExibidos] = useState<Restaurant[]>(RESTAURANTS);
+  
+  const handleSearchOnPage = (textoDigitado: string)=>{
+    if(textoDigitado.trim()===''){
+      setComerciosExibidos(RESTAURANTS);
+    }else{
+      const listaFiltrada = RESTAURANTS.filter(restaurant =>
+        restaurant.name.toLowerCase().includes(textoDigitado.toLowerCase())
+      );
+      setComerciosExibidos(listaFiltrada);
+    }
+  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.verdeEscuro} />
@@ -72,15 +86,23 @@ export default function RestaurantesScreen({
 
       <Header onProfilePress={onProfilePress} 
         onFilterPress={onFilterPress}
-        onHelpPress={onHelpPress}/>
+        onHelpPress={onHelpPress}
+        onSearch={handleSearchOnPage}/>
 
       {/* List */}
       <FlatList
-        data={RESTAURANTS}
+        data={comerciosExibidos}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <RestaurantCard item={item} />}
         contentContainerStyle={styles.listContent}
         style={styles.list}
+        ListEmptyComponent={()=>(
+          <View style={{ padding: 20, alignItems: 'center' }}>
+            <Text style={{ color: 'gray', textAlign: 'center' }}>
+              Nenhum comércio encontrado com esse nome.
+            </Text>
+          </View>
+        )}
       />
 
       {/* Bottom Navigation */}

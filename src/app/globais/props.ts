@@ -10,6 +10,7 @@ export interface Props {
   onHelpPress?: () => void;
   onCommentsPress?: () => void;
   onTabChange?: (tab: NavTab) => void;
+  onSearch?:(text:string)=>void;
 }
 /**
  * types.ts

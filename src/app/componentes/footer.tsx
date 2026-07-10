@@ -8,14 +8,17 @@ import {
 } from "react-native";
 import {Cores} from '../globais/cores';
 import { Feather, AntDesign } from "@expo/vector-icons";
-// type NavTab = "location" | "home" | "announcements";
-// interface FooterProps {
-//   activeTab?: NavTab;
-//   onTabChange?: (tab: NavTab) => void;
-// }
 import {Props} from '../globais/props';
+import { router } from 'expo-router';
 
 export default function Footer({activeTab, onTabChange}:Props){
+  const handleHomePress = () => {
+        // Dispara o callback original se a tela pai precisar saber
+        onTabChange?.("home"); 
+        
+        // Redireciona para a rota desejada (ex: se for a raiz, use "/" ou o caminho da tela "usuario/login/login")
+        router.push("../home/home"); // <-- COLOQUE O CAMINHO DA SUA TELA AQUI
+    };
     return (
         <View style={styles.nav}>
             <Pressable
@@ -28,7 +31,7 @@ export default function Footer({activeTab, onTabChange}:Props){
 
             <Pressable
             accessibilityLabel="Início"
-            onPress={() => onTabChange?.("home")}
+            onPress={handleHomePress}
             style={[
                 styles.navButton,
                 styles.navButtonHome,
