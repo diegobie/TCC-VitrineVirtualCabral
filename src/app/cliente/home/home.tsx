@@ -34,7 +34,14 @@ function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
 
 function RestaurantCard({ item }: { item: Restaurant }) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={descricao}>
+    <TouchableOpacity 
+      style={styles.card} 
+      activeOpacity={0.85} 
+      onPress={() => router.push({
+        pathname: '/cliente/detalhes/detalhes',
+        params: { id: item.id }
+      })}
+    >
       <Image source={item.image} style={styles.cardImage} resizeMode="cover" />
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{item.name}</Text>

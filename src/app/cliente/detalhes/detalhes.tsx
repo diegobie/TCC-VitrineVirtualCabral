@@ -16,10 +16,12 @@ import {
 } from "../../globais/props";
 
 import { styles } from './styles_detalhes';
-import {Cores} from '../../globais/cores';
+import { Cores } from '../../globais/cores';
 import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
-import {Props} from "../../globais/props";
+import { Props } from "../../globais/props";
+import { RESTAURANTS } from "../../../bancoDeDados/lojas";
+import { useLocalSearchParams } from "expo-router";
 
 
 
@@ -43,20 +45,22 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
 }
 
 export default function TelaDetalhes({
-  restaurant = DEFAULT_RESTAURANT,
   activeTab = "home",
   onProfilePress,
   onFilterPress,
   onHelpPress,
   onCommentsPress,
   onTabChange,
-}:Props) {
+}: Props) {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const restaurant = RESTAURANTS.find(r => r.id === id) ?? DEFAULT_RESTAURANT;
+
   return (
     <View style={styles.screen}>
       {/* Cabeçalho */}
-      <Header onProfilePress={onProfilePress} 
+      <Header onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}
-        onHelpPress={onHelpPress}/>
+        onHelpPress={onHelpPress} />
 
       <ScrollView contentContainerStyle={styles.content}>
         {/* Cartão do restaurante */}
@@ -110,14 +114,14 @@ export default function TelaDetalhes({
         <Text style={styles.averageSpend}>
           Com base nos registros, a média gasta por pessoa é:{"\n"}
           <Text style={styles.averageSpendValue}>
-            {formatCurrencyBRL(restaurant.averageSpend)}
+            {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
           </Text>
         </Text>
       </ScrollView>
 
       {/* Navegação inferior */}
       <Footer activeTab="home"
-      onTabChange={onTabChange}/>
+        onTabChange={onTabChange} />
 
     </View>
   );
