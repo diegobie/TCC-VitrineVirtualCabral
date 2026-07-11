@@ -22,8 +22,8 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
   return (
         <View style={styles.header}>
             <Pressable
-            accessibilityLabel="Perfil"
-            onPress={onProfilePress}
+            accessibilityLabel="Filtrar"
+            onPress={onFilterPress}
             style={styles.circleButton}
             >
             <Feather name="filter" size={20} color={Cores.verdeEscuro} />

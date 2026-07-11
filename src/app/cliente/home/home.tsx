@@ -16,6 +16,7 @@ import {Props} from '../../globais/props';
 import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
+import FiltroModal from '../../componentes/FIltroModal';
 
 
 function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
@@ -60,13 +61,13 @@ function RestaurantCard({ item }: { item: Restaurant }) {
 
 export default function RestaurantesScreen({
   onProfilePress,
-  onFilterPress,
   onHelpPress,
   onTabChange,
   activeTab,
 }:Props) {
 
   const [comerciosExibidos, setComerciosExibidos] = useState<Restaurant[]>(RESTAURANTS);
+  const [filtroVisivel, setFiltroVisivel] = useState(false);
   
   const handleSearchOnPage = (textoDigitado: string)=>{
     if(textoDigitado.trim()===''){
@@ -78,6 +79,14 @@ export default function RestaurantesScreen({
       setComerciosExibidos(listaFiltrada);
     }
   };
+
+  const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
+    // A filtragem por categoria/preço de verdade entra aqui quando
+    // o objeto Restaurant tiver os campos correspondentes.
+    console.log('Filtro aplicado:', categorias, precoMaximo);
+    setFiltroVisivel(false);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.verdeEscuro} />
@@ -85,7 +94,7 @@ export default function RestaurantesScreen({
       {/* Header */}
 
       <Header onProfilePress={onProfilePress} 
-        onFilterPress={onFilterPress}
+        onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
         onSearch={handleSearchOnPage}/>
 
@@ -108,8 +117,13 @@ export default function RestaurantesScreen({
       {/* Bottom Navigation */}
       <Footer onTabChange={onTabChange} 
       activeTab="home"/>
+
+      <FiltroModal {...({
+        visible: filtroVisivel,
+        onClose: () => setFiltroVisivel(false),
+        onAplicar: handleAplicarFiltro,
+      } as any)} />
       
     </SafeAreaView>
   );
 }
-
