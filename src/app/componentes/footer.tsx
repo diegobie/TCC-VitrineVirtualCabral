@@ -13,17 +13,18 @@ import { router } from 'expo-router';
 
 export default function Footer({activeTab, onTabChange}:Props){
   const handleHomePress = () => {
-        // Dispara o callback original se a tela pai precisar saber
         onTabChange?.("home"); 
-        
-        // Redireciona para a rota desejada (ex: se for a raiz, use "/" ou o caminho da tela "usuario/login/login")
-        router.push("../home/home"); // <-- COLOQUE O CAMINHO DA SUA TELA AQUI
+        router.push("../home/home"); 
     };
+  const handleAnunciosPress = () => {
+        onTabChange?.("anuncios"); 
+        router.push("../anuncios/anuncios"); 
+  }
     return (
         <View style={styles.nav}>
             <Pressable
             accessibilityLabel="Localização"
-            onPress={() => onTabChange?.("location")}
+            onPress={() => onTabChange?.("perfil")}
             style={styles.navButton}
             >
             <Feather name="user" size={20} color={Cores.branco}/>
@@ -34,8 +35,8 @@ export default function Footer({activeTab, onTabChange}:Props){
             onPress={handleHomePress}
             style={[
                 styles.navButton,
-                styles.navButtonHome,
-                activeTab === "home" && styles.navButtonHomeActive,
+                styles.navButtonSelected,
+                activeTab === "home" && styles.navButtonActive,
             ]}
             >
             <Feather
@@ -47,10 +48,17 @@ export default function Footer({activeTab, onTabChange}:Props){
 
             <Pressable
             accessibilityLabel="Avisos"
-            onPress={() => onTabChange?.("announcements")}
-            style={styles.navButton}
+            onPress={handleAnunciosPress}
+            style={[
+              styles.navButton,
+              styles.navButtonSelected,
+              activeTab === "anuncios" && styles.navButtonActive,
+            ]}
             >
-            <Feather name="volume-2" size={20} color={Cores.branco} />
+            <Feather 
+              name="volume-2" 
+              size={20} 
+              color={activeTab === "anuncios" ? Cores.verdeEscuro : Cores.branco} />
             </Pressable>
       </View>
     );
@@ -74,12 +82,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  navButtonHome: {
+  navButtonSelected: {
     width: 48,
     height: 48,
     borderRadius: 24,
   },
-  navButtonHomeActive: {
+  navButtonActive: {
     backgroundColor: Cores.branco,
     borderWidth: 4,
     borderColor: Cores.laranja,

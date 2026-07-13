@@ -1,6 +1,6 @@
 
 
-export type NavTab = "location" | "home" | "announcements";
+export type NavTab = "perfil" | "home" | "anuncios";
 
 export interface Props {
   restaurant?: RestaurantDetail;

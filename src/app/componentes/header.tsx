@@ -29,7 +29,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             <Feather name="filter" size={20} color={Cores.verdeEscuro} />
             </Pressable>
 
-            {/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
+{/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
             <Text style={styles.filterButtonText}>Pesquisar</Text>
             </Pressable> */}
             <View style={styles.searchContainer}>
@@ -57,7 +57,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
     );
 }
 const styles = StyleSheet.create({
-  
+
   header: {
     backgroundColor: Cores.verdeEscuro,
     borderBottomLeftRadius: 28,
@@ -116,6 +116,6 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     outlineStyle: 'none', 
     outlineWidth: 0,
-    boxShadow: 'none', // Garante que nenhum efeito de sombra apareça na Web
+    boxShadow: 'none',  // Garante que nenhum efeito de sombra apareça na Web
   },
 });
