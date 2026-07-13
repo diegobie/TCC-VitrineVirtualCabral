@@ -12,14 +12,14 @@ import {Cores} from '../globais/cores';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.verdePrincipal,
   },
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.fundo,
   },
 
   // Logo
@@ -39,14 +39,14 @@ export const styles = StyleSheet.create({
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     fontSize: 36,
     fontStyle: 'italic',
-    color: Cores.verdePrincipal,
+    color: Cores.verdeEscuro,
     letterSpacing: -1,
   },
 
   // Card
   card: {
     width: '100%',
-    backgroundColor: Cores.fundo,
+    backgroundColor: Cores.verdeEscuro,
     borderRadius: 20,
     paddingVertical: 28,
     paddingHorizontal: 20,
@@ -123,7 +123,7 @@ export const styles = StyleSheet.create({
     padding: 8,
   },
   loginText: {
-    color: Cores.verdePrincipal,
+    color: Cores.verdeEscuro,
     fontSize: 14,
   },
   loginLink: {
