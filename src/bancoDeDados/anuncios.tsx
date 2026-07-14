@@ -5,7 +5,8 @@ export interface Announcement {
   dataInicio: string;  // Data de início da veiculação
   dataFim: string;     // Data de término
   comercioId: string;  // Comércio FK (ID correspondente à sua lista de lojas)
-  preco: number;       // Preço anunciado do produto/serviço
+  precoPromo: number;  // Preço anunciado do produto/serviço
+  precoAntigo: number; //Preço antigo do produto
   titulo: string;      // Título chamativo do anúncio
   descricao: string;   // Detalhes da oferta
   imagem: string;      // URL da foto do anúncio/oferta
@@ -19,7 +20,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "101",
     titulo: "Bolo de Cenoura com Vulcão de Chocolate",
     descricao: "O clássico da Vovó com uma cobertura quentinha irresistível. Perfeito para o café da tarde!",
-    preco: 32.00,
+    precoPromo: 32.00,
+    precoAntigo: 45.90,
     dataInicio: "2026-07-10",
     dataFim: "2026-07-25",
     comercioId: "1", // FK -> Bolos da Vovó
@@ -29,7 +31,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "102",
     titulo: "Almoço Executivo + Bebida Grátis",
     descricao: "Peça nosso famoso Comercial de Alcatra Acebolada e ganhe um suco natural de laranja.",
-    preco: 38.90,
+    precoPromo: 38.90,
+    precoAntigo: 49.90,
     dataInicio: "2026-07-01",
     dataFim: "2026-07-31",
     comercioId: "2", // FK -> Restaurante Sabor Caseiro
@@ -39,7 +42,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "103",
     titulo: "Cimento CP-II Itaú (Saco 50kg)",
     descricao: "Promoção imbatível para a sua reforma. Cimento de alta resistência com o menor preço da região.",
-    preco: 29.90,
+    precoPromo: 29.90,
+    precoAntigo: 35.50,
     dataInicio: "2026-07-12",
     dataFim: "2026-07-18",
     comercioId: "3", // FK -> Depósito ConstruLar
@@ -49,7 +53,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "104",
     titulo: "Fone Headphone Bluetooth ANC",
     descricao: "Cancelamento ativo de ruído, bateria de 40 horas e som premium extremamente limpo. 15% OFF!",
-    preco: 249.90,
+    precoPromo: 249.90,
+    precoAntigo: 299.90,
     dataInicio: "2026-07-13",
     dataFim: "2026-07-20",
     comercioId: "4", // FK -> Tech Store
@@ -63,7 +68,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "105",
     titulo: "Pacote Mensal: Aula de Ritmos",
     descricao: "Perca calorias se divertindo! Aulas de segunda e quarta com ritmos latinos, pop e axé.",
-    preco: 110.00,
+    precoPromo: 110.00,
+    precoAntigo: 175.90,
     dataInicio: "2026-07-01",
     dataFim: "2026-08-01",
     comercioId: "5", // FK -> Dance Studio
@@ -73,7 +79,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "106",
     titulo: "Curso Intensivo de Conversação",
     descricao: "Fale inglês sem medo. Aulas dinâmicas focadas no mercado de trabalho e viagens. Matrícula Grátis!",
-    preco: 199.00,
+    precoPromo: 199.00,
+    precoAntigo: 220.90,
     dataInicio: "2026-07-10",
     dataFim: "2026-07-31",
     comercioId: "6", // FK -> English Plus
@@ -83,7 +90,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "107",
     titulo: "Plano Trimestral com Consultoria",
     descricao: "Acesso livre à musculação + avaliação física + treino personalizado montado por nossos profissionais.",
-    preco: 99.90,
+    precoPromo: 99.90,
+    precoAntigo: 120.90,
     dataInicio: "2026-07-01",
     dataFim: "2026-08-15",
     comercioId: "9", // FK -> Academia Fitness
@@ -93,7 +101,8 @@ export const ANUNCIOS: Announcement[] = [
     id: "108",
     titulo: "Banho & Tosa Especial + Hidratação",
     descricao: "Seu pet cheiroso e relaxado. Usamos produtos hipoalergênicos de alta qualidade. Agende um horário!",
-    preco: 75.00,
+    precoPromo: 75.00,
+    precoAntigo: 90.00,
     dataInicio: "2026-07-13",
     dataFim: "2026-07-27",
     comercioId: "10", // FK -> Pet Shop Amigo Fiel

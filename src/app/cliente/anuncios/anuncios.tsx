@@ -37,7 +37,7 @@ function RestaurantCard({ item }: { item: Announcement }) {
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{item.titulo}</Text>
         <Text style={{ color: Cores.verdePrincipal, fontWeight: 'bold' }}>
-          R$ {item.preco.toFixed(2)}
+          R$ {item.precoPromo.toFixed(2)}
         </Text>
 
       </View>

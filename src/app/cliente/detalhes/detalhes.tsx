@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -22,6 +23,7 @@ import Footer from "../../componentes/footer";
 import { Props } from "../../globais/props";
 import { RESTAURANTS } from "../../../bancoDeDados/lojas";
 import { useLocalSearchParams } from "expo-router";
+import { COMENTARIOS } from '../../../bancoDeDados/comentarios';
 
 
 
@@ -43,7 +45,6 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
     </View>
   );
 }
-
 export default function TelaDetalhes({
   activeTab = "home",
   onProfilePress,
@@ -55,6 +56,9 @@ export default function TelaDetalhes({
   const { id } = useLocalSearchParams<{ id: string }>();
   const restaurant = RESTAURANTS.find(r => r.id === id) ?? DEFAULT_RESTAURANT;
 
+  const [mostrarTodos, setMostrarTodos] = useState(false);
+  const comentariosFiltrados = COMENTARIOS.filter(c=>c.comercioId===restaurant.id);
+  const comentariosExibidos = mostrarTodos ? comentariosFiltrados :comentariosFiltrados.slice(0,1);
   return (
     <View style={styles.screen}>
       {/* Cabeçalho */}
@@ -90,34 +94,47 @@ export default function TelaDetalhes({
           </Text>
         </Text>
 
-        {/* Prévia de comentários */}
-        <Pressable onPress={onCommentsPress} style={styles.commentsLabelWrapper}>
-          <Text style={styles.commentsLabel}>ver comentários:</Text>
-        </Pressable>
+        {/* comentários */}
+        <Text style={[styles.commentsLabel, { marginTop: 20, marginBottom: 10 }]}>
+          Comentários dos Clientes:
+        </Text>
 
-        <View style={styles.commentsBox}>
-          <View style={styles.commentLines}>
-            {Array.from({ length: 6 }).map((_, index) => (
-              <View key={index} style={styles.commentLine} />
-            ))}
-          </View>
-
-          {restaurant.commentPreviewImageUrl && (
-            <View style={styles.commentThumbWrapper}>
-              <Image
-                source={{ uri: restaurant.commentPreviewImageUrl }}
-                style={styles.commentThumb}
-              />
-              {!!restaurant.extraPhotosCount && (
-                <View style={styles.extraBadge}>
-                  <Text style={styles.extraBadgeText}>
-                    {restaurant.extraPhotosCount}+
-                  </Text>
+        {comentariosFiltrados.length === 0 ? (
+          <Text style={styles.semComentarios}>
+            Nenhum comentário ainda.
+          </Text>
+        ) : (
+          <View style={{ gap: 12, paddingHorizontal: 4 }}>
+            {comentariosExibidos.map((comentario) => (
+              <View key={comentario.id} style={[styles.commentsBox, {flexDirection: 'column', padding:16}]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <StarRating rating={comentario.rating} />
+                  </View>
+                  <Text style={{ fontSize: 11, color: 'gray' }}>{comentario.data}</Text>
                 </View>
-              )}
-            </View>
-          )}
-        </View>
+                <Text style={{ color: '#444', lineHeight: 20 }}>{comentario.texto}</Text>
+              </View>
+            ))}
+
+            {/* botão "ver mais" */}
+            {comentariosFiltrados.length > 1 && (
+              <Pressable 
+                onPress={() => setMostrarTodos(!mostrarTodos)}
+                style={styles.botaoComentarios}
+              >
+                <Text style={{ color: Cores.laranja, fontWeight: 'bold' }}>
+                  {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
+                </Text>
+                <Feather 
+                  name={mostrarTodos ? "chevron-up" : "chevron-down"} 
+                  size={16} 
+                  color={Cores.laranja} 
+                />
+              </Pressable>
+            )}
+          </View>
+        )}
 
       </ScrollView>
 

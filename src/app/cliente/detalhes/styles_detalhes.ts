@@ -1,14 +1,14 @@
 import { StyleSheet } from 'react-native';
-import {Cores} from '../../globais/cores';
+import { Cores } from '../../globais/cores';
 
 export const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: Cores.fundo,
   },
-  
-  
-  
+
+
+
   content: {
     paddingHorizontal: 20,
     paddingTop: 24,
@@ -117,5 +117,23 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: Cores.verdeEscuro,
   },
-  
+  semComentarios: {
+    color: 'gray',
+    fontStyle: 'italic',
+    paddingHorizontal: 15,
+  },
+  botaoComentarios: {
+    alignSelf: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: Cores.laranja,
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    
+  }
 });
