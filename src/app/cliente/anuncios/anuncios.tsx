@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -13,9 +13,8 @@ import { router } from 'expo-router';
 import { styles } from './styles_anuncios';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-//import { RESTAURANTS as ANUNCIOS, Restaurant,} from '../../../bancoDeDados/lojas';
 import { ANUNCIOS, Announcement } from '../../../bancoDeDados/anuncios';
-import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
+import { RESTAURANTS, Restaurant } from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
@@ -24,16 +23,44 @@ const restaurantesPorId: Record<string, string> = {};
 RESTAURANTS.forEach((r) => {
   restaurantesPorId[r.id] = r.name;
 });
-function RestaurantCard({ item }: { item: Announcement }) {
 
+// Isso pode ficar fora do componente, é uma função pura, não é hook
+function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
+  const hoje = new Date();
+  const fim = new Date(dataFim);
+
+  hoje.setHours(0, 0, 0, 0);
+  fim.setHours(0, 0, 0, 0);
+
+  const diffDias = Math.floor((hoje.getTime() - fim.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (diffDias <= 0) return 'ativo';
+  if (diffDias <= 2) return 'vencendo';
+  return 'expirado';
+}
+
+// Isso também pode ficar fora, é só filtro + sort de um array estático
+function ordenarAnuncios(lista: Announcement[]) {
+  return lista
+    .filter((item) => getStatusAnuncio(item.dataFim) !== 'expirado')
+    .sort((a, b) => {
+      const statusA = getStatusAnuncio(a.dataFim);
+      const statusB = getStatusAnuncio(b.dataFim);
+      if (statusA === statusB) return 0;
+      if (statusA === 'vencendo') return 1;
+      if (statusB === 'vencendo') return -1;
+      return 0;
+    });
+}
+
+function RestaurantCard({ item }: { item: Announcement }) {
+  const status = getStatusAnuncio(item.dataFim);
+  const vencendo = status === 'vencendo';
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, vencendo && styles.cardVencido]}
       activeOpacity={0.85}
-    // onPress={() => router.push({
-    //   pathname: '/cliente/detalhes/detalhes',
-    //   params: { id: item.comercioId}
-    // })}
+      disabled={vencendo}
     >
       <Image
         source={{ uri: item.imagem }}
@@ -42,8 +69,7 @@ function RestaurantCard({ item }: { item: Announcement }) {
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{item.titulo}</Text>
         <View style={styles.precoRow}>
-          
-          <Text style={{ color: Cores.rosaDestaques, fontWeight: 'bold' }}>
+          <Text style={{ color: vencendo ? '#8A8A8A' : Cores.rosaDestaques, fontWeight: 'bold' }}>
             R$ {item.precoPromo.toFixed(2)}
           </Text>
           <Text style={styles.precoAntigo}>
@@ -53,12 +79,11 @@ function RestaurantCard({ item }: { item: Announcement }) {
         <Text style={styles.cardComercio}>
           {restaurantesPorId[item.comercioId] ?? 'Comércio não encontrado'}
         </Text>
+        {vencendo && <Text style={styles.tagVencido}>Oferta encerrada</Text>}
       </View>
     </TouchableOpacity>
   );
 }
-
-
 
 export default function RestaurantesScreen({
   onProfilePress,
@@ -67,23 +92,24 @@ export default function RestaurantesScreen({
   activeTab,
 }: Props) {
 
-  const [comerciosExibidos, setComerciosExibidos] = useState<Announcement[]>(ANUNCIOS);
+  // Aqui sim o useMemo é válido: está dentro do componente
+  const anunciosOrdenados = useMemo(() => ordenarAnuncios(ANUNCIOS), []);
+
+  const [comerciosExibidos, setComerciosExibidos] = useState<Announcement[]>(anunciosOrdenados);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
 
   const handleSearchOnPage = (textoDigitado: string) => {
     if (textoDigitado.trim() === '') {
-      setComerciosExibidos(ANUNCIOS);
+      setComerciosExibidos(anunciosOrdenados);
     } else {
-      const listaFiltrada = ANUNCIOS.filter(restaurant =>
-        restaurant.titulo.toLowerCase().includes(textoDigitado.toLowerCase())
+      const listaFiltrada = anunciosOrdenados.filter((anuncio) =>
+        anuncio.titulo.toLowerCase().includes(textoDigitado.toLowerCase())
       );
       setComerciosExibidos(listaFiltrada);
     }
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    // A filtragem por categoria/preço de verdade entra aqui quando
-    // o objeto Restaurant tiver os campos correspondentes.
     console.log('Filtro aplicado:', categorias, precoMaximo);
     setFiltroVisivel(false);
   };
@@ -92,14 +118,11 @@ export default function RestaurantesScreen({
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
-      {/* Header */}
-
       <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
         onSearch={handleSearchOnPage} />
 
-      {/* List */}
       <FlatList
         data={comerciosExibidos}
         keyExtractor={(item) => item.id}
@@ -115,7 +138,6 @@ export default function RestaurantesScreen({
         )}
       />
 
-      {/* Bottom Navigation */}
       <Footer onTabChange={onTabChange}
         activeTab="anuncios" />
 

@@ -23,7 +23,7 @@ export const ANUNCIOS: Announcement[] = [
     precoPromo: 32.00,
     precoAntigo: 45.90,
     dataInicio: "2026-07-10",
-    dataFim: "2026-07-25",
+    dataFim: "2026-07-19",
     comercioId: "1", // FK -> Bolos da Vovó
     imagem: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80",
   },
@@ -45,7 +45,7 @@ export const ANUNCIOS: Announcement[] = [
     precoPromo: 29.90,
     precoAntigo: 35.50,
     dataInicio: "2026-07-12",
-    dataFim: "2026-07-18",
+    dataFim: "2026-07-19",
     comercioId: "3", // FK -> Depósito ConstruLar
     imagem: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=600&q=80",
   },
@@ -56,7 +56,7 @@ export const ANUNCIOS: Announcement[] = [
     precoPromo: 249.90,
     precoAntigo: 299.90,
     dataInicio: "2026-07-13",
-    dataFim: "2026-07-20",
+    dataFim: "2026-07-15",
     comercioId: "4", // FK -> Tech Store
     imagem: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
   },
@@ -104,7 +104,7 @@ export const ANUNCIOS: Announcement[] = [
     precoPromo: 75.00,
     precoAntigo: 90.00,
     dataInicio: "2026-07-13",
-    dataFim: "2026-07-27",
+    dataFim: "2026-07-15",
     comercioId: "10", // FK -> Pet Shop Amigo Fiel
     imagem: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=600&q=80",
   }

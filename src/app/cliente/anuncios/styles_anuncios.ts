@@ -67,4 +67,12 @@ cardComercio: {
   color: '#8A8A8A',
   marginTop: 2,
 },
+cardVencido: {
+  opacity: 0.5,
+},
+tagVencido: {
+  fontSize: 11,
+  color: '#8A8A8A',
+  marginTop: 2,
+},
 });
