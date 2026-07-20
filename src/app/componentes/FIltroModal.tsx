@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: 240,
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.laranjaPrincipal,
     borderRadius: 16,
     padding: 20,
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   filtrarButton: {
-    backgroundColor: Cores.laranja,
+    backgroundColor: Cores.amarelo,
     borderRadius: 20,
     paddingVertical: 10,
     alignItems: "center",

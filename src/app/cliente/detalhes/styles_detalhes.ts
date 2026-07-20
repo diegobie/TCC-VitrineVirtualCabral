@@ -38,13 +38,13 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
   restaurantName: {
-    color: Cores.verdeEscuro,
+    color: Cores.marrom,
     fontWeight: "700",
     fontSize: 18,
     lineHeight: 22,
   },
   restaurantAddress: {
-    color: Cores.verdePrincipal,
+    color: Cores.texto,
     fontSize: 14,
   },
   ratingWrapper: {
@@ -58,7 +58,7 @@ export const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   commentsLabel: {
-    color: Cores.verdeEscuro,
+    color: Cores.marrom,
     fontWeight: "700",
     fontSize: 16,
   },
@@ -88,34 +88,17 @@ export const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 8,
   },
-  extraBadge: {
-    position: "absolute",
-    bottom: -4,
-    right: -4,
-    backgroundColor: Cores.verdeEscuro,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: Cores.fundo,
-  },
-  extraBadgeText: {
-    color: Cores.branco,
-    fontSize: 11,
-    fontWeight: "700",
-  },
+  
   averageSpend: {
     textAlign: "center",
     fontSize: 14,
-    color: Cores.verdePrincipal,
+    color: Cores.texto,
     lineHeight: 20,
     paddingHorizontal: 8,
   },
   averageSpendValue: {
     fontWeight: "700",
-    color: Cores.verdeEscuro,
+    color: Cores.rosaDestaques,
   },
   semComentarios: {
     color: 'gray',
@@ -129,7 +112,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: Cores.laranja,
+    borderColor: Cores.laranjaPrincipal,
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',

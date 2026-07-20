@@ -45,52 +45,26 @@ export const styles = StyleSheet.create({
   },
 
   cardName: {
-    color: Cores.verdeEscuro,
+    color: Cores.marrom,
     fontSize: 15,
     fontWeight: '700',
     lineHeight: 20,
     marginBottom: 6,
   },
-
-  starsRow: {
-    flexDirection: 'row',
-    gap: 2,
-  },
-
-  star: {
-    fontSize: 20,
-  },
-
-  starFilled: {
-    color: Cores.laranja,
-  },
-
-  starEmpty: {
-    color: Cores.cinza,
-  },
-
-  bottomNav: {
-    backgroundColor: Cores.verdeEscuro,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingBottom: 16,
-  },
-
-  navBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  navBtnActive: {
-    backgroundColor: Cores.laranja,
-  },
-
-  navIcon: {
-    fontSize: 22,
-  },
+  precoAntigo: {
+  fontSize: 12,
+  color: '#8A8A8A',
+  textDecorationLine: 'line-through',
+},
+precoRow: {
+  flexDirection: 'row',
+  alignItems: 'baseline',
+  gap: 6,
+  marginTop: 4,
+},
+cardComercio: {
+  fontSize: 13,
+  color: '#8A8A8A',
+  marginTop: 2,
+},
 });

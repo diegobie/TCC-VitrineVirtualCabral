@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -11,35 +11,48 @@ import {
 import { router } from 'expo-router';
 
 import { styles } from './styles_anuncios';
-import {Cores} from '../../globais/cores';
-import {Props} from '../../globais/props';
+import { Cores } from '../../globais/cores';
+import { Props } from '../../globais/props';
 //import { RESTAURANTS as ANUNCIOS, Restaurant,} from '../../../bancoDeDados/lojas';
 import { ANUNCIOS, Announcement } from '../../../bancoDeDados/anuncios';
+import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
 
-
+const restaurantesPorId: Record<string, string> = {};
+RESTAURANTS.forEach((r) => {
+  restaurantesPorId[r.id] = r.name;
+});
 function RestaurantCard({ item }: { item: Announcement }) {
+
   return (
-    <TouchableOpacity 
-      style={styles.card} 
-      activeOpacity={0.85} 
-      // onPress={() => router.push({
-      //   pathname: '/cliente/detalhes/detalhes',
-      //   params: { id: item.comercioId}
-      // })}
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.85}
+    // onPress={() => router.push({
+    //   pathname: '/cliente/detalhes/detalhes',
+    //   params: { id: item.comercioId}
+    // })}
     >
-      <Image 
-        source={{uri: item.imagem}}
-        style={styles.cardImage} 
-        resizeMode="cover"/>
+      <Image
+        source={{ uri: item.imagem }}
+        style={styles.cardImage}
+        resizeMode="cover" />
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{item.titulo}</Text>
-        <Text style={{ color: Cores.verdePrincipal, fontWeight: 'bold' }}>
-          R$ {item.precoPromo.toFixed(2)}
+        <View style={styles.precoRow}>
+          
+          <Text style={{ color: Cores.rosaDestaques, fontWeight: 'bold' }}>
+            R$ {item.precoPromo.toFixed(2)}
+          </Text>
+          <Text style={styles.precoAntigo}>
+            {item.precoAntigo.toFixed(2)}
+          </Text>
+        </View>
+        <Text style={styles.cardComercio}>
+          {restaurantesPorId[item.comercioId] ?? 'Comércio não encontrado'}
         </Text>
-
       </View>
     </TouchableOpacity>
   );
@@ -52,15 +65,15 @@ export default function RestaurantesScreen({
   onHelpPress,
   onTabChange,
   activeTab,
-}:Props) {
+}: Props) {
 
   const [comerciosExibidos, setComerciosExibidos] = useState<Announcement[]>(ANUNCIOS);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
-  
-  const handleSearchOnPage = (textoDigitado: string)=>{
-    if(textoDigitado.trim()===''){
+
+  const handleSearchOnPage = (textoDigitado: string) => {
+    if (textoDigitado.trim() === '') {
       setComerciosExibidos(ANUNCIOS);
-    }else{
+    } else {
       const listaFiltrada = ANUNCIOS.filter(restaurant =>
         restaurant.titulo.toLowerCase().includes(textoDigitado.toLowerCase())
       );
@@ -77,14 +90,14 @@ export default function RestaurantesScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={Cores.verdeEscuro} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       {/* Header */}
 
-      <Header onProfilePress={onProfilePress} 
+      <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
-        onSearch={handleSearchOnPage}/>
+        onSearch={handleSearchOnPage} />
 
       {/* List */}
       <FlatList
@@ -93,7 +106,7 @@ export default function RestaurantesScreen({
         renderItem={({ item }) => <RestaurantCard item={item} />}
         contentContainerStyle={styles.listContent}
         style={styles.list}
-        ListEmptyComponent={()=>(
+        ListEmptyComponent={() => (
           <View style={{ padding: 20, alignItems: 'center' }}>
             <Text style={{ color: 'gray', textAlign: 'center' }}>
               Nenhum comércio encontrado com esse nome.
@@ -103,15 +116,15 @@ export default function RestaurantesScreen({
       />
 
       {/* Bottom Navigation */}
-      <Footer onTabChange={onTabChange} 
-      activeTab="anuncios"/>
+      <Footer onTabChange={onTabChange}
+        activeTab="anuncios" />
 
       <FiltroModal {...({
         visible: filtroVisivel,
         onClose: () => setFiltroVisivel(false),
         onAplicar: handleAplicarFiltro,
       } as any)} />
-      
+
     </SafeAreaView>
   );
 }

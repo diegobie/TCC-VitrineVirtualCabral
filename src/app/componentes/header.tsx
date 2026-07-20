@@ -26,7 +26,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             onPress={onFilterPress}
             style={styles.circleButton}
             >
-            <Feather name="filter" size={20} color={Cores.verdeEscuro} />
+            <Feather name="filter" size={20} color={Cores.laranjaPrincipal} />
             </Pressable>
 
 {/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
@@ -51,7 +51,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             onPress={onHelpPress}
             style={styles.circleButton}
             >
-            <Feather name="help-circle" size={20} color={Cores.verdeEscuro} />
+            <Feather name="help-circle" size={20} color={Cores.laranjaPrincipal} />
             </Pressable>
         </View>
     );
@@ -59,7 +59,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
 const styles = StyleSheet.create({
 
   header: {
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.laranjaPrincipal,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     paddingHorizontal: 20,
@@ -81,7 +81,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Cores.verdePrincipal,
+    backgroundColor: Cores.rosaDestaques,
+    
     alignItems: "center",
     justifyContent: "center",
   },
@@ -95,7 +96,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     height: 40,
     borderRadius: 20,
-    backgroundColor: Cores.verdePrincipal,
+    //backgroundColor: Cores.verdePrincipal,
+    backgroundColor: "rgba(255,255,255,0.08)",
     alignItems: "center",
     paddingHorizontal: 12,
     // Garante que o container não mude de tamanho de jeito nenhum

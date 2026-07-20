@@ -1,18 +1,12 @@
 import { StyleSheet, Platform } from 'react-native';
 import {Cores} from '../globais/cores';
 
-// const DARK_BLUE = '#1B2F4E';
-// const ORANGE = '#FF6B00';
-// const LIGHT_BLUE_BG = '#627D98';
-// const CARD_BG = '#F0F4F8';
-// const WHITE = '#FFFFFF';
-// const ERROR_RED = '#FF4444';
 
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Cores.verdePrincipal,
+    backgroundColor: Cores.rosaDestaques,
   },
   container: {
     flex: 1,
@@ -32,21 +26,21 @@ export const styles = StyleSheet.create({
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     fontSize: 36,
     fontStyle: 'italic',
-    color: Cores.laranja,
+    color: Cores.amarelo,
     letterSpacing: -1,
   },
   logoCharge: {
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     fontSize: 36,
     fontStyle: 'italic',
-    color: Cores.verdeEscuro,
+    color: Cores.laranjaPrincipal,
     letterSpacing: -1,
   },
 
   // Card
   card: {
     width: '100%',
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.laranjaPrincipal,
     borderRadius: 20,
     paddingVertical: 28,
     paddingHorizontal: 20,
@@ -60,7 +54,7 @@ export const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: Cores.laranja,
+    color: Cores.amarelo,
     letterSpacing: 3,
     marginBottom: 20,
   },
@@ -77,17 +71,17 @@ export const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 20,
     fontSize: 16,
-    color: Cores.verdeEscuro,
+    color: Cores.laranjaPrincipal,
     fontWeight: '500',
     borderWidth: 1,
     borderColor: Cores.cinzaClaro,
   },
   inputError: {
     borderWidth: 1.5,
-    borderColor: Cores.laranja,
+    borderColor: Cores.amarelo,
   },
   errorText: {
-    color: Cores.laranja,
+    color: Cores.amarelo,
     fontSize: 12,
     marginTop: 4,
     marginLeft: 4,
@@ -96,12 +90,12 @@ export const styles = StyleSheet.create({
   // Botão
   button: {
     width: '100%',
-    backgroundColor: Cores.laranja,
+    backgroundColor: Cores.amarelo,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: Cores.laranja,
+    shadowColor: Cores.amarelo,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
@@ -123,12 +117,14 @@ export const styles = StyleSheet.create({
     padding: 8,
   },
   loginText: {
-    color: Cores.verdeEscuro,
+    color: Cores.laranjaPrincipal,
     fontSize: 14,
   },
   loginLink: {
     fontWeight: '700',
     textDecorationLine: 'underline',
-    color: Cores.laranja,
+    color: Cores.rosaDestaques,
   },
 });
+
+

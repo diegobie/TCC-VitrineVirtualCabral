@@ -1,10 +1,12 @@
 
 export const Cores = {
-  verdeEscuro: '#166534',
-  verdePrincipal: '#16A34A',
-  fundo: '#F8FAFC',
-  laranja: '#F97316',
+  laranjaPrincipal: '#f4611b',
+  rosaDestaques: '#d81f3c',
+  fundo: '#f1efe8',  
+  amarelo: '#ffc736',
   branco: '#FFFFFF',
-  cinzaClaro: '#ccd2df',
-  cinza: '#969eaa'
+  cinzaClaro: '#b1d8b8',
+  cinza: '#9bccd0',
+  texto: '#2c2c2a',
+  marrom: '#4a2118'
 };

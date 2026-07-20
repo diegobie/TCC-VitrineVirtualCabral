@@ -42,7 +42,7 @@ export default function Footer({activeTab, onTabChange}:Props){
             <Feather
                 name="home"
                 size={22}
-                color={activeTab === "home" ? Cores.verdeEscuro : Cores.branco}
+                color={activeTab === "home" ? Cores.laranjaPrincipal : Cores.branco}
             />
             </Pressable>
 
@@ -58,14 +58,14 @@ export default function Footer({activeTab, onTabChange}:Props){
             <Feather 
               name="volume-2" 
               size={20} 
-              color={activeTab === "anuncios" ? Cores.verdeEscuro : Cores.branco} />
+              color={activeTab === "anuncios" ? Cores.laranjaPrincipal : Cores.branco} />
             </Pressable>
       </View>
     );
 }
 const styles = StyleSheet.create({
     nav: {
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.laranjaPrincipal,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 32,
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
   navButtonActive: {
     backgroundColor: Cores.branco,
     borderWidth: 4,
-    borderColor: Cores.laranja,
+    borderColor: Cores.rosaDestaques,
   },
 });

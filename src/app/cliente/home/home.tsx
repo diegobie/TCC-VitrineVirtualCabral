@@ -89,7 +89,7 @@ export default function RestaurantesScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={Cores.verdeEscuro} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       {/* Header */}
 

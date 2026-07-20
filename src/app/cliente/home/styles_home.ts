@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   },
 
   cardName: {
-    color: Cores.verdeEscuro,
+    color: Cores.marrom,
     fontSize: 15,
     fontWeight: '700',
     lineHeight: 20,
@@ -62,7 +62,7 @@ export const styles = StyleSheet.create({
   },
 
   starFilled: {
-    color: Cores.laranja,
+    color: Cores.amarelo,
   },
 
   starEmpty: {
@@ -70,7 +70,7 @@ export const styles = StyleSheet.create({
   },
 
   bottomNav: {
-    backgroundColor: Cores.verdeEscuro,
+    backgroundColor: Cores.laranjaPrincipal,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
   },
 
   navBtnActive: {
-    backgroundColor: Cores.laranja,
+    backgroundColor: Cores.amarelo,
   },
 
   navIcon: {

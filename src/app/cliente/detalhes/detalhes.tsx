@@ -37,7 +37,7 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
     <View style={styles.starsRow}>
       {Array.from({ length: max }).map((_, index) =>
         index < rating ? (
-          <AntDesign key={index} name="star" size={20} color={Cores.laranja} />
+          <AntDesign key={index} name="star" size={20} color={Cores.amarelo} />
         ) : (
           <AntDesign key={index} name="star" size={20} color={Cores.cinza} />
         )
@@ -123,13 +123,13 @@ export default function TelaDetalhes({
                 onPress={() => setMostrarTodos(!mostrarTodos)}
                 style={styles.botaoComentarios}
               >
-                <Text style={{ color: Cores.laranja, fontWeight: 'bold' }}>
+                <Text style={{ color: Cores.laranjaPrincipal, fontWeight: 'bold' }}>
                   {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
                 </Text>
                 <Feather 
                   name={mostrarTodos ? "chevron-up" : "chevron-down"} 
                   size={16} 
-                  color={Cores.laranja} 
+                  color={Cores.amarelo} 
                 />
               </Pressable>
             )}
