@@ -13,18 +13,19 @@ import { router } from 'expo-router';
 import { styles } from './styles_anuncios';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-import { ANUNCIOS, Announcement } from '../../../bancoDeDados/anuncios';
-import { RESTAURANTS, Restaurant } from '../../../bancoDeDados/lojas';
+import { ANUNCIOS, anuncio } from '../../../bancoDeDados/anuncios';
+import { COMERCIOS, comercio } from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
+import AnuncioModal from '../../componentes/AnuncioModal';
 
-const restaurantesPorId: Record<string, string> = {};
-RESTAURANTS.forEach((r) => {
-  restaurantesPorId[r.id] = r.name;
+//const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
+const comerciosPorId: Record<string, comercio> = {};
+COMERCIOS.forEach((c) => {
+  comerciosPorId[c.id] = c;
 });
 
-// Isso pode ficar fora do componente, é uma função pura, não é hook
 function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
   const hoje = new Date();
   const fim = new Date(dataFim);
@@ -39,8 +40,7 @@ function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
   return 'expirado';
 }
 
-// Isso também pode ficar fora, é só filtro + sort de um array estático
-function ordenarAnuncios(lista: Announcement[]) {
+function ordenarAnuncios(lista: anuncio[]) {
   return lista
     .filter((item) => getStatusAnuncio(item.dataFim) !== 'expirado')
     .sort((a, b) => {
@@ -53,14 +53,16 @@ function ordenarAnuncios(lista: Announcement[]) {
     });
 }
 
-function RestaurantCard({ item }: { item: Announcement }) {
+function AnunciosCard({ item, onPress }: { item: anuncio; onPress: (item: anuncio) => void }) {
   const status = getStatusAnuncio(item.dataFim);
   const vencendo = status === 'vencendo';
+
   return (
     <TouchableOpacity
       style={[styles.card, vencendo && styles.cardVencido]}
       activeOpacity={0.85}
       disabled={vencendo}
+      onPress={() => onPress(item)}
     >
       <Image
         source={{ uri: item.imagem }}
@@ -77,7 +79,7 @@ function RestaurantCard({ item }: { item: Announcement }) {
           </Text>
         </View>
         <Text style={styles.cardComercio}>
-          {restaurantesPorId[item.comercioId] ?? 'Comércio não encontrado'}
+          {comerciosPorId[item.comercioId]?.name ?? 'Comércio não encontrado'}
         </Text>
         {vencendo && <Text style={styles.tagVencido}>Oferta encerrada</Text>}
       </View>
@@ -85,19 +87,16 @@ function RestaurantCard({ item }: { item: Announcement }) {
   );
 }
 
-export default function RestaurantesScreen({
+export default function TelaAnuncios({
   onProfilePress,
   onHelpPress,
   onTabChange,
   activeTab,
 }: Props) {
-
-  // Aqui sim o useMemo é válido: está dentro do componente
+  const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
   const anunciosOrdenados = useMemo(() => ordenarAnuncios(ANUNCIOS), []);
-
-  const [comerciosExibidos, setComerciosExibidos] = useState<Announcement[]>(anunciosOrdenados);
+  const [comerciosExibidos, setComerciosExibidos] = useState<anuncio[]>(anunciosOrdenados);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
-
   const handleSearchOnPage = (textoDigitado: string) => {
     if (textoDigitado.trim() === '') {
       setComerciosExibidos(anunciosOrdenados);
@@ -126,7 +125,7 @@ export default function RestaurantesScreen({
       <FlatList
         data={comerciosExibidos}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <RestaurantCard item={item} />}
+        renderItem={({ item }) => <AnunciosCard item={item} onPress={setAnuncioSelecionado} />}
         contentContainerStyle={styles.listContent}
         style={styles.list}
         ListEmptyComponent={() => (
@@ -147,6 +146,11 @@ export default function RestaurantesScreen({
         onAplicar: handleAplicarFiltro,
       } as any)} />
 
+      <AnuncioModal
+        anuncio={anuncioSelecionado}
+        comercio={anuncioSelecionado ? comerciosPorId[anuncioSelecionado.comercioId] ?? null : null}
+        onClose={() => setAnuncioSelecionado(null)}
+      />
     </SafeAreaView>
   );
 }

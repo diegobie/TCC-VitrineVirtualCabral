@@ -13,7 +13,7 @@ import { router } from 'expo-router';
 import { styles } from './styles_home';
 import {Cores} from '../../globais/cores';
 import {Props} from '../../globais/props';
-import { RESTAURANTS, Restaurant,} from '../../../bancoDeDados/lojas';
+import {COMERCIOS, comercio,} from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
@@ -34,7 +34,7 @@ function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
   );
 }
 
-function RestaurantCard({ item }: { item: Restaurant }) {
+function ComercioCard({ item }: { item: comercio }) {
   return (
     <TouchableOpacity 
       style={styles.card} 
@@ -53,27 +53,21 @@ function RestaurantCard({ item }: { item: Restaurant }) {
   );
 }
 
-// const descricao = async () => {
-//   // Navegar para a tela de detalhes do restaurante
-//   router.push('/cliente/detalhes/detalhes')
-//   };
-
-
-export default function RestaurantesScreen({
+export default function TelaComercios({
   onProfilePress,
   onHelpPress,
   onTabChange,
   activeTab,
 }:Props) {
 
-  const [comerciosExibidos, setComerciosExibidos] = useState<Restaurant[]>(RESTAURANTS);
+  const [comerciosExibidos, setComerciosExibidos] = useState<comercio[]>(COMERCIOS);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
   
   const handleSearchOnPage = (textoDigitado: string)=>{
     if(textoDigitado.trim()===''){
-      setComerciosExibidos(RESTAURANTS);
+      setComerciosExibidos(COMERCIOS);
     }else{
-      const listaFiltrada = RESTAURANTS.filter(restaurant =>
+      const listaFiltrada = COMERCIOS.filter(restaurant =>
         restaurant.name.toLowerCase().includes(textoDigitado.toLowerCase())
       );
       setComerciosExibidos(listaFiltrada);
@@ -81,8 +75,6 @@ export default function RestaurantesScreen({
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    // A filtragem por categoria/preço de verdade entra aqui quando
-    // o objeto Restaurant tiver os campos correspondentes.
     console.log('Filtro aplicado:', categorias, precoMaximo);
     setFiltroVisivel(false);
   };
@@ -102,7 +94,7 @@ export default function RestaurantesScreen({
       <FlatList
         data={comerciosExibidos}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <RestaurantCard item={item} />}
+        renderItem={({ item }) => <ComercioCard item={item} />}
         contentContainerStyle={styles.listContent}
         style={styles.list}
         ListEmptyComponent={()=>(

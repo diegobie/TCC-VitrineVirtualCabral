@@ -1,7 +1,7 @@
 // bancoDeDados/comentarios.ts
 
 // 1. Definição da Interface do Comentário
-export interface Comment {
+export interface comentario {
   id: string;          // ID PK (Chave Primária da Avaliação)
   comercioId: string;  // Comércio FK (ID correspondente ao comércio avaliado)
   autor: string;       // Nome do cliente que comentou
@@ -12,7 +12,7 @@ export interface Comment {
 }
 
 // 2. Simulação dos Comentários dos Clientes
-export const COMENTARIOS: Comment[] = [
+export const COMENTARIOS: comentario[] = [
   // ----------------------------------------------------
   // COMENTÁRIOS: Bolos da Vovó (ID: '1' - Nota Geral: 5)
   // ----------------------------------------------------

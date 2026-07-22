@@ -11,7 +11,6 @@ import {
 import { Feather, AntDesign } from "@expo/vector-icons";
 
 import {
-  // TelaDetalhesProps,
   DEFAULT_RESTAURANT,
   formatCurrencyBRL,
 } from "../../globais/props";
@@ -21,7 +20,7 @@ import { Cores } from '../../globais/cores';
 import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
 import { Props } from "../../globais/props";
-import { RESTAURANTS } from "../../../bancoDeDados/lojas";
+import {COMERCIOS } from "../../../bancoDeDados/lojas";
 import { useLocalSearchParams } from "expo-router";
 import { COMENTARIOS } from '../../../bancoDeDados/comentarios';
 
@@ -54,7 +53,7 @@ export default function TelaDetalhes({
   onTabChange,
 }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const restaurant = RESTAURANTS.find(r => r.id === id) ?? DEFAULT_RESTAURANT;
+  const restaurant = COMERCIOS.find(r => r.id === id) ?? DEFAULT_RESTAURANT;
 
   const [mostrarTodos, setMostrarTodos] = useState(false);
   const comentariosFiltrados = COMENTARIOS.filter(c=>c.comercioId===restaurant.id);

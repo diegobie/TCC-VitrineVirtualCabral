@@ -1,6 +1,6 @@
 // bancoDeDados/anuncios.ts
 
-export interface Announcement {
+export interface anuncio {
   id: string;          // ID PK (Chave Primária do Anúncio)
   dataInicio: string;  // Data de início da veiculação
   dataFim: string;     // Data de término
@@ -12,7 +12,7 @@ export interface Announcement {
   imagem: string;      // URL da foto do anúncio/oferta
 }
 
-export const ANUNCIOS: Announcement[] = [
+export const ANUNCIOS: anuncio[] = [
   // ----------------------------------------------------
   // PRODUTOS
   // ----------------------------------------------------

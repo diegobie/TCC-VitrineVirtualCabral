@@ -1,4 +1,4 @@
-export interface Restaurant {
+export interface comercio {
   id: string;
   name: string;
   rating: number;
@@ -11,7 +11,7 @@ export interface Restaurant {
   extraPhotosCount?: number;
 }
 
-export const RESTAURANTS: Restaurant[] = [
+export const COMERCIOS: comercio[] = [
   {
     id: '1',
     name: 'Bolos da Vovó',
