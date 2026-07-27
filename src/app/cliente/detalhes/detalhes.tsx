@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  ActivityIndicator,
 } from "react-native";
 
 import { Feather, AntDesign } from "@expo/vector-icons";
@@ -20,9 +21,9 @@ import { Cores } from '../../globais/cores';
 import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
 import { Props } from "../../globais/props";
-import {COMERCIOS } from "../../../bancoDeDados/lojas";
+import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
 import { useLocalSearchParams } from "expo-router";
-import { COMENTARIOS } from '../../../bancoDeDados/comentarios';
+import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
 
 
 
@@ -53,11 +54,48 @@ export default function TelaDetalhes({
   onTabChange,
 }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const restaurant = COMERCIOS.find(r => r.id === id) ?? DEFAULT_RESTAURANT;
 
+  const [restaurant, setRestaurant] = useState<comercio | typeof DEFAULT_RESTAURANT>(DEFAULT_RESTAURANT);
+  const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
+  const [carregando, setCarregando] = useState(true);
   const [mostrarTodos, setMostrarTodos] = useState(false);
-  const comentariosFiltrados = COMENTARIOS.filter(c=>c.comercioId===restaurant.id);
-  const comentariosExibidos = mostrarTodos ? comentariosFiltrados :comentariosFiltrados.slice(0,1);
+
+  useEffect(() => {
+    if (!id) return;
+    let ativo = true;
+
+    setCarregando(true);
+    Promise.all([
+      getComercioPorId(id),
+      getComentariosPorComercio(id),
+    ])
+      .then(([comercioEncontrado, comentarios]) => {
+        if (!ativo) return;
+        setRestaurant(comercioEncontrado ?? DEFAULT_RESTAURANT);
+        setComentariosFiltrados(comentarios);
+      })
+      .catch((err) => {
+        console.error('Erro ao buscar detalhes do comércio:', err);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [id]);
+
+  const comentariosExibidos = mostrarTodos ? comentariosFiltrados : comentariosFiltrados.slice(0, 1);
+
+  if (carregando) {
+    return (
+      <View style={[styles.screen, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       {/* Cabeçalho */}
@@ -84,7 +122,7 @@ export default function TelaDetalhes({
           </View>
         </View>
 
-        
+
         {/* Gasto médio */}
         <Text style={styles.averageSpend}>
           Com base nos registros, a média gasta por pessoa é:{"\n"}
@@ -105,7 +143,7 @@ export default function TelaDetalhes({
         ) : (
           <View style={{ gap: 12, paddingHorizontal: 4 }}>
             {comentariosExibidos.map((comentario) => (
-              <View key={comentario.id} style={[styles.commentsBox, {flexDirection: 'column', padding:16}]}>
+              <View key={comentario.id} style={[styles.commentsBox, { flexDirection: 'column', padding: 16 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <StarRating rating={comentario.rating} />
@@ -118,17 +156,17 @@ export default function TelaDetalhes({
 
             {/* botão "ver mais" */}
             {comentariosFiltrados.length > 1 && (
-              <Pressable 
+              <Pressable
                 onPress={() => setMostrarTodos(!mostrarTodos)}
                 style={styles.botaoComentarios}
               >
                 <Text style={{ color: Cores.laranjaPrincipal, fontWeight: 'bold' }}>
                   {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
                 </Text>
-                <Feather 
-                  name={mostrarTodos ? "chevron-up" : "chevron-down"} 
-                  size={16} 
-                  color={Cores.amarelo} 
+                <Feather
+                  name={mostrarTodos ? "chevron-up" : "chevron-down"}
+                  size={16}
+                  color={Cores.amarelo}
                 />
               </Pressable>
             )}
@@ -144,5 +182,3 @@ export default function TelaDetalhes({
     </View>
   );
 }
-
-

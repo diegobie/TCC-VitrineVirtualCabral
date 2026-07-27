@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -7,24 +7,19 @@ import {
   FlatList,
   StatusBar,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 
 import { styles } from './styles_anuncios';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-import { ANUNCIOS, anuncio } from '../../../bancoDeDados/anuncios';
-import { COMERCIOS, comercio } from '../../../bancoDeDados/lojas';
+import { getAnuncios, anuncio } from '../../../bancoDeDados/anuncios';
+import { getComercios, comercio } from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
 import AnuncioModal from '../../componentes/AnuncioModal';
-
-//const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
-const comerciosPorId: Record<string, comercio> = {};
-COMERCIOS.forEach((c) => {
-  comerciosPorId[c.id] = c;
-});
 
 function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
   const hoje = new Date();
@@ -53,7 +48,15 @@ function ordenarAnuncios(lista: anuncio[]) {
     });
 }
 
-function AnunciosCard({ item, onPress }: { item: anuncio; onPress: (item: anuncio) => void }) {
+function AnunciosCard({
+  item,
+  comerciosPorId,
+  onPress,
+}: {
+  item: anuncio;
+  comerciosPorId: Record<string, comercio>;
+  onPress: (item: anuncio) => void;
+}) {
   const status = getStatusAnuncio(item.dataFim);
   const vencendo = status === 'vencendo';
 
@@ -93,10 +96,46 @@ export default function TelaAnuncios({
   onTabChange,
   activeTab,
 }: Props) {
+  const [anuncios, setAnuncios] = useState<anuncio[]>([]);
+  const [comerciosPorId, setComerciosPorId] = useState<Record<string, comercio>>({});
+  const [carregando, setCarregando] = useState(true);
   const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
-  const anunciosOrdenados = useMemo(() => ordenarAnuncios(ANUNCIOS), []);
-  const [comerciosExibidos, setComerciosExibidos] = useState<anuncio[]>(anunciosOrdenados);
+  const [comerciosExibidos, setComerciosExibidos] = useState<anuncio[]>([]);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
+
+  const anunciosOrdenados = useMemo(() => ordenarAnuncios(anuncios), [anuncios]);
+
+  useEffect(() => {
+    let ativo = true;
+
+    Promise.all([getAnuncios(), getComercios()])
+      .then(([listaAnuncios, listaComercios]) => {
+        if (!ativo) return;
+        setAnuncios(listaAnuncios);
+
+        const mapa: Record<string, comercio> = {};
+        listaComercios.forEach((c) => {
+          mapa[c.id] = c;
+        });
+        setComerciosPorId(mapa);
+      })
+      .catch((err) => {
+        console.error('Erro ao buscar anúncios/comércios:', err);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  // Mantém a lista exibida sincronizada assim que os anúncios chegam
+  useEffect(() => {
+    setComerciosExibidos(anunciosOrdenados);
+  }, [anunciosOrdenados]);
+
   const handleSearchOnPage = (textoDigitado: string) => {
     if (textoDigitado.trim() === '') {
       setComerciosExibidos(anunciosOrdenados);
@@ -122,20 +161,28 @@ export default function TelaAnuncios({
         onHelpPress={onHelpPress}
         onSearch={handleSearchOnPage} />
 
-      <FlatList
-        data={comerciosExibidos}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <AnunciosCard item={item} onPress={setAnuncioSelecionado} />}
-        contentContainerStyle={styles.listContent}
-        style={styles.list}
-        ListEmptyComponent={() => (
-          <View style={{ padding: 20, alignItems: 'center' }}>
-            <Text style={{ color: 'gray', textAlign: 'center' }}>
-              Nenhum comércio encontrado com esse nome.
-            </Text>
-          </View>
-        )}
-      />
+      {carregando ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+        </View>
+      ) : (
+        <FlatList
+          data={comerciosExibidos}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <AnunciosCard item={item} comerciosPorId={comerciosPorId} onPress={setAnuncioSelecionado} />
+          )}
+          contentContainerStyle={styles.listContent}
+          style={styles.list}
+          ListEmptyComponent={() => (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <Text style={{ color: 'gray', textAlign: 'center' }}>
+                Nenhum comércio encontrado com esse nome.
+              </Text>
+            </View>
+          )}
+        />
+      )}
 
       <Footer onTabChange={onTabChange}
         activeTab="anuncios" />

@@ -1,3 +1,5 @@
+console.log('URL:', process.env.EXPO_PUBLIC_SUPABASE_URL)
+
 import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
