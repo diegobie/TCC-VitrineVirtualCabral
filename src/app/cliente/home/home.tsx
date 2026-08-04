@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { styles } from './styles_home';
+import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
 import { getComercios, comercio } from '../../../bancoDeDados/lojas';
@@ -22,11 +22,11 @@ import FiltroModal from '../../componentes/FIltroModal';
 
 function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
   return (
-    <View style={styles.starsRow}>
+    <View style={styles.starsRowHome}>
       {Array.from({ length: max }).map((_, i) => (
         <Text
           key={i}
-          style={[styles.star, i < rating ? styles.starFilled : styles.starEmpty]}
+          style={[styles.starHome, i < rating ? styles.starFilledHome : styles.starEmptyHome]}
         >
           ★
         </Text>
@@ -38,16 +38,16 @@ function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
 function ComercioCard({ item }: { item: comercio }) {
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={styles.cardHome}
       activeOpacity={0.85}
       onPress={() => router.push({
         pathname: '/cliente/detalhes/detalhes',
         params: { id: item.id }
       })}
     >
-      <Image source={item.image} style={styles.cardImage} resizeMode="cover" />
-      <View style={styles.cardBody}>
-        <Text style={styles.cardName}>{item.name}</Text>
+      <Image source={item.image} style={styles.cardImageHome} resizeMode="cover" />
+      <View style={styles.cardBodyHome}>
+        <Text style={styles.cardNameHome}>{item.name}</Text>
         <Stars rating={item.rating} />
       </View>
     </TouchableOpacity>
@@ -107,7 +107,7 @@ export default function TelaComercios({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeAreaHome}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       {/* Header */}
@@ -131,8 +131,8 @@ export default function TelaComercios({
           data={comerciosExibidos}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <ComercioCard item={item} />}
-          contentContainerStyle={styles.listContent}
-          style={styles.list}
+          contentContainerStyle={styles.listContentHome}
+          style={styles.listHome}
           ListEmptyComponent={() => (
             <View style={{ padding: 20, alignItems: 'center' }}>
               <Text style={{ color: 'gray', textAlign: 'center' }}>

@@ -1,6 +1,6 @@
 
 export const Cores = {
-  laranjaPrincipal: '#f4611b',
+  laranjaPrincipal: '#ff854c',
   rosaDestaques: '#d81f3c',
   fundo: '#f1efe8',  
   amarelo: '#ffc736',

@@ -16,7 +16,7 @@ import {
   formatCurrencyBRL,
 } from "../../globais/props";
 
-import { styles } from './styles_detalhes';
+import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
@@ -34,7 +34,7 @@ interface StarRatingProps {
 
 function StarRating({ rating, max = 5 }: StarRatingProps) {
   return (
-    <View style={styles.starsRow}>
+    <View style={styles.starsRowDetalhes}>
       {Array.from({ length: max }).map((_, index) =>
         index < rating ? (
           <AntDesign key={index} name="star" size={20} color={Cores.amarelo} />
@@ -90,30 +90,30 @@ export default function TelaDetalhes({
 
   if (carregando) {
     return (
-      <View style={[styles.screen, { justifyContent: 'center', alignItems: 'center' }]}>
+      <View style={[styles.screenDetalhes, { justifyContent: 'center', alignItems: 'center' }]}>
         <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
       </View>
     );
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={styles.screenDetalhes}>
       {/* Cabeçalho */}
       <Header onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}
         onHelpPress={onHelpPress} />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.contentDetalhes}>
         {/* Cartão do restaurante */}
-        <View style={styles.card}>
+        <View style={styles.cardDetalhes}>
           <Image
             source={{ uri: restaurant.imageUrl }}
-            style={styles.cardImage}
+            style={styles.cardImageDetalhes}
           />
           <View style={styles.cardInfo}>
-            <Text style={styles.restaurantName}>{restaurant.name}</Text>
-            <Text style={styles.restaurantAddress}>{restaurant.address}</Text>
-            <View style={styles.ratingWrapper}>
+            <Text style={styles.restaurantNameDetalhes}>{restaurant.name}</Text>
+            <Text style={styles.restaurantAddressDetalhes}>{restaurant.address}</Text>
+            <View style={styles.ratingWrapperDetalhes}>
               <StarRating
                 rating={restaurant.rating}
                 max={restaurant.maxRating}
@@ -124,26 +124,26 @@ export default function TelaDetalhes({
 
 
         {/* Gasto médio */}
-        <Text style={styles.averageSpend}>
+        <Text style={styles.averageSpendDetalhes}>
           Com base nos registros, a média gasta por pessoa é:{"\n"}
-          <Text style={styles.averageSpendValue}>
+          <Text style={styles.averageSpendValueDetalhes}>
             {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
           </Text>
         </Text>
 
         {/* comentários */}
-        <Text style={[styles.commentsLabel, { marginTop: 20, marginBottom: 10 }]}>
+        <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
           Comentários dos Clientes:
         </Text>
 
         {comentariosFiltrados.length === 0 ? (
-          <Text style={styles.semComentarios}>
+          <Text style={styles.semComentariosDetalhes}>
             Nenhum comentário ainda.
           </Text>
         ) : (
           <View style={{ gap: 12, paddingHorizontal: 4 }}>
             {comentariosExibidos.map((comentario) => (
-              <View key={comentario.id} style={[styles.commentsBox, { flexDirection: 'column', padding: 16 }]}>
+              <View key={comentario.id} style={[styles.commentsBoxDetalhes, { flexDirection: 'column', padding: 16 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <StarRating rating={comentario.rating} />
@@ -158,7 +158,7 @@ export default function TelaDetalhes({
             {comentariosFiltrados.length > 1 && (
               <Pressable
                 onPress={() => setMostrarTodos(!mostrarTodos)}
-                style={styles.botaoComentarios}
+                style={styles.botaoComentariosDetalhes}
               >
                 <Text style={{ color: Cores.laranjaPrincipal, fontWeight: 'bold' }}>
                   {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}

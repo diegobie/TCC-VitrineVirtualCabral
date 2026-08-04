@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { styles } from './styles_anuncios';
+import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
 import { getAnuncios, anuncio } from '../../../bancoDeDados/anuncios';
@@ -62,29 +62,29 @@ function AnunciosCard({
 
   return (
     <TouchableOpacity
-      style={[styles.card, vencendo && styles.cardVencido]}
+      style={[styles.cardAnuncios, vencendo && styles.cardVencidoAnuncios]}
       activeOpacity={0.85}
       disabled={vencendo}
       onPress={() => onPress(item)}
     >
       <Image
         source={{ uri: item.imagem }}
-        style={styles.cardImage}
+        style={styles.cardImageAnuncios}
         resizeMode="cover" />
-      <View style={styles.cardBody}>
-        <Text style={styles.cardName}>{item.titulo}</Text>
-        <View style={styles.precoRow}>
+      <View style={styles.cardBodyAnuncios}>
+        <Text style={styles.cardNameAnuncios}>{item.titulo}</Text>
+        <View style={styles.precoRowAnuncios}>
           <Text style={{ color: vencendo ? '#8A8A8A' : Cores.rosaDestaques, fontWeight: 'bold' }}>
             R$ {item.precoPromo.toFixed(2)}
           </Text>
-          <Text style={styles.precoAntigo}>
+          <Text style={styles.precoAntigoAnuncios}>
             {item.precoAntigo.toFixed(2)}
           </Text>
         </View>
-        <Text style={styles.cardComercio}>
+        <Text style={styles.cardComercioAnuncios}>
           {comerciosPorId[item.comercioId]?.name ?? 'Comércio não encontrado'}
         </Text>
-        {vencendo && <Text style={styles.tagVencido}>Oferta encerrada</Text>}
+        {vencendo && <Text style={styles.tagVencidoAnuncios}>Oferta encerrada</Text>}
       </View>
     </TouchableOpacity>
   );
@@ -153,7 +153,7 @@ export default function TelaAnuncios({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeAreaAnuncios}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       <Header onProfilePress={onProfilePress}
@@ -172,8 +172,8 @@ export default function TelaAnuncios({
           renderItem={({ item }) => (
             <AnunciosCard item={item} comerciosPorId={comerciosPorId} onPress={setAnuncioSelecionado} />
           )}
-          contentContainerStyle={styles.listContent}
-          style={styles.list}
+          contentContainerStyle={styles.listContentAnuncios}
+          style={styles.listAnuncios}
           ListEmptyComponent={() => (
             <View style={{ padding: 20, alignItems: 'center' }}>
               <Text style={{ color: 'gray', textAlign: 'center' }}>

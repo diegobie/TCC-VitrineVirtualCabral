@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { styles } from '../styles';
+import { styles } from '../../styles';
 interface RegisterFormData {
   //nomeCompleto: string;
   email: string;
@@ -73,27 +73,27 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeAreaCadastro}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Logo */}
-        <View style={styles.logoContainer}>
-          <Text style={styles.logoIn}>in</Text>
-          <Text style={styles.logoCharge}>charge</Text>
+        <View style={styles.logoContainerCadastro}>
+          <Text style={styles.logoInCadastro}>in</Text>
+          <Text style={styles.logoChargeCadastro}>charge</Text>
         </View>
 
         {/* Card */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>CLIENTE</Text>
+        <View style={styles.cardCadastro}>
+          <Text style={styles.cardTitleCadastro}>CLIENTE</Text>
 
           
 
           {/* Email */}
-          <View style={styles.inputWrapper}>
+          <View style={styles.inputWrapperCadastro}>
             <TextInput
-              style={[styles.input, errors.email ? styles.inputError : null]}
+              style={[styles.inputCadastro, errors.email ? styles.inputErrorCadastro : null]}
               placeholder="Email"
               placeholderTextColor="#8FA8C8"
               value={email}
@@ -107,14 +107,14 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
               returnKeyType="next"
             />
             {errors.email ? (
-              <Text style={styles.errorText}>{errors.email}</Text>
+              <Text style={styles.errorTextCadastro}>{errors.email}</Text>
             ) : null}
           </View>
 
           {/* Senha */}
-          <View style={styles.inputWrapper}>
+          <View style={styles.inputWrapperCadastro}>
             <TextInput
-              style={[styles.input, errors.senha ? styles.inputError : null]}
+              style={[styles.inputCadastro, errors.senha ? styles.inputErrorCadastro : null]}
               placeholder="Senha"
               placeholderTextColor="#8FA8C8"
               value={senha}
@@ -128,13 +128,13 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
               onSubmitEditing={handleLogin}
             />
             {errors.senha ? (
-              <Text style={styles.errorText}>{errors.senha}</Text>
+              <Text style={styles.errorTextCadastro}>{errors.senha}</Text>
             ) : null}
           </View>
 
           {/* Botão Login */}
           <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
+            style={[styles.buttonCadastro, loading && styles.buttonDisabledCadastro]}
             onPress={handleLogin}
             activeOpacity={0.85}
             disabled={loading}
@@ -142,15 +142,15 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.buttonText}>Login</Text>
+              <Text style={styles.buttonTextCadastro}>Login</Text>
             )}
           </TouchableOpacity>
         </View>
 
         {/* Link Cadastrar */}
-        <TouchableOpacity onPress={() => router.push('/usuario/cadastro/cadastro')} style={styles.loginLinkContainer}>
-          <Text style={styles.loginText}>
-            fazer <Text style={styles.loginLink}>CADASTRO</Text>
+        <TouchableOpacity onPress={() => router.push('/usuario/cadastro/cadastro')} style={styles.loginLinkContainerCadastro}>
+          <Text style={styles.loginTextCadastro}>
+            fazer <Text style={styles.loginLinkCadastro}>CADASTRO</Text>
           </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>

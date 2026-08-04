@@ -1,0 +1,420 @@
+
+import { StyleSheet, Platform } from 'react-native';
+import {Cores} from './globais/cores';
+
+export const styles = StyleSheet.create({
+
+//anuncios
+
+  safeAreaAnuncios: {
+    flex: 1,
+    //backgroundColor: Cores.verdeEscuro,
+  },
+
+
+
+  listAnuncios: {
+    backgroundColor: Cores.fundo,
+    flex: 1,
+  },
+
+  listContentAnuncios: {
+    padding: 14,
+    gap: 12,
+  },
+
+  cardAnuncios: {
+    backgroundColor: Cores.fundo,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+    marginBottom: 12,
+    borderColor: Cores.cinzaClaro,
+    borderWidth: 1,
+  },
+
+  cardImageAnuncios: {
+    width: 110,
+    height: 84,
+    margin: 8,
+    borderRadius: 10,
+  },
+
+  cardBodyAnuncios: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingRight: 10,
+    paddingLeft: 4,
+  },
+
+  cardNameAnuncios: {
+    color: Cores.marrom,
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+  precoAntigoAnuncios: {
+  fontSize: 12,
+  color: '#8A8A8A',
+  textDecorationLine: 'line-through',
+},
+precoRowAnuncios: {
+  flexDirection: 'row',
+  alignItems: 'baseline',
+  gap: 6,
+  marginTop: 4,
+},
+cardComercioAnuncios: {
+  fontSize: 13,
+  color: '#8A8A8A',
+  marginTop: 2,
+},
+cardVencidoAnuncios: {
+  opacity: 0.5,
+},
+tagVencidoAnuncios: {
+  fontSize: 11,
+  color: '#8A8A8A',
+  marginTop: 2,
+},
+
+//detalhes
+
+screenDetalhes: {
+    flex: 1,
+    backgroundColor: Cores.fundo,
+  },
+
+
+
+  contentDetalhes: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 16,
+    gap: 20,
+  },
+  cardDetalhes: {
+    backgroundColor: Cores.branco,
+    borderRadius: 16,
+    padding: 12,
+    flexDirection: "row",
+    gap: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  cardImageDetalhes: {
+    width: 112,
+    height: 112,
+    borderRadius: 12,
+  },
+  cardInfo: {
+    flex: 1,
+    justifyContent: "center",
+    gap: 4,
+  },
+  restaurantNameDetalhes: {
+    color: Cores.marrom,
+    fontWeight: "700",
+    fontSize: 18,
+    lineHeight: 22,
+  },
+  restaurantAddressDetalhes: {
+    color: Cores.texto,
+    fontSize: 14,
+  },
+  ratingWrapperDetalhes: {
+    marginTop: 4,
+  },
+  starsRowDetalhes: {
+    flexDirection: "row",
+    gap: 4,
+  },
+  commentsLabelWrapperDetalhes: {
+    alignSelf: "flex-start",
+  },
+  commentsLabelDetalhes: {
+    color: Cores.marrom,
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  commentsBoxDetalhes: {
+    backgroundColor: Cores.fundo,
+    borderRadius: 16,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  commentLinesDetalhes: {
+    flex: 1,
+    gap: 6,
+  },
+  commentLineDetalhes: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(21, 27, 77, 0.6)",
+  },
+  commentThumbWrapperDetalhes: {
+    width: 64,
+    height: 64,
+  },
+  commentThumbDetalhes: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 8,
+  },
+  
+  averageSpendDetalhes: {
+    textAlign: "center",
+    fontSize: 14,
+    color: Cores.texto,
+    lineHeight: 20,
+    paddingHorizontal: 8,
+  },
+  averageSpendValueDetalhes: {
+    fontWeight: "700",
+    color: Cores.rosaDestaques,
+  },
+  semComentariosDetalhes: {
+    color: 'gray',
+    fontStyle: 'italic',
+    paddingHorizontal: 15,
+  },
+  botaoComentariosDetalhes: {
+    alignSelf: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: Cores.laranjaPrincipal,
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    
+  },
+
+  //home
+
+   safeAreaHome: {
+    flex: 1,
+    //backgroundColor: Cores.verdeEscuro,
+  },
+
+
+
+  listHome: {
+    backgroundColor: Cores.fundo,
+    flex: 1,
+  },
+
+  listContentHome: {
+    padding: 14,
+    gap: 12,
+  },
+
+  cardHome: {
+    backgroundColor: Cores.fundo,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+    marginBottom: 12,
+    borderColor: Cores.cinzaClaro,
+    borderWidth: 1,
+  },
+
+  cardImageHome: {
+    width: 110,
+    height: 84,
+    margin: 8,
+    borderRadius: 10,
+  },
+
+  cardBodyHome: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingRight: 10,
+    paddingLeft: 4,
+  },
+
+  cardNameHome: {
+    color: Cores.marrom,
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+
+  starsRowHome: {
+    flexDirection: 'row',
+    gap: 2,
+  },
+
+  starHome: {
+    fontSize: 20,
+  },
+
+  starFilledHome: {
+    color: Cores.amarelo,
+  },
+
+  starEmptyHome: {
+    color: Cores.cinza,
+  },
+
+  bottomNavHome: {
+    backgroundColor: Cores.laranjaPrincipal,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingBottom: 16,
+  },
+
+  navBtnHome: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  navBtnActiveHome: {
+    backgroundColor: Cores.amarelo,
+  },
+
+  navIconHome: {
+    fontSize: 22,
+  },
+
+  //Cadastro
+
+safeAreaCadastro: {
+    flex: 1,
+    backgroundColor: Cores.rosaDestaques,
+  },
+  containerCadastro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    backgroundColor: Cores.fundo,
+  },
+
+  // Logo
+  logoContainerCadastro: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 24,
+  },
+  logoInCadastro: {
+    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    fontSize: 36,
+    fontStyle: 'italic',
+    color: Cores.amarelo,
+    letterSpacing: -1,
+  },
+  logoChargeCadastro: {
+    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    fontSize: 36,
+    fontStyle: 'italic',
+    color: Cores.laranjaPrincipal,
+    letterSpacing: -1,
+  },
+
+  // Card
+  cardCadastro: {
+    width: '100%',
+    backgroundColor: Cores.laranjaPrincipal,
+    borderRadius: 20,
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  cardTitleCadastro: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Cores.amarelo,
+    letterSpacing: 3,
+    marginBottom: 20,
+  },
+
+  // Inputs
+  inputWrapperCadastro: {
+    width: '100%',
+    marginBottom: 12,
+  },
+  inputCadastro: {
+    width: '100%',
+    backgroundColor: Cores.fundo,
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    fontSize: 16,
+    color: Cores.laranjaPrincipal,
+    fontWeight: '500',
+    borderWidth: 1,
+    borderColor: Cores.cinzaClaro,
+  },
+  inputErrorCadastro: {
+    borderWidth: 1.5,
+    borderColor: Cores.amarelo,
+  },
+  errorTextCadastro: {
+    color: Cores.amarelo,
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
+  },
+
+  // Botão
+  buttonCadastro: {
+    width: '100%',
+    backgroundColor: Cores.amarelo,
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 8,
+    shadowColor: Cores.amarelo,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  buttonDisabledCadastro: {
+    opacity: 0.7,
+  },
+  buttonTextCadastro: {
+    color: Cores.branco,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+
+  // Link login
+  loginLinkContainerCadastro: {
+    marginTop: 20,
+    padding: 8,
+  },
+  loginTextCadastro: {
+    color: Cores.laranjaPrincipal,
+    fontSize: 14,
+  },
+  loginLinkCadastro: {
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+    color: Cores.rosaDestaques,
+  },
+});
