@@ -1,4 +1,3 @@
-
 import { StyleSheet, Platform } from 'react-native';
 import {Cores} from './globais/cores';
 
@@ -416,5 +415,112 @@ safeAreaCadastro: {
     fontWeight: '700',
     textDecorationLine: 'underline',
     color: Cores.rosaDestaques,
+  },
+
+  //comerciante
+
+  safeAreaComerciante: {
+    flex: 1,
+    backgroundColor: Cores.fundo,
+  },
+
+  headerComerciante: {
+    backgroundColor: Cores.laranjaPrincipal,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  tituloPillComerciante: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderRadius: 20,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+
+  tituloPillTextComerciante: {
+    color: Cores.branco,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+
+  circleButtonComerciante: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Cores.branco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  listComerciante: {
+    flex: 1,
+  },
+
+  listContentComerciante: {
+    padding: 14,
+  },
+
+  columnWrapperComerciante: {
+    justifyContent: 'space-between',
+  },
+
+  cardComerciante: {
+    width: '48%',
+    backgroundColor: Cores.laranjaPrincipal,
+    borderRadius: 18,
+    padding: 8,
+    marginBottom: 14,
+    alignItems: 'center',
+  },
+
+  cardImageComerciante: {
+    width: '100%',
+    height: 130,
+    borderRadius: 14,
+  },
+
+  cardNameComerciante: {
+    color: Cores.branco,
+    fontWeight: '700',
+    fontSize: 14,
+    marginTop: 8,
+    marginBottom: 2,
+    textAlign: 'center',
+  },
+
+  emptyComerciante: {
+    padding: 24,
+    alignItems: 'center',
+  },
+
+  emptyTextComerciante: {
+    color: 'gray',
+    textAlign: 'center',
+  },
+
+  addCardComerciante: {
+    width: '48%',
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: Cores.laranjaPrincipal,
+    borderStyle: 'dashed',
+    marginBottom: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 160,
+  },
+
+  addCardTextComerciante: {
+    color: Cores.laranjaPrincipal,
+    fontWeight: '700',
+    fontSize: 13,
+    marginTop: 6,
   },
 });
