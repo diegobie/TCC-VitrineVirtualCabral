@@ -83,7 +83,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
 
         {/* Card */}
         <View style={styles.cardCadastro}>
-          <Text style={styles.cardTitleCadastro}>CLIENTE</Text>
+          <Text style={styles.cardTitleCadastro}>FAZER CADASTRO</Text>
 
           {/* Nome Completo */}
           <View style={styles.inputWrapperCadastro}>
@@ -156,7 +156,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.buttonTextCadastro}>cadastrar</Text>
+              <Text style={styles.buttonTextCadastro}>Cadastrar</Text>
             )}
           </TouchableOpacity>
         </View>

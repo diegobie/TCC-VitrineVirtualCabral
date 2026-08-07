@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
@@ -63,10 +63,12 @@ export default function TelaComercios({
 
   // Lista completa vinda do Supabase (fonte da verdade para os filtros locais)
   const [todosComercios, setTodosComercios] = useState<comercio[]>([]);
-  const [comerciosExibidos, setComerciosExibidos] = useState<comercio[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
+  const [textoBusca, setTextoBusca] = useState('');
+  const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
+
 
   useEffect(() => {
     let ativo = true;
@@ -75,7 +77,7 @@ export default function TelaComercios({
       .then((lista) => {
         if (!ativo) return;
         setTodosComercios(lista);
-        setComerciosExibidos(lista);
+        //setComerciosExibidos(lista);
       })
       .catch((err) => {
         console.error('Erro ao buscar comércios:', err);
@@ -89,20 +91,28 @@ export default function TelaComercios({
       ativo = false;
     };
   }, []);
+   const comerciosExibidos = useMemo(() => {
+    let lista = todosComercios;
+
+    if (textoBusca.trim() !== '') {
+      lista = lista.filter((item) =>
+        item.name.toLowerCase().includes(textoBusca.toLowerCase())
+      );
+    }
+
+    if (precoMaximoFiltro !== null) {
+      lista = lista.filter((item) => item.averageSpend <= precoMaximoFiltro);
+    }
+
+    return lista;
+  }, [todosComercios, textoBusca, precoMaximoFiltro]);
 
   const handleSearchOnPage = (textoDigitado: string) => {
-    if (textoDigitado.trim() === '') {
-      setComerciosExibidos(todosComercios);
-    } else {
-      const listaFiltrada = todosComercios.filter(restaurant =>
-        restaurant.name.toLowerCase().includes(textoDigitado.toLowerCase())
-      );
-      setComerciosExibidos(listaFiltrada);
-    }
+    setTextoBusca(textoDigitado);
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    console.log('Filtro aplicado:', categorias, precoMaximo);
+    setPrecoMaximoFiltro(precoMaximo);
     setFiltroVisivel(false);
   };
 

@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from "react-native";
 import React, { useState } from "react";
+import Slider from '@react-native-community/slider';
 import { Cores } from "../globais/cores";
 import { Feather } from "@expo/vector-icons";
 
@@ -14,7 +15,8 @@ type FiltroModalProps = {
   onClose: () => void;
   onAplicar?: (params: { categorias: string[]; precoMaximo: number }) => void;
   precoInicial?: number;
-  incremento?: number;
+  precoMinimoRange?: number;
+  precoMaximoRange?: number;
 };
 
 
@@ -23,18 +25,14 @@ export default function FiltroModal({
   onClose,
   onAplicar,
   precoInicial = 100,
-  incremento = 20,
+  precoMinimoRange = 0,
+  precoMaximoRange = 300,
 }: FiltroModalProps) {
   const [preco, setPreco] = useState(precoInicial);
 
   const [categorias] = useState<string[]>([]);
 
-  const handleAumentarPreco = () => {
-    setPreco((atual) => atual + incremento);
-  };
-
   const handleFiltrar = () => {
-
     onAplicar?.({ categorias: categorias ?? [], precoMaximo: preco });
   };
 
@@ -54,20 +52,26 @@ export default function FiltroModal({
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.titulo}>Filtrar</Text>
 
-
-          <View style={styles.plusContainer}>
-            <Pressable
-              accessibilityLabel="Aumentar preço"
-              onPress={handleAumentarPreco}
-              style={styles.plusButton}
-            >
-              <Feather name="plus" size={18} color={Cores.branco} />
-            </Pressable>
-          </View>
-
           <Text style={styles.precoTexto}>
-            preço: R$ <Text style={styles.precoValor}>{precoFormatado}</Text>
+            preço até: R$ <Text style={styles.precoValor}>{precoFormatado}</Text>
           </Text>
+
+          <Slider style={styles.slider}
+            minimumValue={precoMinimoRange}
+            maximumValue={precoMaximoRange}
+            step={5}
+            value={preco}
+            onValueChange={setPreco}
+            minimumTrackTintColor={Cores.branco}
+            maximumTrackTintColor="rgba(255,255,255,0.35)"
+            thumbTintColor={Cores.amarelo}
+          />
+          
+          <View style={styles.rangeLabels}>
+            <Text style={styles.rangeLabelText}>R$ {precoMinimoRange}</Text>
+            <Text style={styles.rangeLabelText}>R$ {precoMaximoRange}</Text>
+          </View>
+        
 
           <Pressable style={styles.filtrarButton} onPress={handleFiltrar}>
             <Text style={styles.filtrarButtonText}>filtrar comércios</Text>
@@ -86,7 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   card: {
-    width: 240,
+    width: 260,
     backgroundColor: Cores.laranjaPrincipal,
     borderRadius: 16,
     padding: 20,
@@ -98,31 +102,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 16,
   },
-  pill: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    borderRadius: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    marginBottom: 8,
-  },
-  pillText: {
-    color: Cores.branco,
-    fontSize: 14,
-  },
-  plusContainer: {
-    alignItems: "center",
-    marginVertical: 10,
-  },
-  plusButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Cores.branco,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+
   precoTexto: {
     color: Cores.branco,
     fontSize: 14,
@@ -132,6 +112,21 @@ const styles = StyleSheet.create({
   precoValor: {
     fontWeight: "700",
     textDecorationLine: "underline",
+  },
+  slider: {
+    width: "100%",
+    height: 36,
+    marginTop: 8,
+  },
+  rangeLabels: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: -4,
+    marginBottom: 16,
+  },
+  rangeLabelText: {
+    color: "rgba(255,255,255,0.7)",
+    fontSize: 11,
   },
   filtrarButton: {
     backgroundColor: Cores.amarelo,

@@ -100,11 +100,27 @@ export default function TelaAnuncios({
   const [comerciosPorId, setComerciosPorId] = useState<Record<string, comercio>>({});
   const [carregando, setCarregando] = useState(true);
   const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
-  const [comerciosExibidos, setComerciosExibidos] = useState<anuncio[]>([]);
+  const [textoBusca, setTextoBusca] = useState('');
+  const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
 
   const anunciosOrdenados = useMemo(() => ordenarAnuncios(anuncios), [anuncios]);
 
+  const comerciosExibidos = useMemo(() => {
+    let lista = anunciosOrdenados;
+
+    if (textoBusca.trim() !== '') {
+      lista = lista.filter((item) =>
+        item.titulo.toLowerCase().includes(textoBusca.toLowerCase())
+      );
+    }
+
+    if (precoMaximoFiltro !== null) {
+      lista = lista.filter((item) => item.precoPromo <= precoMaximoFiltro);
+    }
+
+    return lista;
+  }, [anunciosOrdenados, textoBusca, precoMaximoFiltro]);
   useEffect(() => {
     let ativo = true;
 
@@ -131,24 +147,13 @@ export default function TelaAnuncios({
     };
   }, []);
 
-  // Mantém a lista exibida sincronizada assim que os anúncios chegam
-  useEffect(() => {
-    setComerciosExibidos(anunciosOrdenados);
-  }, [anunciosOrdenados]);
-
   const handleSearchOnPage = (textoDigitado: string) => {
-    if (textoDigitado.trim() === '') {
-      setComerciosExibidos(anunciosOrdenados);
-    } else {
-      const listaFiltrada = anunciosOrdenados.filter((anuncio) =>
-        anuncio.titulo.toLowerCase().includes(textoDigitado.toLowerCase())
-      );
-      setComerciosExibidos(listaFiltrada);
-    }
+    setTextoBusca(textoDigitado);
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    console.log('Filtro aplicado:', categorias, precoMaximo);
+    console.log('recebido no TelaAnuncios:', precoMaximo); //
+    setPrecoMaximoFiltro(precoMaximo);
     setFiltroVisivel(false);
   };
 

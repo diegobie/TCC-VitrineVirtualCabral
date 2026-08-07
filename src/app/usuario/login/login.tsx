@@ -86,7 +86,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
 
         {/* Card */}
         <View style={styles.cardCadastro}>
-          <Text style={styles.cardTitleCadastro}>CLIENTE</Text>
+          <Text style={styles.cardTitleCadastro}>FAZER LOGIN</Text>
 
           
 
