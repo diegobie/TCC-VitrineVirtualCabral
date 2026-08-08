@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from "react-native";
 import {Cores} from '../globais/cores';
-import { Feather, AntDesign } from "@expo/vector-icons";
+import { Feather, AntDesign, Ionicons, Octicons } from "@expo/vector-icons";
 import {Props} from '../globais/props';
 import { router } from 'expo-router';
 
@@ -55,11 +55,10 @@ export default function Footer({activeTab, onTabChange}:Props){
               activeTab === "anuncios" && styles.navButtonActive,
             ]}
             >
-            <Feather 
-              name="volume-2" 
-              size={20} 
-              color={activeTab === "anuncios" ? Cores.laranjaPrincipal : Cores.branco} />
+            <Octicons name="megaphone" size={20} 
+            color={activeTab === "anuncios" ? Cores.laranjaPrincipal : Cores.branco}/>
             </Pressable>
+            
       </View>
     );
 }

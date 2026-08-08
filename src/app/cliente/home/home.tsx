@@ -9,7 +9,7 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 
 import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
@@ -118,6 +118,7 @@ export default function TelaComercios({
 
   return (
     <SafeAreaView style={styles.safeAreaHome}>
+      <Stack.Screen options={{ animation: 'slide_from_left' }} />
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       {/* Header */}

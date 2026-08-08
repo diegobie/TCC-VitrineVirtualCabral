@@ -9,7 +9,7 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 
 import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
@@ -159,6 +159,7 @@ export default function TelaAnuncios({
 
   return (
     <SafeAreaView style={styles.safeAreaAnuncios}>
+      <Stack.Screen options={{ animation: 'slide_from_right' }} />
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       <Header onProfilePress={onProfilePress}

@@ -22,7 +22,7 @@ import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
 import { Props } from "../../globais/props";
 import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
 
 
@@ -98,6 +98,7 @@ export default function TelaDetalhes({
 
   return (
     <View style={styles.screenDetalhes}>
+      <Stack.Screen options={{ animation: 'fade' }} />
       {/* Cabeçalho */}
       <Header onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}

@@ -51,7 +51,8 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             onPress={onHelpPress}
             style={styles.circleButton}
             >
-            <Feather name="help-circle" size={20} color={Cores.laranjaPrincipal} />
+              <AntDesign name="question" size={20} color={Cores.laranjaPrincipal} />
+            
             </Pressable>
         </View>
     );

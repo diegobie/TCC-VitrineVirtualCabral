@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
@@ -41,7 +41,9 @@ export default function EscolhaScreen({ onFazerCadastro }: EscolhaScreenProps) {
   };
 
   return (
+    
     <SafeAreaView style={styles.safeAreaCadastro}>
+      <Stack.Screen options={{ animation: 'fade' }} />
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
