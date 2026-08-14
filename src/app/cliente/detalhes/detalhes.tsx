@@ -22,7 +22,7 @@ import Header from "../../componentes/header";
 import Footer from "../../componentes/footer";
 import { Props } from "../../globais/props";
 import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
 
 
@@ -45,6 +45,7 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
     </View>
   );
 }
+
 export default function TelaDetalhes({
   activeTab = "home",
   onProfilePress,
@@ -59,6 +60,11 @@ export default function TelaDetalhes({
   const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [mostrarTodos, setMostrarTodos] = useState(false);
+
+  const [avaliacaoVisivel, setAvaliacaoVisivel] = useState(false);
+  const [notaSelecionada, setNotaSelecionada] = useState(0);
+  const [comentarioTexto, setComentarioTexto] = useState('');
+  const [enviandoAvaliacao, setEnviandoAvaliacao] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -98,11 +104,12 @@ export default function TelaDetalhes({
 
   return (
     <View style={styles.screenDetalhes}>
-      <Stack.Screen options={{ animation: 'fade' }} />
+
       {/* Cabeçalho */}
       <Header onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}
         onHelpPress={onHelpPress} />
+
 
       <ScrollView contentContainerStyle={styles.contentDetalhes}>
         {/* Cartão do restaurante */}
@@ -113,6 +120,14 @@ export default function TelaDetalhes({
           />
           <View style={styles.cardInfo}>
             <Text style={styles.restaurantNameDetalhes}>{restaurant.name}</Text>
+            {/* botão fechar  */}
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityLabel="Fechar"
+              style={styles.botaoFecharDetalhes}
+            >
+              <Feather name="x" size={22} color={Cores.branco} />
+            </Pressable>
             <Text style={styles.restaurantAddressDetalhes}>{restaurant.address}</Text>
             <View style={styles.ratingWrapperDetalhes}>
               <StarRating
@@ -122,7 +137,14 @@ export default function TelaDetalhes({
             </View>
           </View>
         </View>
-
+        {/* botão avaliar */}
+        <Pressable
+          onPress={() => setAvaliacaoVisivel(true)}
+          style={styles.botaoAvaliarDetalhes}
+        >
+          <Feather name="star" size={16} color={Cores.branco} />
+          <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
+        </Pressable>
 
         {/* Gasto médio */}
         <Text style={styles.averageSpendDetalhes}>

@@ -118,7 +118,7 @@ export default function TelaComercios({
 
   return (
     <SafeAreaView style={styles.safeAreaHome}>
-      <Stack.Screen options={{ animation: 'slide_from_left' }} />
+      
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       {/* Header */}

@@ -74,7 +74,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
 
   return (
     <SafeAreaView style={styles.safeAreaCadastro}>
-      <Stack.Screen options={{ animation: 'fade' }} />
+      
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

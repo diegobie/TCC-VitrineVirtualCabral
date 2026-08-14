@@ -159,7 +159,7 @@ export default function TelaAnuncios({
 
   return (
     <SafeAreaView style={styles.safeAreaAnuncios}>
-      <Stack.Screen options={{ animation: 'slide_from_right' }} />
+      
       <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       <Header onProfilePress={onProfilePress}

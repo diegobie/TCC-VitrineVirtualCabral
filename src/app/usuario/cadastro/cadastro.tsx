@@ -71,7 +71,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeAreaCadastro}>
-      <Stack.Screen options={{ animation: 'fade' }} />
+      
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

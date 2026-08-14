@@ -198,6 +198,77 @@ screenDetalhes: {
     gap: 8,
     
   },
+  botaoFecharDetalhes: {
+  position: 'absolute',
+  top: 0, // ajusta conforme a altura do seu Header/SafeArea
+  right: 0,
+  zIndex: 10,
+  width: 30,
+  height: 30,
+  borderRadius: 10,
+  backgroundColor: 'rgba(94, 93, 93, 0.35)',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+botaoAvaliarDetalhes: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  backgroundColor: Cores.laranjaPrincipal,
+  borderRadius: 12,
+  paddingVertical: 12,
+  marginTop: 12,
+},
+botaoAvaliarTextoDetalhes: {
+  color: Cores.branco,
+  fontWeight: 'bold',
+  fontSize: 14,
+},
+modalOverlayAvaliacao: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.5)',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+modalContentAvaliacao: {
+  width: '85%',
+  backgroundColor: '#fff',
+  borderRadius: 16,
+  padding: 20,
+},
+modalTituloAvaliacao: {
+  fontSize: 16,
+  fontWeight: 'bold',
+  textAlign: 'center',
+  marginBottom: 16,
+  color: '#241713',
+},
+inputComentarioAvaliacao: {
+  borderWidth: 1,
+  borderColor: '#DDD',
+  borderRadius: 10,
+  padding: 12,
+  marginTop: 16,
+  minHeight: 80,
+  textAlignVertical: 'top',
+  fontSize: 14,
+  color: '#333',
+},
+botaoEnviarAvaliacao: {
+  backgroundColor: Cores.laranjaPrincipal,
+  borderRadius: 10,
+  paddingVertical: 12,
+  alignItems: 'center',
+  marginTop: 16,
+},
+botaoEnviarAvaliacaoDesabilitado: {
+  opacity: 0.5,
+},
+botaoEnviarAvaliacaoTexto: {
+  color: Cores.branco,
+  fontWeight: 'bold',
+},
 
   //home
 

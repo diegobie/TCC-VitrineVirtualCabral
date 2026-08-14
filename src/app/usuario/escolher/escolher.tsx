@@ -43,7 +43,7 @@ export default function EscolhaScreen({ onFazerCadastro }: EscolhaScreenProps) {
   return (
     
     <SafeAreaView style={styles.safeAreaCadastro}>
-      <Stack.Screen options={{ animation: 'fade' }} />
+      
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

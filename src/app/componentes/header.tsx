@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import React, {useState} from "react";
 import {Cores} from '../globais/cores';
-import { Feather, AntDesign } from "@expo/vector-icons";
+import { Feather, AntDesign, MaterialIcons } from "@expo/vector-icons";
 
 import {Props} from '../globais/props';
 
@@ -51,8 +51,8 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             onPress={onHelpPress}
             style={styles.circleButton}
             >
-              <AntDesign name="question" size={20} color={Cores.laranjaPrincipal} />
-            
+              
+            <MaterialIcons name="question-mark" size={20} color={Cores.laranjaPrincipal} />
             </Pressable>
         </View>
     );
