@@ -62,6 +62,7 @@ export default function TelaAvaliar() {
 
       router.back();
     } catch (error) {
+      console.error('Erro ao salvar avaliação:', error); // ← adiciona isso
       Alert.alert('Erro', 'Não foi possível enviar sua avaliação. Tente novamente.');
     } finally {
       setEnviando(false);

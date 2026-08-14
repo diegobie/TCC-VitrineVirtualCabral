@@ -177,7 +177,7 @@ export default function TelaDetalhes({
                   <View style={{ flex: 1 }}>
                     <StarRating rating={comentario.rating} />
                   </View>
-                  <Text style={{ fontSize: 11, color: 'gray' }}>{comentario.data}</Text>
+                  <Text style={{ fontSize: 11, color: 'gray' }}>{new Date(comentario.createdAt).toLocaleDateString('pt-BR')}</Text>
                 </View>
                 <Text style={{ color: '#444', lineHeight: 20 }}>{comentario.texto}</Text>
               </View>
