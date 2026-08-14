@@ -3,23 +3,21 @@
 import { supabase } from './supabaseClient';
 
 export interface comentario {
-  id: string;         
-  comercioId: string; 
-  autor: string;       
-  fotoAutor?: string;  
+  id: number;         
+  comercioId: number;          
   rating: number;      
   data: string;        
-  texto: string;       
+  texto: string; 
+  clienteId: number;      
 }
 function mapComentario(row: any): comentario {
   return {
     id: row.id,
     comercioId: row.comercio_id,
-    autor: row.autor,
-    fotoAutor: row.foto_autor,
     rating: row.rating,
     data: row.data,
     texto: row.texto,
+    clienteId: row.cliente_id,
   };
 }
 
@@ -33,11 +31,39 @@ export async function getComentarios(): Promise<comentario[]> {
 // Busca os comentários de um comércio específico, mais recentes primeiro
 export async function getComentariosPorComercio(comercioId: string): Promise<comentario[]> {
   const { data, error } = await supabase
-    .from('comentarios')
+    .from('avaliacoes')
     .select('*')
     .eq('comercio_id', comercioId)
     .order('data', { ascending: false });
 
   if (error) throw error;
   return (data ?? []).map(mapComentario);
+}
+export async function salvarComentario({
+  comercioId,
+  rating,
+  texto,
+  clienteId,
+}: {
+  comercioId: string;
+  rating: number;
+  texto: string;
+  clienteId?: number;
+}): Promise<comentario> {
+  const { data, error } = await supabase
+    .from('avaliacoes')
+    .insert({
+      comercio_id: Number(comercioId),
+      rating: rating,
+      texto: texto,
+      cliente_id: clienteId,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data as comentario;
 }

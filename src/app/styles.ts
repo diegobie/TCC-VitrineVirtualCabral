@@ -1,9 +1,9 @@
 import { StyleSheet, Platform } from 'react-native';
-import {Cores} from './globais/cores';
+import { Cores } from './globais/cores';
 
 export const styles = StyleSheet.create({
 
-//anuncios
+  //anuncios
 
   safeAreaAnuncios: {
     flex: 1,
@@ -55,33 +55,33 @@ export const styles = StyleSheet.create({
     marginBottom: 6,
   },
   precoAntigoAnuncios: {
-  fontSize: 12,
-  color: '#8A8A8A',
-  textDecorationLine: 'line-through',
-},
-precoRowAnuncios: {
-  flexDirection: 'row',
-  alignItems: 'baseline',
-  gap: 6,
-  marginTop: 4,
-},
-cardComercioAnuncios: {
-  fontSize: 13,
-  color: '#8A8A8A',
-  marginTop: 2,
-},
-cardVencidoAnuncios: {
-  opacity: 0.5,
-},
-tagVencidoAnuncios: {
-  fontSize: 11,
-  color: '#8A8A8A',
-  marginTop: 2,
-},
+    fontSize: 12,
+    color: '#8A8A8A',
+    textDecorationLine: 'line-through',
+  },
+  precoRowAnuncios: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    marginTop: 4,
+  },
+  cardComercioAnuncios: {
+    fontSize: 13,
+    color: '#8A8A8A',
+    marginTop: 2,
+  },
+  cardVencidoAnuncios: {
+    opacity: 0.5,
+  },
+  tagVencidoAnuncios: {
+    fontSize: 11,
+    color: '#8A8A8A',
+    marginTop: 2,
+  },
 
-//detalhes
+  //detalhes
 
-screenDetalhes: {
+  screenDetalhes: {
     flex: 1,
     backgroundColor: Cores.fundo,
   },
@@ -167,7 +167,7 @@ screenDetalhes: {
     height: "100%",
     borderRadius: 8,
   },
-  
+
   averageSpendDetalhes: {
     textAlign: "center",
     fontSize: 14,
@@ -196,83 +196,102 @@ screenDetalhes: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    
+
   },
   botaoFecharDetalhes: {
-  position: 'absolute',
-  top: 0, // ajusta conforme a altura do seu Header/SafeArea
-  right: 0,
-  zIndex: 10,
-  width: 30,
-  height: 30,
-  borderRadius: 10,
-  backgroundColor: 'rgba(94, 93, 93, 0.35)',
-  alignItems: 'center',
-  justifyContent: 'center',
-},
-botaoAvaliarDetalhes: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-  backgroundColor: Cores.laranjaPrincipal,
-  borderRadius: 12,
-  paddingVertical: 12,
-  marginTop: 12,
-},
-botaoAvaliarTextoDetalhes: {
-  color: Cores.branco,
-  fontWeight: 'bold',
-  fontSize: 14,
-},
-modalOverlayAvaliacao: {
-  flex: 1,
-  backgroundColor: 'rgba(0,0,0,0.5)',
-  justifyContent: 'center',
-  alignItems: 'center',
-},
-modalContentAvaliacao: {
-  width: '85%',
-  backgroundColor: '#fff',
-  borderRadius: 16,
-  padding: 20,
-},
-modalTituloAvaliacao: {
-  fontSize: 16,
-  fontWeight: 'bold',
-  textAlign: 'center',
-  marginBottom: 16,
-  color: '#241713',
-},
-inputComentarioAvaliacao: {
-  borderWidth: 1,
-  borderColor: '#DDD',
-  borderRadius: 10,
-  padding: 12,
-  marginTop: 16,
-  minHeight: 80,
-  textAlignVertical: 'top',
-  fontSize: 14,
-  color: '#333',
-},
-botaoEnviarAvaliacao: {
-  backgroundColor: Cores.laranjaPrincipal,
-  borderRadius: 10,
-  paddingVertical: 12,
-  alignItems: 'center',
-  marginTop: 16,
-},
-botaoEnviarAvaliacaoDesabilitado: {
-  opacity: 0.5,
-},
-botaoEnviarAvaliacaoTexto: {
-  color: Cores.branco,
-  fontWeight: 'bold',
-},
+    position: 'absolute',
+    top: 0, // ajusta conforme a altura do seu Header/SafeArea
+    right: 0,
+    zIndex: 10,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: 'rgba(94, 93, 93, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  botaoAvaliarDetalhes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Cores.laranjaPrincipal,
+    borderRadius: 12,
+    paddingVertical: 12,
+    marginTop: 12,
+  },
+  botaoAvaliarTextoDetalhes: {
+    color: Cores.branco,
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  //avaliar
+  safeAreaAvaliar: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  headerAvaliar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEE',
+  },
+  tituloAvaliar: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#241713',
+  },
+  conteudoAvaliar: {
+    flex: 1,
+    padding: 20,
+  },
+  nomeComercioAvaliar: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: '#241713',
+    marginBottom: 24,
+  },
+  labelAvaliar: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#555',
+    marginTop: 24,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  inputComentarioAvaliar: {
+    borderWidth: 1,
+    borderColor: '#DDD',
+    borderRadius: 10,
+    padding: 12,
+    minHeight: 120,
+    textAlignVertical: 'top',
+    fontSize: 14,
+    color: '#333',
+  },
+  botaoEnviarAvaliar: {
+    backgroundColor: Cores.laranjaPrincipal,
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 24,
+  },
+  botaoEnviarAvaliarDesabilitado: {
+    opacity: 0.5,
+  },
+  botaoEnviarAvaliarTexto: {
+    color: Cores.branco,
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
 
   //home
 
-   safeAreaHome: {
+  safeAreaHome: {
     flex: 1,
     //backgroundColor: Cores.verdeEscuro,
   },
@@ -366,7 +385,7 @@ botaoEnviarAvaliacaoTexto: {
 
   //Cadastro
 
-safeAreaCadastro: {
+  safeAreaCadastro: {
     flex: 1,
     backgroundColor: Cores.rosaDestaques,
   },

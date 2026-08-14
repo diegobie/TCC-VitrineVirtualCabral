@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-import { Feather, AntDesign } from "@expo/vector-icons";
+import { Feather, AntDesign, FontAwesome } from "@expo/vector-icons";
 
 import {
   DEFAULT_RESTAURANT,
@@ -139,8 +139,14 @@ export default function TelaDetalhes({
         </View>
         {/* botão avaliar */}
         <Pressable
-          onPress={() => setAvaliacaoVisivel(true)}
           style={styles.botaoAvaliarDetalhes}
+          onPress={() =>
+            router.push({
+              pathname: '/cliente/avaliar/avaliar',
+              params: { id, nome: restaurant.name },
+            })
+          }
+
         >
           <Feather name="star" size={16} color={Cores.branco} />
           <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
@@ -202,6 +208,6 @@ export default function TelaDetalhes({
       <Footer activeTab="home"
         onTabChange={onTabChange} />
 
-    </View>
+    </View >
   );
 }
