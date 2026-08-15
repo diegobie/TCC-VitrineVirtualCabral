@@ -19,15 +19,27 @@ export default function Footer({activeTab, onTabChange}:Props){
   const handleAnunciosPress = () => {
         onTabChange?.("anuncios"); 
         router.push("../anuncios/anuncios"); 
-  }
+    };
+  const handlePerfilPress = () => {
+        onTabChange?.("perfil"); 
+        router.push("../perfil/perfil");  
+    }
+
     return (
         <View style={styles.nav}>
             <Pressable
-            accessibilityLabel="Localização"
-            onPress={() => onTabChange?.("perfil")}
-            style={styles.navButton}
+            accessibilityLabel="Perfil"
+            onPress={handlePerfilPress}
+            style={ [styles.navButton,
+                    styles.navButtonSelected,
+                    activeTab === "perfil" && styles.navButtonActive,
+                  ]}
             >
-            <Feather name="user" size={20} color={Cores.branco}/>
+            <Feather 
+                name="user" 
+                size={22} 
+                color={activeTab === "perfil" ? Cores.laranjaPrincipal : Cores.branco}
+                />
             </Pressable>
 
             <Pressable

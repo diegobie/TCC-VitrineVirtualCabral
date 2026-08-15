@@ -335,7 +335,7 @@ export const styles = StyleSheet.create({
 
   cardNameHome: {
     color: Cores.marrom,
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: '700',
     lineHeight: 20,
     marginBottom: 6,
