@@ -77,7 +77,7 @@ export default function TelaPerfil({
     }, [buscarUsuarioLogado]);*/
 
     const handleComerciosAvaliados = () => {
-        //router.push('/perfil/avaliacoes');
+        router.push('../perfil/visualizarAvaliacoes');
     };
 
     const handleEditarPerfil = () => {
@@ -103,7 +103,7 @@ export default function TelaPerfil({
     };
 
     const handleExcluirPerfil = () => {
-        /*Alert.alert(
+        Alert.alert(
             'Excluir perfil',
             'Essa ação é permanente e não pode ser desfeita. Deseja continuar?',
             [
@@ -111,7 +111,7 @@ export default function TelaPerfil({
                 {
                     text: 'Excluir',
                     style: 'destructive',
-                    onPress: async () => {
+                    /*onPress: async () => {
                         try {
                             if (!usuario) return;
                             const { error } = await supabase
@@ -125,10 +125,10 @@ export default function TelaPerfil({
                         } catch (e) {
                             Alert.alert('Erro', 'Não foi possível excluir o perfil. Tente novamente.');
                         }
-                    },
+                    },*/
                 },
             ]
-        );*/
+        );
     };
 
     type ItemMenu = {
@@ -190,7 +190,7 @@ export default function TelaPerfil({
                         />
                         <Text style={{ fontSize: 25, fontWeight: '700', marginTop: 15 }}>
                             {/* {usuario?.nome ?? 'Usuário'} */}
-                            Sophia Oliveira
+                            User Name
                         </Text>
                     </View>
 
