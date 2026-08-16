@@ -2,6 +2,13 @@
 
 import { supabase } from './supabaseClient';
 
+export interface categoria {
+  id: number;
+  nome: string;
+  categoriaPaiId: number | null;
+  descricao?: string;
+}
+
 export interface comercio {
   id: string;
   name: string;
@@ -13,10 +20,52 @@ export interface comercio {
   averageSpend?: number;
   commentPreviewImageUrl?: string;
   extraPhotosCount?: number;
+  categoriaId?: number;
+  // Nome da categoria principal (nível de cima na tabela "categorias")
+  category?: string;
+  // Nome da subcategoria, se o comércio estiver ligado direto numa subcategoria
+  subcategory?: string;
 }
 
+function mapCategoria(row: any): categoria {
+  return {
+    id: row.id,
+    nome: row.nome,
+    categoriaPaiId: row.categoriaPaiID,
+    descricao: row.descricao,
+  };
+}
 
-function mapComercio(row: any): comercio {
+// Busca todas as categorias/subcategorias (é a mesma tabela, auto-referenciada
+// por categoriaPaiID: null = categoria principal, preenchido = subcategoria).
+export async function getCategorias(): Promise<categoria[]> {
+  const { data, error } = await supabase.from('categorias').select('*');
+  if (error) {
+    console.error('[getCategorias] erro do Supabase:', error);
+    throw error;
+  }
+  console.log('[getCategorias] linhas recebidas:', data?.length ?? 0, data);
+  return (data ?? []).map(mapCategoria);
+}
+
+function mapComercio(row: any, categoriasPorId: Map<number, categoria>): comercio {
+  const categoriaId: number | undefined = row.categoria ?? undefined;
+  const categoriaLigada = categoriaId != null ? categoriasPorId.get(categoriaId) : undefined;
+
+  let nomeCategoria: string | undefined;
+  let nomeSubcategoria: string | undefined;
+
+  if (categoriaLigada) {
+    if (categoriaLigada.categoriaPaiId != null) {
+      // comércio está ligado direto numa subcategoria -> busca o nome da categoria pai
+      nomeSubcategoria = categoriaLigada.nome;
+      nomeCategoria = categoriasPorId.get(categoriaLigada.categoriaPaiId)?.nome;
+    } else {
+      // comércio está ligado direto numa categoria principal (sem subcategoria)
+      nomeCategoria = categoriaLigada.nome;
+    }
+  }
+
   return {
     id: row.id,
     name: row.name,
@@ -28,27 +77,48 @@ function mapComercio(row: any): comercio {
     averageSpend: row.average_spend,
     commentPreviewImageUrl: row.comment_preview_image_url,
     extraPhotosCount: row.extra_photos_count,
+    categoriaId,
+    category: nomeCategoria,
+    subcategory: nomeSubcategoria,
   };
 }
 
-// Busca todos os comércios 
+// Busca todos os comércios, já com os nomes de categoria/subcategoria resolvidos
 export async function getComercios(): Promise<comercio[]> {
-  const { data, error } = await supabase.from('comercios').select('*');
-  if (error) throw error;
-  return (data ?? []).map(mapComercio);
+  const [{ data: comerciosData, error: comerciosError }, categorias] = await Promise.all([
+    supabase.from('comercios').select('*'),
+    getCategorias(),
+  ]);
+
+  if (comerciosError) throw comerciosError;
+
+  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
+  console.log('[getComercios] comercios recebidos:', comerciosData?.length ?? 0);
+  console.log('[getComercios] exemplo de linha crua:', comerciosData?.[0]);
+
+  return (comerciosData ?? []).map((row) => mapComercio(row, categoriasPorId));
 }
 
-// Busca um comércio específico pelo ID
+// Busca um comércio específico pelo ID, com categoria/subcategoria resolvidas
 export async function getComercioPorId(id: string): Promise<comercio | null> {
-  const { data, error } = await supabase
-    .from('comercios')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const [{ data, error }, categorias] = await Promise.all([
+    supabase.from('comercios').select('*').eq('id', id).single(),
+    getCategorias(),
+  ]);
 
   if (error) {
     if (error.code === 'PGRST116') return null; // não encontrado
     throw error;
   }
-  return mapComercio(data);
+
+  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
+  return mapComercio(data, categoriasPorId);
+}
+
+
+export function getCategoriasUnicas(comercios: comercio[]): string[] {
+  const categorias = comercios
+    .map((c) => c.category)
+    .filter((categoria): categoria is string => !!categoria);
+  return Array.from(new Set(categorias));
 }

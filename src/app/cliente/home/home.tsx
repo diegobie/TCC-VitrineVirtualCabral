@@ -14,7 +14,7 @@ import { router, Stack } from 'expo-router';
 import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-import { getComercios, comercio } from '../../../bancoDeDados/lojas';
+import { getComercios, getCategoriasUnicas, comercio } from '../../../bancoDeDados/lojas';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
@@ -68,6 +68,7 @@ export default function TelaComercios({
   const [filtroVisivel, setFiltroVisivel] = useState(false);
   const [textoBusca, setTextoBusca] = useState('');
   const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
+  const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
 
 
   useEffect(() => {
@@ -91,6 +92,13 @@ export default function TelaComercios({
       ativo = false;
     };
   }, []);
+
+  // Categorias únicas encontradas nos comércios carregados, pra alimentar os checkboxes do FiltroModal
+  const categoriasDisponiveis = useMemo(
+    () => getCategoriasUnicas(todosComercios),
+    [todosComercios]
+  );
+
    const comerciosExibidos = useMemo(() => {
     let lista = todosComercios;
 
@@ -101,11 +109,16 @@ export default function TelaComercios({
     }
 
     if (precoMaximoFiltro !== null) {
-      lista = lista.filter((item) => item.averageSpend <= precoMaximoFiltro);
+      lista = lista.filter((item) => (item.averageSpend ?? 0) <= precoMaximoFiltro);
+    }
+    if (categoriasFiltro !== null) {
+      lista = lista.filter((item) =>
+        item.category ? categoriasFiltro.includes(item.category) : true
+      );
     }
 
     return lista;
-  }, [todosComercios, textoBusca, precoMaximoFiltro]);
+  }, [todosComercios, textoBusca, precoMaximoFiltro, categoriasFiltro]);
 
   const handleSearchOnPage = (textoDigitado: string) => {
     setTextoBusca(textoDigitado);
@@ -113,6 +126,7 @@ export default function TelaComercios({
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
     setPrecoMaximoFiltro(precoMaximo);
+    setCategoriasFiltro(categorias);
     setFiltroVisivel(false);
   };
 
@@ -158,11 +172,12 @@ export default function TelaComercios({
       <Footer onTabChange={onTabChange}
         activeTab="home" />
 
-      <FiltroModal {...({
-        visible: filtroVisivel,
-        onClose: () => setFiltroVisivel(false),
-        onAplicar: handleAplicarFiltro,
-      } as any)} />
+      <FiltroModal
+        visible={filtroVisivel}
+        onClose={() => setFiltroVisivel(false)}
+        categoriasDisponiveis={categoriasDisponiveis}
+        onAplicar={handleAplicarFiltro}
+      />
 
     </SafeAreaView>
   );
