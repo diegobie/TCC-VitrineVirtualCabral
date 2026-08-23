@@ -498,6 +498,27 @@ export const styles = StyleSheet.create({
     marginTop: 4,
     marginLeft: 4,
   },
+  passwordContainer: {
+  position: 'relative',
+  justifyContent: 'center',
+},
+
+passwordInput: {
+  paddingRight: 80,
+},
+
+passwordButton: {
+  position: 'absolute',
+  right: 15,
+  height: '100%',
+  justifyContent: 'center',
+},
+
+passwordButtonText: {
+  color: '#8FA8C8',
+  fontSize: 14,
+  fontWeight: '600',
+},
 
   // Botão
   buttonCadastro: {

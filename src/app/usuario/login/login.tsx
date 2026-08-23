@@ -14,6 +14,7 @@ import {
   Alert,
 } from 'react-native';
 import { styles } from '../../styles';
+import { Ionicons } from '@expo/vector-icons';
 interface RegisterFormData {
   //nomeCompleto: string;
   email: string;
@@ -31,6 +32,7 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Partial<RegisterFormData>>({});
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const validate = (): boolean => {
     const newErrors: Partial<RegisterFormData> = {};
@@ -74,22 +76,22 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
 
   return (
     <SafeAreaView style={styles.safeAreaCadastro}>
-      
+
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Logo */}
         <View style={styles.logoContainerCadastro}>
-          <Text style={styles.logoInCadastro}>in</Text>
-          <Text style={styles.logoChargeCadastro}>charge</Text>
+          <Text style={styles.logoChargeCadastro}>Cabral</Text>
+          <Text style={styles.logoInCadastro}>Uai</Text>
         </View>
 
         {/* Card */}
         <View style={styles.cardCadastro}>
           <Text style={styles.cardTitleCadastro}>FAZER LOGIN</Text>
 
-          
+
 
           {/* Email */}
           <View style={styles.inputWrapperCadastro}>
@@ -114,25 +116,47 @@ export default function LoginScreen({ onLogin, onFazerCadastro }: LoginScreenPro
 
           {/* Senha */}
           <View style={styles.inputWrapperCadastro}>
-            <TextInput
-              style={[styles.inputCadastro, errors.senha ? styles.inputErrorCadastro : null]}
-              placeholder="Senha"
-              placeholderTextColor="#8FA8C8"
-              value={senha}
-              onChangeText={(text) => {
-                setSenha(text);
-                if (errors.senha) setErrors((e) => ({ ...e, senha: undefined }));
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={handleLogin}
-            />
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={[
+                  styles.inputCadastro,
+                  styles.passwordInput,
+                  errors.senha ? styles.inputErrorCadastro : null
+                ]}
+                placeholder="Senha"
+                placeholderTextColor="#8FA8C8"
+                value={senha}
+                onChangeText={(text) => {
+                  setSenha(text);
+                  if (errors.senha) {
+                    setErrors((e) => ({ ...e, senha: undefined }));
+                  }
+                }}
+                secureTextEntry={!mostrarSenha}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+              />
+
+              <TouchableOpacity
+                onPress={() => setMostrarSenha(!mostrarSenha)}
+                style={styles.passwordButton}
+              >
+
+                <Ionicons
+                  name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+                  size={22}
+                  color="#8FA8C8"
+                />
+              </TouchableOpacity>
+            </View>
+
             {errors.senha ? (
-              <Text style={styles.errorTextCadastro}>{errors.senha}</Text>
+              <Text style={styles.errorTextCadastro}>
+                {errors.senha}
+              </Text>
             ) : null}
           </View>
-
           {/* Botão Login */}
           <TouchableOpacity
             style={[styles.buttonCadastro, loading && styles.buttonDisabledCadastro]}
