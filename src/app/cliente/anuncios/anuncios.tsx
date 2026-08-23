@@ -152,7 +152,7 @@ export default function TelaAnuncios({
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    console.log('recebido no TelaAnuncios:', precoMaximo); //
+    
     setPrecoMaximoFiltro(precoMaximo);
     setFiltroVisivel(false);
   };

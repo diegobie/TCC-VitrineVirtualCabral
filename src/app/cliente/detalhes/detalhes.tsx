@@ -5,11 +5,12 @@ import {
   Image,
   Pressable,
   ScrollView,
+  FlatList,
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
 
-import { Feather, AntDesign, FontAwesome } from "@expo/vector-icons";
+import { Feather, AntDesign } from "@expo/vector-icons";
 
 import {
   DEFAULT_RESTAURANT,
@@ -24,6 +25,7 @@ import { Props } from "../../globais/props";
 import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
+import { getProdutosPorComercio, produto } from '../../../bancoDeDados/produtos';
 
 
 
@@ -46,6 +48,24 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
   );
 }
 
+function ProdutoCard({ item }: { item: produto }) {
+  return (
+    <View style={styles.produtoCardDetalhes}>
+      <Text style={styles.produtoCategoriaDetalhes}>{item.categoria}</Text>
+      <Text style={styles.produtoDescricaoDetalhes} numberOfLines={2}>
+        {item.descricao}
+      </Text>
+      <Image
+              source={{ uri: item.imagem }}
+              style={styles.cardImageAnuncios}
+              resizeMode="cover" />
+      <Text style={styles.produtoPrecoDetalhes}>
+        {formatCurrencyBRL(item.preco)}
+      </Text>
+    </View>
+  );
+}
+
 export default function TelaDetalhes({
   activeTab = "home",
   onProfilePress,
@@ -58,13 +78,9 @@ export default function TelaDetalhes({
 
   const [restaurant, setRestaurant] = useState<comercio | typeof DEFAULT_RESTAURANT>(DEFAULT_RESTAURANT);
   const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
+  const [produtos, setProdutos] = useState<produto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [mostrarTodos, setMostrarTodos] = useState(false);
-
-  const [avaliacaoVisivel, setAvaliacaoVisivel] = useState(false);
-  const [notaSelecionada, setNotaSelecionada] = useState(0);
-  const [comentarioTexto, setComentarioTexto] = useState('');
-  const [enviandoAvaliacao, setEnviandoAvaliacao] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -74,11 +90,13 @@ export default function TelaDetalhes({
     Promise.all([
       getComercioPorId(id),
       getComentariosPorComercio(id),
+      getProdutosPorComercio(id),
     ])
-      .then(([comercioEncontrado, comentarios]) => {
+      .then(([comercioEncontrado, comentarios, listaProdutos]) => {
         if (!ativo) return;
         setRestaurant(comercioEncontrado ?? DEFAULT_RESTAURANT);
         setComentariosFiltrados(comentarios);
+        setProdutos(listaProdutos);
       })
       .catch((err) => {
         console.error('Erro ao buscar detalhes do comércio:', err);
@@ -146,7 +164,6 @@ export default function TelaDetalhes({
               params: { id, nome: restaurant.name },
             })
           }
-
         >
           <Feather name="star" size={16} color={Cores.branco} />
           <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
@@ -159,6 +176,23 @@ export default function TelaDetalhes({
             {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
           </Text>
         </Text>
+
+        {/* Carrossel de produtos */}
+        {produtos.length > 0 && (
+          <>
+            <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
+              Produtos:
+            </Text>
+            <FlatList
+              data={produtos}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={({ item }) => <ProdutoCard item={item} />}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}
+            />
+          </>
+        )}
 
         {/* comentários */}
         <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>

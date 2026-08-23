@@ -225,6 +225,32 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 14,
   },
+  produtoCardDetalhes: {
+    width: 160,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#EEE',
+  },
+  produtoCategoriaDetalhes: {
+    fontSize: 11,
+    color: Cores.laranjaPrincipal,
+    fontWeight: '600',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  produtoDescricaoDetalhes: {
+    fontSize: 13,
+    color: '#333',
+    marginBottom: 8,
+    minHeight: 34,
+  },
+  produtoPrecoDetalhes: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: Cores.rosaDestaques,
+  },
   //avaliar
   safeAreaAvaliar: {
     flex: 1,
