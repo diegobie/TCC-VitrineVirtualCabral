@@ -26,7 +26,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             onPress={onFilterPress}
             style={styles.circleButton}
             >
-            <Feather name="filter" size={20} color={Cores.laranjaPrincipal} />
+            <Feather name="filter" size={20} color={Cores.Principal} />
             </Pressable>
 
 {/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
@@ -52,7 +52,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
             style={styles.circleButton}
             >
               
-            <MaterialIcons name="question-mark" size={20} color={Cores.laranjaPrincipal} />
+            <MaterialIcons name="question-mark" size={20} color={Cores.Principal} />
             </Pressable>
         </View>
     );
@@ -60,7 +60,7 @@ export default function Header({ onProfilePress, onFilterPress, onHelpPress, onS
 const styles = StyleSheet.create({
 
   header: {
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     paddingHorizontal: 20,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Cores.rosaDestaques,
+    backgroundColor: Cores.Destaques,
     
     alignItems: "center",
     justifyContent: "center",

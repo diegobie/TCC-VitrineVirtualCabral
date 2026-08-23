@@ -47,7 +47,7 @@ function Estrelas({ rating, tamanho = 16 }: { rating: Number; tamanho?: number }
                     key={posicao}
                     name={posicao <= notaArredondada ? 'star' : 'star-outline'}
                     size={tamanho}
-                    color={Cores.laranjaPrincipal}
+                    color={Cores.Principal}
                     style={{ marginRight: 2 }}
                 />
             ))}
@@ -99,7 +99,7 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
 
     return (
         <SafeAreaView style={styles.safeAreaHome}>
-            <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
+            <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
             <Header
                 onProfilePress={onProfilePress}
@@ -108,13 +108,13 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
 
             {carregando ? (
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+                    <ActivityIndicator size="large" color={Cores.Principal} />
                 </View>
             ) : erro ? (
                 <View style={{ flex: 1, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
                     <Text style={{ color: 'gray', textAlign: 'center', marginBottom: 12 }}>{erro}</Text>
                     <TouchableOpacity onPress={buscarAvaliacoesDoCliente} style={{ padding: 10 }}>
-                        <Text style={{ color: Cores.laranjaPrincipal, fontWeight: '600' }}>Tentar novamente</Text>
+                        <Text style={{ color: Cores.Principal, fontWeight: '600' }}>Tentar novamente</Text>
                     </TouchableOpacity>
                 </View>
             ) : avaliacoes.length === 0 ? (

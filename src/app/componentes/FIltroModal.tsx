@@ -85,7 +85,7 @@ export default function FiltroModal({
                   onPress={() => toggleCategoria(categoria)}
                 >
                   <View style={[styles.checkbox, marcada && styles.checkboxMarcada]}>
-                    {marcada && <Feather name="check" size={12} color={Cores.laranjaPrincipal} />}
+                    {marcada && <Feather name="check" size={12} color={Cores.Principal} />}
                   </View>
                   <Text style={styles.checkboxLabel}>{categoria}</Text>
                 </Pressable>
@@ -98,7 +98,7 @@ export default function FiltroModal({
             onPress={() => setFiltrarPorPreco((atual) => !atual)}
           >
             <View style={[styles.checkbox, filtrarPorPreco && styles.checkboxMarcada]}>
-              {filtrarPorPreco && <Feather name="check" size={12} color={Cores.laranjaPrincipal} />}
+              {filtrarPorPreco && <Feather name="check" size={12} color={Cores.Principal} />}
             </View>
             <Text style={styles.checkboxLabel}>Filtrar por preço</Text>
           </Pressable>
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   card: {
     width: 260,
     maxHeight: "80%",
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 16,
     padding: 20,
   },

@@ -77,7 +77,7 @@ export default function TelaAvaliar() {
       >
         <View style={styles.headerAvaliar}>
           <Pressable onPress={() => router.back()} accessibilityLabel="Voltar">
-            <Feather name="arrow-left" size={24} color={Cores.laranjaPrincipal} />
+            <Feather name="arrow-left" size={24} color={Cores.Principal} />
           </Pressable>
           <Text style={styles.tituloAvaliar}>Avaliar estabelecimento</Text>
           <View style={{ width: 24 }} />

@@ -52,7 +52,7 @@ export default function AnuncioModal({ anuncio, comercio, onClose }: AnuncioModa
                 <Text style={styles.modalDescricao}>{anuncio.descricao}</Text>
 
                 <View style={styles.precoRow}>
-                  <Text style={{ color: Cores.rosaDestaques, fontWeight: 'bold', fontSize: 20 }}>
+                  <Text style={{ color: Cores.Destaques, fontWeight: 'bold', fontSize: 20 }}>
                     R$ {anuncio.precoPromo.toFixed(2)}
                   </Text>
                   <Text style={styles.precoAntigo}>
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   modalFechar: {
     marginTop: 16,
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 8,
     paddingVertical: 10,
     alignItems: 'center',

@@ -26,6 +26,7 @@ import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
 import { getProdutosPorComercio, produto } from '../../../bancoDeDados/produtos';
+import { getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
 
 
 
@@ -79,6 +80,7 @@ export default function TelaDetalhes({
   const [restaurant, setRestaurant] = useState<comercio | typeof DEFAULT_RESTAURANT>(DEFAULT_RESTAURANT);
   const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
   const [produtos, setProdutos] = useState<produto[]>([]);
+  const [quantidadeAvaliacoes, setQuantidadeAvaliacoes] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [mostrarTodos, setMostrarTodos] = useState(false);
 
@@ -91,12 +93,14 @@ export default function TelaDetalhes({
       getComercioPorId(id),
       getComentariosPorComercio(id),
       getProdutosPorComercio(id),
+      getQuantidadeAvaliacoes(id),
     ])
-      .then(([comercioEncontrado, comentarios, listaProdutos]) => {
+      .then(([comercioEncontrado, comentarios, listaProdutos, quantidade]) => {
         if (!ativo) return;
         setRestaurant(comercioEncontrado ?? DEFAULT_RESTAURANT);
         setComentariosFiltrados(comentarios);
         setProdutos(listaProdutos);
+        setQuantidadeAvaliacoes(quantidade);
       })
       .catch((err) => {
         console.error('Erro ao buscar detalhes do comércio:', err);
@@ -115,7 +119,7 @@ export default function TelaDetalhes({
   if (carregando) {
     return (
       <View style={[styles.screenDetalhes, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+        <ActivityIndicator size="large" color={Cores.Principal} />
       </View>
     );
   }
@@ -147,11 +151,12 @@ export default function TelaDetalhes({
               <Feather name="x" size={22} color={Cores.branco} />
             </Pressable>
             <Text style={styles.restaurantAddressDetalhes}>{restaurant.address}</Text>
-            <View style={styles.ratingWrapperDetalhes}>
+            <View style={[styles.ratingWrapperDetalhes, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
               <StarRating
                 rating={restaurant.rating}
                 max={restaurant.maxRating}
               />
+              <Text style={styles.quantAvaliacoes}>({quantidadeAvaliacoes})</Text>
             </View>
           </View>
         </View>
@@ -223,7 +228,7 @@ export default function TelaDetalhes({
                 onPress={() => setMostrarTodos(!mostrarTodos)}
                 style={styles.botaoComentariosDetalhes}
               >
-                <Text style={{ color: Cores.laranjaPrincipal, fontWeight: 'bold' }}>
+                <Text style={{ color: Cores.Principal, fontWeight: 'bold' }}>
                   {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
                 </Text>
                 <Feather
@@ -245,3 +250,5 @@ export default function TelaDetalhes({
     </View >
   );
 }
+
+

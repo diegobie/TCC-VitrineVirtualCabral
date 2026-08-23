@@ -1,12 +1,12 @@
 
 export const Cores = {
-  laranjaPrincipal: '#ff854c',
-  rosaDestaques: '#d81f3c',
-  fundo: '#f1efe8',  
-  amarelo: '#ffc736',
-  branco: '#FFFFFF',
-  cinzaClaro: '#b1d8b8',
-  cinza: '#9bccd0',
-  texto: '#2c2c2a',
-  marrom: '#4a2118'
+Principal: '#b3ca5f',
+Destaques: '#930854',
+fundo: '#F4F1E6',
+amarelo: '#E3B23C',
+branco: '#FFFFFF',
+cinzaClaro: '#D8D4C7',
+cinza: '#8C897E',
+texto: '#2c2c2a',
+marrom: '#4a2118'
 };

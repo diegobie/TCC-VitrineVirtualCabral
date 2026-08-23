@@ -89,7 +89,7 @@ export default function ComercianteHomeScreen({
 
   return (
     <SafeAreaView style={styles.safeAreaComerciante}>
-      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       {/* Header */}
       <View style={styles.headerComerciante}>
@@ -102,14 +102,14 @@ export default function ComercianteHomeScreen({
           onPress={onHelpPress}
           style={styles.circleButtonComerciante}
         >
-          <Feather name="help-circle" size={20} color={Cores.laranjaPrincipal} />
+          <Feather name="help-circle" size={20} color={Cores.Principal} />
         </Pressable>
       </View>
 
       {/* Lista de comércios do comerciante */}
       {carregando ? (
         <View style={styles.emptyComerciante}>
-          <ActivityIndicator color={Cores.laranjaPrincipal} />
+          <ActivityIndicator color={Cores.Principal} />
         </View>
       ) : (
         <FlatList
@@ -131,7 +131,7 @@ export default function ComercianteHomeScreen({
           )}
           ListFooterComponent={() => (
             <Pressable style={styles.addCardComerciante} onPress={onAddPress}>
-              <Feather name="plus" size={28} color={Cores.laranjaPrincipal} />
+              <Feather name="plus" size={28} color={Cores.Principal} />
               <Text style={styles.addCardTextComerciante}>adicionar comércio</Text>
             </Pressable>
           )}

@@ -15,6 +15,7 @@ import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
 import { getComercios, getCategoriasUnicas, comercio } from '../../../bancoDeDados/lojas';
+import { getQuantidadeAvaliacoesPorComercio } from '../../../bancoDeDados/avaliacoes';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
 import FiltroModal from '../../componentes/FIltroModal';
@@ -35,7 +36,7 @@ function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
   );
 }
 
-function ComercioCard({ item }: { item: comercio }) {
+function ComercioCard({ item, quantidadeAvaliacoes }: { item: comercio; quantidadeAvaliacoes: number }) {
   return (
     <TouchableOpacity
       style={styles.cardHome}
@@ -48,7 +49,10 @@ function ComercioCard({ item }: { item: comercio }) {
       <Image source={item.image} style={styles.cardImageHome} resizeMode="cover" />
       <View style={styles.cardBodyHome}>
         <Text style={styles.cardNameHome}>{item.name}</Text>
-        <Stars rating={item.rating} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Stars rating={item.rating} />
+          <Text style={{ fontSize: 12, color: '#8A8A8A' }}>({quantidadeAvaliacoes})</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -61,8 +65,8 @@ export default function TelaComercios({
   activeTab,
 }: Props) {
 
-  // Lista completa vinda do Supabase (fonte da verdade para os filtros locais)
   const [todosComercios, setTodosComercios] = useState<comercio[]>([]);
+  const [avaliacoesPorComercio, setAvaliacoesPorComercio] = useState<Record<number, number>>({});
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
@@ -74,11 +78,14 @@ export default function TelaComercios({
   useEffect(() => {
     let ativo = true;
 
-    getComercios()
-      .then((lista) => {
+    Promise.all([
+      getComercios(),
+      getQuantidadeAvaliacoesPorComercio(),
+    ])
+      .then(([listaComercios, contagemAvaliacoes]) => {
         if (!ativo) return;
-        setTodosComercios(lista);
-        //setComerciosExibidos(lista);
+        setTodosComercios(listaComercios);
+        setAvaliacoesPorComercio(contagemAvaliacoes);
       })
       .catch((err) => {
         console.error('Erro ao buscar comércios:', err);
@@ -93,13 +100,12 @@ export default function TelaComercios({
     };
   }, []);
 
-  // Categorias únicas encontradas nos comércios carregados, pra alimentar os checkboxes do FiltroModal
   const categoriasDisponiveis = useMemo(
     () => getCategoriasUnicas(todosComercios),
     [todosComercios]
   );
 
-   const comerciosExibidos = useMemo(() => {
+  const comerciosExibidos = useMemo(() => {
     let lista = todosComercios;
 
     if (textoBusca.trim() !== '') {
@@ -132,17 +138,14 @@ export default function TelaComercios({
 
   return (
     <SafeAreaView style={styles.safeAreaHome}>
-      
-      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
-      {/* Header */}
+      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
 
       <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
         onSearch={handleSearchOnPage} />
 
-      {/* List */}
       {carregando ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
@@ -155,7 +158,12 @@ export default function TelaComercios({
         <FlatList
           data={comerciosExibidos}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <ComercioCard item={item} />}
+          renderItem={({ item }) => (
+            <ComercioCard
+              item={item}
+              quantidadeAvaliacoes={avaliacoesPorComercio[Number(item.id)] ?? 0}
+            />
+          )}
           contentContainerStyle={styles.listContentHome}
           style={styles.listHome}
           ListEmptyComponent={() => (
@@ -168,7 +176,6 @@ export default function TelaComercios({
         />
       )}
 
-      {/* Bottom Navigation */}
       <Footer onTabChange={onTabChange}
         activeTab="home" />
 

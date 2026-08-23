@@ -38,7 +38,7 @@ export default function Footer({activeTab, onTabChange}:Props){
             <Feather 
                 name="user" 
                 size={22} 
-                color={activeTab === "perfil" ? Cores.laranjaPrincipal : Cores.branco}
+                color={activeTab === "perfil" ? Cores.Destaques : Cores.branco}
                 />
             </Pressable>
 
@@ -54,7 +54,7 @@ export default function Footer({activeTab, onTabChange}:Props){
             <Feather
                 name="home"
                 size={22}
-                color={activeTab === "home" ? Cores.laranjaPrincipal : Cores.branco}
+                color={activeTab === "home" ? Cores.Destaques : Cores.branco}
             />
             </Pressable>
 
@@ -68,7 +68,7 @@ export default function Footer({activeTab, onTabChange}:Props){
             ]}
             >
             <Octicons name="megaphone" size={20} 
-            color={activeTab === "anuncios" ? Cores.laranjaPrincipal : Cores.branco}/>
+            color={activeTab === "anuncios" ? Cores.Destaques : Cores.branco}/>
             </Pressable>
             
       </View>
@@ -76,7 +76,7 @@ export default function Footer({activeTab, onTabChange}:Props){
 }
 const styles = StyleSheet.create({
     nav: {
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 32,
@@ -101,6 +101,6 @@ const styles = StyleSheet.create({
   navButtonActive: {
     backgroundColor: Cores.branco,
     borderWidth: 4,
-    borderColor: Cores.rosaDestaques,
+    borderColor: Cores.Destaques,
   },
 });

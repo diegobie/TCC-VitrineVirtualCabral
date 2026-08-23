@@ -74,7 +74,7 @@ function AnunciosCard({
       <View style={styles.cardBodyAnuncios}>
         <Text style={styles.cardNameAnuncios}>{item.titulo}</Text>
         <View style={styles.precoRowAnuncios}>
-          <Text style={{ color: vencendo ? '#8A8A8A' : Cores.rosaDestaques, fontWeight: 'bold' }}>
+          <Text style={{ color: vencendo ? '#8A8A8A' : Cores.Destaques, fontWeight: 'bold' }}>
             R$ {item.precoPromo.toFixed(2)}
           </Text>
           <Text style={styles.precoAntigoAnuncios}>
@@ -160,7 +160,7 @@ export default function TelaAnuncios({
   return (
     <SafeAreaView style={styles.safeAreaAnuncios}>
       
-      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
@@ -169,7 +169,7 @@ export default function TelaAnuncios({
 
       {carregando ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+          <ActivityIndicator size="large" color={Cores.Principal} />
         </View>
       ) : (
         <FlatList

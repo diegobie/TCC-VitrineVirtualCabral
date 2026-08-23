@@ -164,7 +164,7 @@ export default function TelaPerfil({
 
     return (
         <SafeAreaView style={styles.safeAreaHome}>
-            <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
+            <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
             <Header
                 onProfilePress={onProfilePress}
@@ -184,7 +184,7 @@ export default function TelaPerfil({
                                 width: 100,
                                 height: 100,
                                 borderRadius: 48,
-                                backgroundColor: '#940e0e',
+                                backgroundColor: Cores.Destaques,
                             }}
                             resizeMode="cover"
                         />
@@ -215,13 +215,13 @@ export default function TelaPerfil({
                                     <Ionicons
                                         name={item.icone}
                                         size={25}
-                                        color={item.destrutivo ? '#d33' : Cores.laranjaPrincipal}
+                                        color={item.destrutivo ? Cores.Destaques: Cores.Principal}
                                         style={{ marginRight: 12 }}
                                     />
                                     <Text
                                         style={{
                                             fontSize: 17,
-                                            color: item.destrutivo ? '#d33' : '#222',
+                                            color: item.destrutivo ? Cores.Destaques : Cores.texto,
                                         }}
                                     >
                                         {item.texto}
@@ -235,7 +235,7 @@ export default function TelaPerfil({
                 <View style={{ flex: 1, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
                     <Text style={{ color: 'gray', textAlign: 'center', marginBottom: 12 }}>{erro}</Text>
                     <TouchableOpacity /*onPress={buscarUsuarioLogado}*/ style={{ padding: 10 }}>
-                        <Text style={{ color: Cores.laranjaPrincipal, fontWeight: '600' }}>Tentar novamente</Text>
+                        <Text style={{ color: Cores.Principal, fontWeight: '600' }}>Tentar novamente</Text>
                     </TouchableOpacity>
                 </View>
             ) : (
@@ -282,13 +282,13 @@ export default function TelaPerfil({
                                     <Ionicons
                                         name={item.icone}
                                         size={20}
-                                        color={item.destrutivo ? '#d33' : Cores.laranjaPrincipal}
+                                        color={item.destrutivo ? Cores.Destaques : Cores.Principal}
                                         style={{ marginRight: 12 }}
                                     />
                                     <Text
                                         style={{
                                             fontSize: 15,
-                                            color: item.destrutivo ? '#d33' : '#222',
+                                            color: item.destrutivo ? Cores.Destaques : Cores.Principal,
                                         }}
                                     >
                                         {item.texto}

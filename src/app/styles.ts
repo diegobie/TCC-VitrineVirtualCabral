@@ -177,7 +177,7 @@ export const styles = StyleSheet.create({
   },
   averageSpendValueDetalhes: {
     fontWeight: "700",
-    color: Cores.rosaDestaques,
+    color: Cores.Destaques,
   },
   semComentariosDetalhes: {
     color: 'gray',
@@ -191,7 +191,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: Cores.laranjaPrincipal,
+    borderColor: Cores.Principal,
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,7 +215,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 12,
     paddingVertical: 12,
     marginTop: 12,
@@ -235,7 +235,7 @@ export const styles = StyleSheet.create({
   },
   produtoCategoriaDetalhes: {
     fontSize: 11,
-    color: Cores.laranjaPrincipal,
+    color: Cores.Principal,
     fontWeight: '600',
     marginBottom: 4,
     textTransform: 'uppercase',
@@ -249,7 +249,12 @@ export const styles = StyleSheet.create({
   produtoPrecoDetalhes: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: Cores.rosaDestaques,
+    color: Cores.Destaques,
+  },
+  quantAvaliacoes: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: Cores.amarelo,
   },
   //avaliar
   safeAreaAvaliar: {
@@ -300,7 +305,7 @@ export const styles = StyleSheet.create({
     color: '#333',
   },
   botaoEnviarAvaliar: {
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
@@ -381,11 +386,11 @@ export const styles = StyleSheet.create({
   },
 
   starEmptyHome: {
-    color: Cores.cinza,
+    color: Cores.cinzaClaro,
   },
 
   bottomNavHome: {
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
@@ -413,7 +418,7 @@ export const styles = StyleSheet.create({
 
   safeAreaCadastro: {
     flex: 1,
-    backgroundColor: Cores.rosaDestaques,
+    backgroundColor: Cores.Destaques,
   },
   containerCadastro: {
     flex: 1,
@@ -433,21 +438,21 @@ export const styles = StyleSheet.create({
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     fontSize: 36,
     fontStyle: 'italic',
-    color: Cores.amarelo,
+    color: Cores.Destaques,
     letterSpacing: -1,
   },
   logoChargeCadastro: {
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     fontSize: 36,
     fontStyle: 'italic',
-    color: Cores.laranjaPrincipal,
+    color: Cores.Principal,
     letterSpacing: -1,
   },
 
   // Card
   cardCadastro: {
     width: '100%',
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 20,
     paddingVertical: 28,
     paddingHorizontal: 20,
@@ -461,7 +466,7 @@ export const styles = StyleSheet.create({
   cardTitleCadastro: {
     fontSize: 18,
     fontWeight: '700',
-    color: Cores.amarelo,
+    color: Cores.Destaques,
     letterSpacing: 3,
     marginBottom: 20,
   },
@@ -478,7 +483,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 20,
     fontSize: 16,
-    color: Cores.laranjaPrincipal,
+    color: Cores.Destaques,
     fontWeight: '500',
     borderWidth: 1,
     borderColor: Cores.cinzaClaro,
@@ -488,7 +493,7 @@ export const styles = StyleSheet.create({
     borderColor: Cores.amarelo,
   },
   errorTextCadastro: {
-    color: Cores.amarelo,
+    color: Cores.Destaques,
     fontSize: 12,
     marginTop: 4,
     marginLeft: 4,
@@ -497,7 +502,7 @@ export const styles = StyleSheet.create({
   // Botão
   buttonCadastro: {
     width: '100%',
-    backgroundColor: Cores.amarelo,
+    backgroundColor: Cores.Destaques,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
@@ -524,13 +529,13 @@ export const styles = StyleSheet.create({
     padding: 8,
   },
   loginTextCadastro: {
-    color: Cores.laranjaPrincipal,
+    color: Cores.Principal,
     fontSize: 14,
   },
   loginLinkCadastro: {
     fontWeight: '700',
     textDecorationLine: 'underline',
-    color: Cores.rosaDestaques,
+    color: Cores.Destaques,
   },
 
   //comerciante
@@ -541,7 +546,7 @@ export const styles = StyleSheet.create({
   },
 
   headerComerciante: {
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     paddingHorizontal: 20,
@@ -589,7 +594,7 @@ export const styles = StyleSheet.create({
 
   cardComerciante: {
     width: '48%',
-    backgroundColor: Cores.laranjaPrincipal,
+    backgroundColor: Cores.Principal,
     borderRadius: 18,
     padding: 8,
     marginBottom: 14,
@@ -625,7 +630,7 @@ export const styles = StyleSheet.create({
     width: '48%',
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: Cores.laranjaPrincipal,
+    borderColor: Cores.Principal,
     borderStyle: 'dashed',
     marginBottom: 14,
     alignItems: 'center',
@@ -634,7 +639,7 @@ export const styles = StyleSheet.create({
   },
 
   addCardTextComerciante: {
-    color: Cores.laranjaPrincipal,
+    color: Cores.Principal,
     fontWeight: '700',
     fontSize: 13,
     marginTop: 6,
