@@ -47,7 +47,7 @@ function Estrelas({ rating, tamanho = 16 }: { rating: Number; tamanho?: number }
                     key={posicao}
                     name={posicao <= notaArredondada ? 'star' : 'star-outline'}
                     size={tamanho}
-                    color={Cores.Principal}
+                    color={Cores.amarelo}
                     style={{ marginRight: 2 }}
                 />
             ))}

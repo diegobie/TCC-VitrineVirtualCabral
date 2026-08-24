@@ -14,7 +14,7 @@ import { router, Stack } from 'expo-router';
 import { styles } from '../../styles';
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-import { getComercios, getCategoriasUnicas, comercio } from '../../../bancoDeDados/lojas';
+import { getComercios, getCategorias, categoria, comercio } from '../../../bancoDeDados/lojas';
 import { getQuantidadeAvaliacoesPorComercio } from '../../../bancoDeDados/avaliacoes';
 import Header from "../../componentes/header";
 import Footer from '../../componentes/footer';
@@ -73,6 +73,7 @@ export default function TelaComercios({
   const [textoBusca, setTextoBusca] = useState('');
   const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
   const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
+  const [categoriasDisponiveis, setCategoriasDisponiveis] = useState<categoria[]>([]);
 
 
   useEffect(() => {
@@ -80,11 +81,13 @@ export default function TelaComercios({
 
     Promise.all([
       getComercios(),
+      getCategorias(),
       getQuantidadeAvaliacoesPorComercio(),
     ])
-      .then(([listaComercios, contagemAvaliacoes]) => {
+      .then(([listaComercios, categorias, contagemAvaliacoes]) => {
         if (!ativo) return;
         setTodosComercios(listaComercios);
+        setCategoriasDisponiveis(categorias);
         setAvaliacoesPorComercio(contagemAvaliacoes);
       })
       .catch((err) => {
@@ -100,11 +103,6 @@ export default function TelaComercios({
     };
   }, []);
 
-  const categoriasDisponiveis = useMemo(
-    () => getCategoriasUnicas(todosComercios),
-    [todosComercios]
-  );
-
   const comerciosExibidos = useMemo(() => {
     let lista = todosComercios;
 
@@ -119,7 +117,7 @@ export default function TelaComercios({
     }
     if (categoriasFiltro !== null) {
       lista = lista.filter((item) =>
-        item.category ? categoriasFiltro.includes(item.category) : true
+        item.categoriaId == null || categoriasFiltro.includes(item.categoriaId.toString())
       );
     }
 
@@ -139,7 +137,7 @@ export default function TelaComercios({
   return (
     <SafeAreaView style={styles.safeAreaHome}>
 
-      <StatusBar barStyle="light-content" backgroundColor={Cores.laranjaPrincipal} />
+      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
@@ -148,7 +146,7 @@ export default function TelaComercios({
 
       {carregando ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={Cores.laranjaPrincipal} />
+          <ActivityIndicator size="large" color={Cores.Principal} />
         </View>
       ) : erro ? (
         <View style={{ padding: 20, alignItems: 'center' }}>

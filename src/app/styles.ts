@@ -191,7 +191,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: Cores.Principal,
+    borderColor: Cores.Destaques,
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,7 +215,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: Cores.Principal,
+    backgroundColor: Cores.Destaques,
     borderRadius: 12,
     paddingVertical: 12,
     marginTop: 12,
@@ -434,19 +434,21 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-end',
     marginBottom: 24,
   },
-  logoInCadastro: {
-    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
-    fontSize: 36,
-    fontStyle: 'italic',
-    color: Cores.Destaques,
-    letterSpacing: -1,
-  },
   logoChargeCadastro: {
-    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    fontFamily: Platform.OS === 'ios' ? 'Helvetica Neue' : 'sans-serif-light',
+  fontSize: 36,
+  fontWeight: '300', // Deixa a fonte fina
+  fontStyle: 'normal',
+  color: Cores.Destaques,
+  letterSpacing: 0.5,
+  },
+  logoInCadastro: {
+    fontFamily: Platform.OS === 'ios' ? 'Avenir Next-Heavy' : 'sans-serif-condensed-black', // Ou 'Impact' / 'Arial Black'
     fontSize: 36,
-    fontStyle: 'italic',
+    fontWeight: '900', // Deixa a fonte bem grossa/robusta
+    fontStyle: 'normal',
     color: Cores.Principal,
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
 
   // Card
@@ -499,26 +501,26 @@ export const styles = StyleSheet.create({
     marginLeft: 4,
   },
   passwordContainer: {
-  position: 'relative',
-  justifyContent: 'center',
-},
+    position: 'relative',
+    justifyContent: 'center',
+  },
 
-passwordInput: {
-  paddingRight: 80,
-},
+  passwordInput: {
+    paddingRight: 80,
+  },
 
-passwordButton: {
-  position: 'absolute',
-  right: 15,
-  height: '100%',
-  justifyContent: 'center',
-},
+  passwordButton: {
+    position: 'absolute',
+    right: 15,
+    height: '100%',
+    justifyContent: 'center',
+  },
 
-passwordButtonText: {
-  color: '#8FA8C8',
-  fontSize: 14,
-  fontWeight: '600',
-},
+  passwordButtonText: {
+    color: '#8FA8C8',
+    fontSize: 14,
+    fontWeight: '600',
+  },
 
   // Botão
   buttonCadastro: {

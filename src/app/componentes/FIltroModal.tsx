@@ -10,12 +10,13 @@ import React, { useEffect, useState } from "react";
 import Slider from '@react-native-community/slider';
 import { Cores } from "../globais/cores";
 import { Feather } from "@expo/vector-icons";
+import { categoria } from "@/src/bancoDeDados/lojas";
 
 type FiltroModalProps = {
   visible: boolean;
   onClose: () => void;
   onAplicar?: (params: { categorias: string[]; precoMaximo: number | null }) => void;
-  categoriasDisponiveis?: string[];
+  categoriasDisponiveis?: categoria[];
   precoInicial?: number;
   precoMinimoRange?: number;
   precoMaximoRange?: number;
@@ -33,20 +34,78 @@ export default function FiltroModal({
 }: FiltroModalProps) {
   const [preco, setPreco] = useState(precoInicial);
   const [filtrarPorPreco, setFiltrarPorPreco] = useState(false);
-  const [categoriasSelecionadas, setCategoriasSelecionadas] = useState<string[]>([]);
+  const [categoriasAbertas, setCategoriasAbertas] = useState<number[]>([]);
 
-  // Sempre que a lista de categorias disponíveis mudar (ex: dados chegaram do banco),
-  // começa com todas marcadas.
-  useEffect(() => {
-    setCategoriasSelecionadas(categoriasDisponiveis);
-  }, [categoriasDisponiveis]);
+  // Inicialização segura das categorias selecionadas
+  const [categoriasSelecionadas, setCategoriasSelecionadas] = useState<string[]>(
+    () => categoriasDisponiveis.map((c) => c.id.toString())
+  );
 
-  const toggleCategoria = (categoria: string) => {
-    setCategoriasSelecionadas((atual) =>
-      atual.includes(categoria)
-        ? atual.filter((c) => c !== categoria)
-        : [...atual, categoria]
+  // Atualiza apenas quando o modal muda de invisível -> visível
+  
+
+  const categoriasPai = categoriasDisponiveis.filter(
+    (categoria) => categoria.categoriaPaiId === null
+  );
+
+  const getSubcategorias = (categoriaPaiId: number) => {
+    return categoriasDisponiveis.filter(
+      (categoria) => categoria.categoriaPaiId === categoriaPaiId
     );
+  };
+
+  const toggleCategoriaAberta = (categoriaId: number) => {
+    setCategoriasAbertas((atual) =>
+      atual.includes(categoriaId)
+        ? atual.filter((id) => id !== categoriaId)
+        : [...atual, categoriaId]
+    );
+  };
+
+  const toggleCategoriaPai = (categoriaPai: categoria) => {
+    const subcategorias = getSubcategorias(categoriaPai.id);
+    const ids = [
+      categoriaPai.id.toString(),
+      ...subcategorias.map((sub) => sub.id.toString()),
+    ];
+
+    const todasSelecionadas = ids.every((id) =>
+      categoriasSelecionadas.includes(id)
+    );
+
+    setCategoriasSelecionadas((atual) => {
+      if (todasSelecionadas) {
+        return atual.filter((id) => !ids.includes(id));
+      }
+      return [...new Set([...atual, ...ids])];
+    });
+  };
+
+  const toggleSubcategoria = (subcategoriaId: number) => {
+    const id = subcategoriaId.toString();
+    setCategoriasSelecionadas((atual) =>
+      atual.includes(id)
+        ? atual.filter((categoriaId) => categoriaId !== id)
+        : [...atual, id]
+    );
+  };
+
+  const getEstadoCategoriaPai = (categoriaPai: categoria) => {
+    const subcategorias = getSubcategorias(categoriaPai.id);
+    const ids = [
+      categoriaPai.id.toString(),
+      ...subcategorias.map((sub) => sub.id.toString()),
+    ];
+
+    const quantidadeSelecionada = ids.filter((id) =>
+      categoriasSelecionadas.includes(id)
+    ).length;
+
+    const todasSelecionadas = quantidadeSelecionada === ids.length;
+    const parcialmenteSelecionada =
+      quantidadeSelecionada > 0 && !todasSelecionadas;
+
+    return { todasSelecionadas, parcialmenteSelecionada };
   };
 
   const handleFiltrar = () => {
@@ -54,6 +113,7 @@ export default function FiltroModal({
       categorias: categoriasSelecionadas,
       precoMaximo: filtrarPorPreco ? preco : null,
     });
+    onClose();
   };
 
   const precoFormatado = preco.toLocaleString("pt-BR", {
@@ -72,43 +132,150 @@ export default function FiltroModal({
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.titulo}>Filtrar</Text>
 
-          <ScrollView style={styles.listaCategorias}>
-            {categoriasDisponiveis.length === 0 && (
-              <Text style={styles.semCategorias}>Nenhuma categoria encontrada.</Text>
+          <ScrollView
+            style={styles.listaCategorias}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
+            {categoriasPai.length === 0 && (
+              <Text style={styles.semCategorias}>
+                Nenhuma categoria encontrada.
+              </Text>
             )}
-            {categoriasDisponiveis.map((categoria) => {
-              const marcada = categoriasSelecionadas.includes(categoria);
+
+            {categoriasPai.map((categoriaPai) => {
+              const subcategorias = getSubcategorias(categoriaPai.id);
+              const aberta = categoriasAbertas.includes(categoriaPai.id);
+              const { todasSelecionadas, parcialmenteSelecionada } =
+                getEstadoCategoriaPai(categoriaPai);
+
               return (
-                <Pressable
-                  key={categoria}
-                  style={styles.checkboxRow}
-                  onPress={() => toggleCategoria(categoria)}
-                >
-                  <View style={[styles.checkbox, marcada && styles.checkboxMarcada]}>
-                    {marcada && <Feather name="check" size={12} color={Cores.Principal} />}
+                <View key={categoriaPai.id} style={styles.categoriaContainer}>
+                  <View style={styles.categoriaPai}>
+                    <Pressable
+                      style={[
+                        styles.checkbox,
+                        todasSelecionadas && styles.checkboxMarcada,
+                      ]}
+                      onPress={() => toggleCategoriaPai(categoriaPai)}
+                    >
+                      {todasSelecionadas && (
+                        <Feather
+                          name="check"
+                          size={12}
+                          color={Cores.Principal}
+                        />
+                      )}
+                      {parcialmenteSelecionada && (
+                        <Feather
+                          name="minus"
+                          size={12}
+                          color={Cores.Principal}
+                        />
+                      )}
+                    </Pressable>
+                    <Pressable
+                      style={styles.botaoExpandir}
+                      onPress={() => toggleCategoriaAberta(categoriaPai.id)}
+                    >
+                      <Feather
+                        name={aberta ? "chevron-down" : "chevron-right"}
+                        size={18}
+                        color={Cores.branco}
+                      />
+                    </Pressable>
+                    
+                    <Pressable
+                      style={styles.nomeCategoria}
+                      onPress={() => toggleCategoriaPai(categoriaPai)}
+                    >
+                      <Text style={styles.categoriaPaiTexto}>
+                        {categoriaPai.nome}
+                      </Text>
+                    </Pressable>
+
+                    
                   </View>
-                  <Text style={styles.checkboxLabel}>{categoria}</Text>
-                </Pressable>
+
+                  {aberta && (
+                    <View style={styles.subcategorias}>
+                      {subcategorias.length === 0 ? (
+                        <Text style={styles.semSubcategorias}>
+                          Nenhuma subcategoria.
+                        </Text>
+                      ) : (
+                        subcategorias.map((subcategoria) => {
+                          const marcada = categoriasSelecionadas.includes(
+                            subcategoria.id.toString()
+                          );
+
+                          return (
+                            <Pressable
+                              key={subcategoria.id}
+                              style={styles.subcategoriaRow}
+                              onPress={() =>
+                                toggleSubcategoria(subcategoria.id)
+                              }
+                            >
+                              <View
+                                style={[
+                                  styles.checkbox,
+                                  marcada && styles.checkboxMarcada,
+                                ]}
+                              >
+                                {marcada && (
+                                  <Feather
+                                    name="check"
+                                    size={12}
+                                    color={Cores.Principal}
+                                  />
+                                )}
+                              </View>
+                              <Text style={styles.subcategoriaTexto}>
+                                   {subcategoria.nome}
+                              </Text>
+
+                              
+                            </Pressable>
+                          );
+                        })
+                      )}
+                    </View>
+                  )}
+                </View>
               );
             })}
           </ScrollView>
 
+          {/* FILTRO DE PREÇO */}
           <Pressable
             style={styles.checkboxRow}
             onPress={() => setFiltrarPorPreco((atual) => !atual)}
           >
-            <View style={[styles.checkbox, filtrarPorPreco && styles.checkboxMarcada]}>
-              {filtrarPorPreco && <Feather name="check" size={12} color={Cores.Principal} />}
+            <View
+              style={[
+                styles.checkbox,
+                { marginLeft: 0, marginRight: 10 },
+                filtrarPorPreco && styles.checkboxMarcada,
+              ]}
+            >
+              {filtrarPorPreco && (
+                <Feather name="check" size={12} color={Cores.Principal} />
+              )}
             </View>
+
             <Text style={styles.checkboxLabel}>Filtrar por preço</Text>
           </Pressable>
 
+          {/* SLIDER */}
           <View style={!filtrarPorPreco && styles.sliderDesabilitado}>
             <Text style={styles.precoTexto}>
-              preço até: R$ <Text style={styles.precoValor}>{precoFormatado}</Text>
+              preço até: R${" "}
+              <Text style={styles.precoValor}>{precoFormatado}</Text>
             </Text>
 
-            <Slider style={styles.slider}
+            <Slider
+              style={styles.slider}
               disabled={!filtrarPorPreco}
               minimumValue={precoMinimoRange}
               maximumValue={precoMaximoRange}
@@ -136,95 +303,121 @@ export default function FiltroModal({
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
+  backdrop: { 
+    flex: 1, 
+    justifyContent: "center", 
+    padding: 20, 
+    backgroundColor: "rgba(0, 0, 0, 0.5)" 
   },
-  card: {
-    width: 260,
-    maxHeight: "80%",
-    backgroundColor: Cores.Principal,
-    borderRadius: 16,
-    padding: 20,
+  card: { 
+    maxHeight: "90%", 
+    padding: 20, 
+    borderRadius: 16, 
+    backgroundColor: Cores.Principal 
   },
-  titulo: {
-    color: Cores.branco,
-    fontSize: 16,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 16,
+  titulo: { 
+    marginBottom: 16, 
+    color: Cores.branco, 
+    fontSize: 22, 
+    fontWeight: "700" 
   },
-  listaCategorias: {
-    maxHeight: 140,
-    marginBottom: 8,
+  listaCategorias: { 
+    marginBottom: 12 
   },
-  semCategorias: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 13,
-    textAlign: "center",
+  semCategorias: { 
+    paddingVertical: 16, 
+    color: Cores.branco, 
+    textAlign: "center" 
   },
-  checkboxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 6,
+  categoriaContainer: { 
+    marginBottom: 8 
   },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: Cores.branco,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
+  categoriaPai: { 
+    flexDirection: "row", 
+    alignItems: "center" 
   },
-  checkboxMarcada: {
-    backgroundColor: Cores.branco,
+  botaoExpandir: { 
+    padding: 6 
   },
-  checkboxLabel: {
-    color: Cores.branco,
-    fontSize: 14,
+  nomeCategoria: { 
+    flex: 1, 
+    paddingVertical: 10 
   },
-  sliderDesabilitado: {
-    opacity: 0.4,
+  categoriaPaiTexto: { 
+    color: Cores.branco, 
+    fontSize: 16, 
+    fontWeight: "bold",
+     
   },
-  precoTexto: {
-    color: Cores.branco,
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 8,
-    marginBottom: 4,
+  checkbox: { 
+    width: 20, 
+    height: 20, 
+    marginLeft: 8, 
+    marginRight: 8,
+    borderWidth: 1, 
+    borderColor: Cores.branco, 
+    alignItems: "center", 
+    justifyContent: "center", 
+    borderRadius: 5
   },
-  precoValor: {
-    fontWeight: "700",
-    textDecorationLine: "underline",
+  checkboxMarcada: { 
+    backgroundColor: Cores.branco 
   },
-  slider: {
-    width: "100%",
-    height: 36,
-    marginTop: 8,
+  subcategorias: { 
+    paddingLeft: 33 
   },
-  rangeLabels: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: -4,
-    marginBottom: 16,
+  subcategoriaRow: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "space-between", 
+    paddingVertical: 8 
   },
-  rangeLabelText: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 11,
+  subcategoriaTexto: { 
+    flex: 1, 
+    color: Cores.branco 
   },
-  filtrarButton: {
-    backgroundColor: Cores.amarelo,
-    borderRadius: 20,
-    paddingVertical: 10,
-    alignItems: "center",
+  semSubcategorias: { 
+    paddingVertical: 8, 
+    color: Cores.branco, 
+    fontStyle: "italic" 
   },
-  filtrarButtonText: {
-    color: Cores.branco,
-    fontWeight: "700",
-    fontSize: 13,
+  checkboxRow: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    paddingVertical: 10 
   },
+  checkboxLabel: { 
+    color: Cores.branco 
+  },
+  sliderDesabilitado: { 
+    opacity: 0.5 
+  },
+  precoTexto: { 
+    color: Cores.branco 
+  },
+  precoValor: { 
+    fontWeight: "700" 
+  },
+  slider: { 
+    width: "100%", 
+    height: 40 
+  },
+  rangeLabels: { 
+    flexDirection: "row", 
+    justifyContent: "space-between" 
+  },
+  rangeLabelText: { 
+    color: Cores.branco, 
+    fontSize: 12 
+  },
+  filtrarButton: { 
+    marginTop: 16, 
+    paddingVertical: 12, 
+    borderRadius: 8, 
+    alignItems: "center", 
+    backgroundColor: Cores.Destaques 
+  },
+  filtrarButtonText: { 
+    color: Cores.branco, 
+    fontWeight: "700" },
 });

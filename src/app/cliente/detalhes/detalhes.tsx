@@ -228,13 +228,13 @@ export default function TelaDetalhes({
                 onPress={() => setMostrarTodos(!mostrarTodos)}
                 style={styles.botaoComentariosDetalhes}
               >
-                <Text style={{ color: Cores.Principal, fontWeight: 'bold' }}>
+                <Text style={{ color: Cores.Destaques, fontWeight: 'bold' }}>
                   {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
                 </Text>
                 <Feather
                   name={mostrarTodos ? "chevron-up" : "chevron-down"}
                   size={16}
-                  color={Cores.amarelo}
+                  color={Cores.Destaques}
                 />
               </Pressable>
             )}
