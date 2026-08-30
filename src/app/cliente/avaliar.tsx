@@ -14,9 +14,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { styles } from "../../styles";
-import { Cores } from "../../globais/cores";
-import { salvarComentario } from "../../../bancoDeDados/comentarios";
+import { styles } from "../styles";
+import { Cores } from "../globais/cores";
+import { salvarComentario } from "../../bancoDeDados/comentarios";
 
 function StarRatingInput({ rating, onChange, max = 5 }: { rating: number; onChange: (n: number) => void; max?: number }) {
   return (

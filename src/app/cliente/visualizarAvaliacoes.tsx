@@ -14,17 +14,17 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import { Props } from '../globais/props';
 
 import {
     getAvaliacoesComComercioPorCliente,
     avaliacaoComComercio,
-} from '../../../bancoDeDados/avaliacoes'; // ajuste o caminho conforme seu projeto
+} from '../../bancoDeDados/avaliacoes'; // ajuste o caminho conforme seu projeto
 
-import Header from '../../componentes/header';
-import Footer from '../../componentes/footer';
+import Header from '../componentes/header';
+import Footer from '../componentes/footer';
 
 // ID do cliente logado (troque futuramente por auth.getUser())
 const CLIENTE_ID = 1;

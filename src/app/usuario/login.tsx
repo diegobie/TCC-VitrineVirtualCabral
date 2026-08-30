@@ -7,35 +7,32 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { styles } from '../../styles';
+import { styles } from '../styles';
+import { Ionicons } from '@expo/vector-icons';
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
+
+
 interface RegisterFormData {
-  nomeCompleto: string;
   email: string;
   senha: string;
 }
 
-interface RegisterScreenProps {
-  onCadastrar?: (data: RegisterFormData) => void | Promise<void>;
-}
 
-export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
-  const [nomeCompleto, setNomeCompleto] = useState('');
+export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Partial<RegisterFormData>>({});
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const validate = (): boolean => {
     const newErrors: Partial<RegisterFormData> = {};
-
-    if (!nomeCompleto.trim()) {
-      newErrors.nomeCompleto = 'Nome completo é obrigatório';
-    }
 
     if (!email.trim()) {
       newErrors.email = 'E-mail é obrigatório';
@@ -53,57 +50,51 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleCadastrar = async () => {
-    if (!validate()) return;
+  async function handleLogin (){
+   
+    if (!validate()){
+      return;
+    } 
 
-    // setLoading(true);
-    // try {
-    //   await onCadastrar?.({ nomeCompleto, email, senha });
-    // } catch (error) {
-    //   Alert.alert('Erro', 'Ocorreu um erro ao cadastrar. Tente novamente.');
-    // } finally {
-    //   setLoading(false);
-    // }
+    setLoading(true);
 
-    //Alert.alert('Sucesso', 'Cadastro realizado!');
-    router.push('../escolher/escolher');
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+
+      if (error) {
+        Alert.alert('Erro', error.message);
+        return;
+      }else{
+        Alert.alert('Sucesso', 'Login realizado!');
+        router.push('/cliente/home');
+      }
+
+    } catch (error) {
+      Alert.alert('Erro', 'Ocorreu um erro ao fazer login. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+    
   };
 
   return (
     <SafeAreaView style={styles.safeAreaCadastro}>
-      
+
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Logo */}
         <View style={styles.logoContainerCadastro}>
-          <Text style={styles.logoInCadastro}>in</Text>
-          <Text style={styles.logoChargeCadastro}>charge</Text>
+          <Text style={styles.logoChargeCadastro}>Cabral</Text>
+          <Text style={styles.logoInCadastro}>Uai</Text>
         </View>
 
         {/* Card */}
         <View style={styles.cardCadastro}>
-          <Text style={styles.cardTitleCadastro}>FAZER CADASTRO</Text>
+          <Text style={styles.cardTitleCadastro}>FAZER LOGIN</Text>
 
-          {/* Nome Completo */}
-          <View style={styles.inputWrapperCadastro}>
-            <TextInput
-              style={[styles.inputCadastro, errors.nomeCompleto ? styles.inputErrorCadastro : null]}
-              placeholder="Nome completo"
-              placeholderTextColor="#8FA8C8"
-              value={nomeCompleto}
-              onChangeText={(text) => {
-                setNomeCompleto(text);
-                if (errors.nomeCompleto) setErrors((e) => ({ ...e, nomeCompleto: undefined }));
-              }}
-              autoCapitalize="words"
-              returnKeyType="next"
-            />
-            {errors.nomeCompleto ? (
-              <Text style={styles.errorTextCadastro}>{errors.nomeCompleto}</Text>
-            ) : null}
-          </View>
+
 
           {/* Email */}
           <View style={styles.inputWrapperCadastro}>
@@ -128,53 +119,69 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
 
           {/* Senha */}
           <View style={styles.inputWrapperCadastro}>
-            <TextInput
-              style={[styles.inputCadastro, errors.senha ? styles.inputErrorCadastro : null]}
-              placeholder="Senha"
-              placeholderTextColor="#8FA8C8"
-              value={senha}
-              onChangeText={(text) => {
-                setSenha(text);
-                if (errors.senha) setErrors((e) => ({ ...e, senha: undefined }));
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={handleCadastrar}
-            />
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={[
+                  styles.inputCadastro,
+                  styles.passwordInput,
+                  errors.senha ? styles.inputErrorCadastro : null
+                ]}
+                placeholder="Senha"
+                placeholderTextColor="#8FA8C8"
+                value={senha}
+                onChangeText={(text) => {
+                  setSenha(text);
+                  if (errors.senha) {
+                    setErrors((e) => ({ ...e, senha: undefined }));
+                  }
+                }}
+                secureTextEntry={!mostrarSenha}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+              />
+
+              <TouchableOpacity
+                onPress={() => setMostrarSenha(!mostrarSenha)}
+                style={styles.passwordButton}
+              >
+
+                <Ionicons
+                  name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+                  size={22}
+                  color="#8FA8C8"
+                />
+              </TouchableOpacity>
+            </View>
+
             {errors.senha ? (
-              <Text style={styles.errorTextCadastro}>{errors.senha}</Text>
+              <Text style={styles.errorTextCadastro}>
+                {errors.senha}
+              </Text>
             ) : null}
           </View>
-
-          {/* Botão Cadastrar */}
+          {/* Botão Login */}
           <TouchableOpacity
             style={[styles.buttonCadastro, loading && styles.buttonDisabledCadastro]}
-            onPress={handleCadastrar}
+            onPress={handleLogin}
             activeOpacity={0.85}
             disabled={loading}
           >
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.buttonTextCadastro}>Cadastrar</Text>
+              <Text style={styles.buttonTextCadastro}>Login</Text>
             )}
           </TouchableOpacity>
         </View>
 
-        {/* Link Login */}
-        <TouchableOpacity
-          onPress={() => router.replace('/usuario/login/login')}
-          style={styles.loginLinkContainerCadastro}
-        >
+        {/* Link Cadastrar */}
+        <TouchableOpacity onPress={() => router.push('/usuario/cadastro')} style={styles.loginLinkContainerCadastro}>
           <Text style={styles.loginTextCadastro}>
-            fazer <Text style={styles.loginLinkCadastro}>LOGIN</Text>
+            fazer <Text style={styles.loginLinkCadastro}>CADASTRO</Text>
           </Text>
         </TouchableOpacity>
-        
       </KeyboardAvoidingView>
-
-      
     </SafeAreaView>
   );
 }

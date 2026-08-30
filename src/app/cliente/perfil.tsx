@@ -12,14 +12,14 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import { Props } from '../globais/props';
 
-//import { supabase } from '../../../bancoDeDados/supabase'; // ajuste o caminho conforme seu projeto
 
-import Header from '../../componentes/header';
-import Footer from '../../componentes/footer';
+import Header from '../componentes/header';
+import Footer from '../componentes/footer';
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
 
 
 
@@ -29,6 +29,7 @@ import Footer from '../../componentes/footer';
     fotoUrl: string | null;
 };
 */
+
 export default function TelaPerfil({
     onProfilePress,
     onHelpPress,
@@ -94,10 +95,10 @@ export default function TelaPerfil({
             {
                 text: 'Sair',
                 style: 'destructive',
-                // onPress: async () => {
-                //     await supabase.auth.signOut();
-                //     //router.replace('/login');
-                // },
+                onPress: async () => {
+                    await supabase.auth.signOut();
+                    router.replace('../../usuario/login');
+                },
             },
         ]);
     };

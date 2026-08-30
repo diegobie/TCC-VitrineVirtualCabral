@@ -11,15 +11,15 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
-import { getAnuncios, anuncio } from '../../../bancoDeDados/anuncios';
-import { getComercios, comercio } from '../../../bancoDeDados/lojas';
-import Header from "../../componentes/header";
-import Footer from '../../componentes/footer';
-import FiltroModal from '../../componentes/FIltroModal';
-import AnuncioModal from '../../componentes/AnuncioModal';
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import { Props } from '../globais/props';
+import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
+import { getComercios, comercio } from '../../bancoDeDados/lojas';
+import Header from "../componentes/header";
+import Footer from '../componentes/footer';
+import FiltroModal from '../componentes/FIltroModal';
+import AnuncioModal from '../componentes/AnuncioModal';
 
 function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
   const hoje = new Date();

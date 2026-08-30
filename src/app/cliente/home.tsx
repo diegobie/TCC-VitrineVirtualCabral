@@ -11,14 +11,14 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
-import { getComercios, getCategorias, categoria, comercio } from '../../../bancoDeDados/lojas';
-import { getQuantidadeAvaliacoesPorComercio } from '../../../bancoDeDados/avaliacoes';
-import Header from "../../componentes/header";
-import Footer from '../../componentes/footer';
-import FiltroModal from '../../componentes/FIltroModal';
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import { Props } from '../globais/props';
+import { getComercios, getCategorias, categoria, comercio } from '../../bancoDeDados/lojas';
+import { getQuantidadeAvaliacoesPorComercio } from '../../bancoDeDados/avaliacoes';
+import Header from "../componentes/header";
+import Footer from '../componentes/footer';
+import FiltroModal from '../componentes/FIltroModal';
 
 
 function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
@@ -42,7 +42,7 @@ function ComercioCard({ item, quantidadeAvaliacoes }: { item: comercio; quantida
       style={styles.cardHome}
       activeOpacity={0.85}
       onPress={() => router.push({
-        pathname: '/cliente/detalhes/detalhes',
+        pathname: '/cliente/detalhes',
         params: { id: item.id }
       })}
     >
@@ -181,7 +181,7 @@ export default function TelaComercios({
         visible={filtroVisivel}
         onClose={() => setFiltroVisivel(false)}
         categoriasDisponiveis={categoriasDisponiveis}
-        onAplicar={handleAplicarFiltro}
+        //onAplicar={handleAplicarFiltro}
       />
 
     </SafeAreaView>

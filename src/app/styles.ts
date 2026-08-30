@@ -10,8 +10,6 @@ export const styles = StyleSheet.create({
     //backgroundColor: Cores.verdeEscuro,
   },
 
-
-
   listAnuncios: {
     backgroundColor: Cores.fundo,
     flex: 1,

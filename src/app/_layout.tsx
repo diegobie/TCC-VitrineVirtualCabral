@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 export default function Layout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="usuario/login/login" />
+      <Stack.Screen name="usuario/login" />
     </Stack>
   );
 }

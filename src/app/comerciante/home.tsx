@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import { comercio, getComercios } from '../../../bancoDeDados/lojas';
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import { comercio, getComercios } from '../../bancoDeDados/lojas';
 
 type MeuComercio = {
   id: string;

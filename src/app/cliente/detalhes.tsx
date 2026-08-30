@@ -15,17 +15,17 @@ import { Feather, AntDesign } from "@expo/vector-icons";
 import {
   DEFAULT_RESTAURANT,
   formatCurrencyBRL,
-} from "../../globais/props";
+} from "../globais/props";
 
-import { styles } from '../../styles';
-import { Cores } from '../../globais/cores';
-import Header from "../../componentes/header";
-import Footer from "../../componentes/footer";
-import { Props } from "../../globais/props";
-import { getComercioPorId, comercio } from "../../../bancoDeDados/lojas";
+import { styles } from '../styles';
+import { Cores } from '../globais/cores';
+import Header from "../componentes/header";
+import Footer from "../componentes/footer";
+import { Props } from "../globais/props";
+import { getComercioPorId, comercio } from "../../bancoDeDados/lojas";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { getComentariosPorComercio, comentario } from '../../../bancoDeDados/comentarios';
-import { getProdutosPorComercio, produto } from '../../../bancoDeDados/produtos';
+import { getComentariosPorComercio, comentario } from '../../bancoDeDados/comentarios';
+import { getProdutosPorComercio, produto } from '../../bancoDeDados/produtos';
 import { getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
 
 
@@ -165,7 +165,7 @@ export default function TelaDetalhes({
           style={styles.botaoAvaliarDetalhes}
           onPress={() =>
             router.push({
-              pathname: '/cliente/avaliar/avaliar',
+              pathname: '/cliente/avaliar',
               params: { id, nome: restaurant.name },
             })
           }
