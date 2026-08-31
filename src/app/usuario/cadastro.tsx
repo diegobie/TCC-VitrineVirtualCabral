@@ -14,11 +14,14 @@ import {
 } from 'react-native';
 import { styles } from '../styles';
 import { supabase } from '@/src/bancoDeDados/supabaseClient';
+import { Ionicons } from '@expo/vector-icons';
 
 interface RegisterFormData {
   nomeCompleto: string;
   email: string;
   senha: string;
+  confirmarSenha: string;
+
 }
 
 interface RegisterScreenProps {
@@ -29,8 +32,10 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
   const [nomeCompleto, setNomeCompleto] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [confirmarSenha, setConfirmarSenha] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Partial<RegisterFormData>>({});
+  const [errors, setErrors] = useState<Partial<RegisterFormData> & { confirmarSenha?: string }>({});
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const validate = (): boolean => {
     const newErrors: Partial<RegisterFormData> = {};
@@ -50,6 +55,12 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
     } else if (senha.length < 6) {
       newErrors.senha = 'A senha deve ter no mínimo 6 caracteres';
     }
+
+    if (!confirmarSenha.trim()) {
+    newErrors.confirmarSenha = 'Confirme sua senha';
+  } else if (confirmarSenha !== senha) {
+    newErrors.confirmarSenha = 'As senhas não coincidem';
+  }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -73,7 +84,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
         return;
       }
 
-      await onCadastrar?.({ nomeCompleto, email: email.trim(), senha, });
+      await onCadastrar?.({ nomeCompleto, email: email.trim(), senha, confirmarSenha});
 
       Alert.alert('Sucesso', 'Cadastro realizado! Verifique seu e-mail para confirmar sua conta.');
       router.push('../escolher/escolher');
@@ -97,8 +108,8 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
       >
         {/* Logo */}
         <View style={styles.logoContainerCadastro}>
-          <Text style={styles.logoInCadastro}>in</Text>
-          <Text style={styles.logoChargeCadastro}>charge</Text>
+          <Text style={styles.logoChargeCadastro}>in</Text>
+          <Text style={styles.logoInCadastro}>Charge</Text>
         </View>
 
         {/* Card */}
@@ -147,25 +158,84 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
 
           {/* Senha */}
           <View style={styles.inputWrapperCadastro}>
-            <TextInput
-              style={[styles.inputCadastro, errors.senha ? styles.inputErrorCadastro : null]}
-              placeholder="Senha"
-              placeholderTextColor="#8FA8C8"
-              value={senha}
-              onChangeText={(text) => {
-                setSenha(text);
-                if (errors.senha) setErrors((e) => ({ ...e, senha: undefined }));
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={handleCadastrar}
-            />
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={[
+                  styles.inputCadastro,
+                  styles.passwordInput,
+                  errors.senha ? styles.inputErrorCadastro : null
+                ]}
+                placeholder="Senha"
+                placeholderTextColor="#8FA8C8"
+                value={senha}
+                onChangeText={(text) => {
+                  setSenha(text);
+                  if (errors.senha) {
+                    setErrors((e) => ({ ...e, senha: undefined }));
+                  }
+                }}
+                secureTextEntry={!mostrarSenha}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleCadastrar}
+              />
+
+              <TouchableOpacity
+                onPress={() => setMostrarSenha(!mostrarSenha)}
+                style={styles.passwordButton}
+              >
+
+                <Ionicons
+                  name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+                  size={22}
+                  color="#8FA8C8"
+                />
+              </TouchableOpacity>
+            </View>
             {errors.senha ? (
               <Text style={styles.errorTextCadastro}>{errors.senha}</Text>
             ) : null}
           </View>
+            {/* Senha Confirmar*/}
+          <View style={styles.inputWrapperCadastro}>
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={[
+                  styles.inputCadastro,
+                  styles.passwordInput,
+                  errors.confirmarSenha ? styles.inputErrorCadastro : null
+                ]}
+                placeholder="Confirmar Senha"
+                placeholderTextColor="#8FA8C8"
+                value={confirmarSenha}
+                onChangeText={(text) => {
+                  setConfirmarSenha(text);
+                  if (errors.confirmarSenha) {
+                    setErrors((e) => ({ ...e, confirmarSenha: undefined }));
+                  }
+                }}
+                secureTextEntry={!mostrarSenha}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleCadastrar}
+              />
 
+              <TouchableOpacity
+                onPress={() => setMostrarSenha(!mostrarSenha)}
+                style={styles.passwordButton}
+              >
+
+                <Ionicons
+                  name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+                  size={22}
+                  color="#8FA8C8"
+                />
+              </TouchableOpacity>
+            </View>
+            {errors.confirmarSenha ? (
+              <Text style={styles.errorTextCadastro}>{errors.confirmarSenha}</Text>
+            ) : null}
+          </View>
           {/* Botão Cadastrar */}
           <TouchableOpacity
             style={[styles.buttonCadastro, loading && styles.buttonDisabledCadastro]}

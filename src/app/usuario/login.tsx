@@ -86,8 +86,8 @@ export default function LoginScreen() {
       >
         {/* Logo */}
         <View style={styles.logoContainerCadastro}>
-          <Text style={styles.logoChargeCadastro}>Cabral</Text>
-          <Text style={styles.logoInCadastro}>Uai</Text>
+          <Text style={styles.logoChargeCadastro}>in</Text>
+          <Text style={styles.logoInCadastro}>Charge</Text>
         </View>
 
         {/* Card */}

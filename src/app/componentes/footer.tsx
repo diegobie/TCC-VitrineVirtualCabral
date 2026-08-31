@@ -14,15 +14,15 @@ import { router } from 'expo-router';
 export default function Footer({activeTab, onTabChange}:Props){
   const handleHomePress = () => {
         onTabChange?.("home"); 
-        router.push("../home/home"); 
+        router.push("../cliente/home"); 
     };
   const handleAnunciosPress = () => {
         onTabChange?.("anuncios"); 
-        router.push("../anuncios/anuncios"); 
+        router.push("../cliente/anuncios"); 
     };
   const handlePerfilPress = () => {
         onTabChange?.("perfil"); 
-        router.push("../perfil/perfil");  
+        router.push("../cliente/perfil");  
     }
 
     return (
