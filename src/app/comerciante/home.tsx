@@ -9,6 +9,7 @@ import {
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
+import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 
 import { styles } from '../styles';
@@ -63,6 +64,17 @@ export default function ComercianteHomeScreen({
 }: ComercianteHomeProps) {
   const [meusComercios, setMeusComercios] = useState<MeuComercio[]>([]);
   const [carregando, setCarregando] = useState(true);
+
+  const handleComercioPress = (comercioSelecionado: MeuComercio) => {
+    if (onComercioPress) {
+      onComercioPress(comercioSelecionado);
+      return;
+    }
+    router.push({
+      pathname: '/comerciante/detalhes',
+      params: { id: comercioSelecionado.id },
+    });
+  };
 
   useEffect(() => {
     let ativo = true;
@@ -120,7 +132,7 @@ export default function ComercianteHomeScreen({
           columnWrapperStyle={styles.columnWrapperComerciante}
           contentContainerStyle={styles.listContentComerciante}
           renderItem={({ item }) => (
-            <ComercioCard item={item} onPress={onComercioPress} />
+            <ComercioCard item={item} onPress={handleComercioPress} />
           )}
           ListEmptyComponent={() => (
             <View style={styles.emptyComerciante}>
