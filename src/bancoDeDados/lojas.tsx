@@ -152,3 +152,35 @@ export async function atualizarComercio(id: string, dados: AtualizacaoComercio):
   const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
   return mapComercio(data, categoriasPorId);
 }
+
+export interface NovoComercio {
+  name: string;
+  address?: string;
+  averageSpend?: number;
+  imageUrl?: string;
+  categoriaId?: number;
+}
+
+export async function criarComercio(dados: NovoComercio): Promise<comercio> {
+  const payload = {
+    name: dados.name,
+    address: dados.address,
+    average_spend: dados.averageSpend,
+    image_url: dados.imageUrl,
+    categoria: dados.categoriaId,
+    rating: 0,
+    max_rating: 5,
+  };
+
+  const { data, error } = await supabase
+    .from('comercios')
+    .insert(payload)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  const categorias = await getCategorias();
+  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
+  return mapComercio(data, categoriasPorId);
+}

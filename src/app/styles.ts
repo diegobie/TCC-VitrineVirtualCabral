@@ -303,7 +303,7 @@ export const styles = StyleSheet.create({
     color: '#333',
   },
   botaoEnviarAvaliar: {
-    backgroundColor: Cores.Principal,
+    backgroundColor: Cores.Destaques,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',

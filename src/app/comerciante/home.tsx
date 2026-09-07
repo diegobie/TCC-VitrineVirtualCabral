@@ -64,7 +64,7 @@ export default function ComercianteHomeScreen({
   };
 
   const handleAddPress = () => {
-    // router.push('/comerciante/adicionar');
+    router.push('/comerciante/adicionar');
   };
 
   useEffect(() => {
