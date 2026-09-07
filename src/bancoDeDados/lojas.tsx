@@ -122,3 +122,33 @@ export function getCategoriasUnicas(comercios: comercio[]): string[] {
     .filter((categoria): categoria is string => !!categoria);
   return Array.from(new Set(categorias));
 }
+export interface AtualizacaoComercio {
+  name?: string;
+  address?: string;
+  averageSpend?: number;
+  imageUrl?: string;
+  categoriaId?: number;
+}
+
+export async function atualizarComercio(id: string, dados: AtualizacaoComercio): Promise<comercio> {
+  const payload: Record<string, any> = {};
+
+  if (dados.name !== undefined) payload.name = dados.name;
+  if (dados.address !== undefined) payload.address = dados.address;
+  if (dados.averageSpend !== undefined) payload.average_spend = dados.averageSpend;
+  if (dados.imageUrl !== undefined) payload.image_url = dados.imageUrl;
+  if (dados.categoriaId !== undefined) payload.categoria = dados.categoriaId;
+
+  const { data, error } = await supabase
+    .from('comercios')
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  const categorias = await getCategorias();
+  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
+  return mapComercio(data, categoriasPorId);
+}

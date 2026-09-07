@@ -8,5 +8,5 @@ branco: '#FFFFFF',
 cinzaClaro: '#D8D4C7',
 cinza: '#8C897E',
 texto: '#2c2c2a',
-marrom: '#4a2118'
+marrom: '#4a2118',
 };

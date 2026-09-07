@@ -11,18 +11,33 @@ import { Feather, AntDesign, Ionicons, Octicons } from "@expo/vector-icons";
 import {Props} from '../globais/props';
 import { router } from 'expo-router';
 
-export default function Footer({activeTab, onTabChange}:Props){
+export default function Footer({activeTab, onTabChange, tipoUser}:Props){
   const handleHomePress = () => {
         onTabChange?.("home"); 
-        router.push("../cliente/home"); 
+        if(tipoUser==="cliente"){
+          router.push("../cliente/home");
+        } else if(tipoUser==="comerciante"){
+          router.push("../comerciante/home");
+        }
+         
     };
   const handleAnunciosPress = () => {
         onTabChange?.("anuncios"); 
-        router.push("../cliente/anuncios"); 
+        if(tipoUser==="cliente"){
+          router.push("../cliente/anuncios"); 
+        } else if(tipoUser==="comerciante"){
+          router.push("../comerciante/anuncios");
+        }
+        
     };
   const handlePerfilPress = () => {
         onTabChange?.("perfil"); 
-        router.push("../cliente/perfil");  
+        if(tipoUser==="cliente"){
+          router.push("../cliente/perfil"); 
+        } else if(tipoUser==="comerciante"){
+          router.push("../comerciante/perfil");
+        }
+          
     }
 
     return (

@@ -245,7 +245,8 @@ export default function TelaDetalhes({
 
       {/* Navegação inferior */}
       <Footer activeTab="home"
-        onTabChange={onTabChange} />
+        onTabChange={onTabChange}
+        tipoUser='cliente' />
 
     </View >
   );

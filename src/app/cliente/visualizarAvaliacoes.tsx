@@ -218,7 +218,8 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
                 </Pressable>
             </Modal>
 
-            <Footer onTabChange={onTabChange} activeTab="perfil" />
+            <Footer onTabChange={onTabChange} activeTab="perfil" 
+            tipoUser='cliente'/>
         </SafeAreaView>
     );
 }

@@ -2,6 +2,8 @@
 
 export type NavTab = "perfil" | "home" | "anuncios";
 
+export type UserType = "cliente" | "comerciante";
+
 export interface Props {
   restaurant?: RestaurantDetail;
   activeTab?: NavTab;
@@ -11,6 +13,7 @@ export interface Props {
   onCommentsPress?: () => void;
   onTabChange?: (tab: NavTab) => void;
   onSearch?:(text:string)=>void;
+  tipoUser?: UserType;
 }
 /**
  * types.ts

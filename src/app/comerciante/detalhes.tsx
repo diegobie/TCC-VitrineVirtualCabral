@@ -110,7 +110,8 @@ export default function ComercianteDetalhesScreen() {
         contentContainerStyle={styles.contentDetalhes}
         ListHeaderComponent={() => (
           <View>
-            <Pressable onPress={() => router.back()} style={{ marginBottom: 12 }}>
+            <Pressable onPress={() => router.push(
+              '/comerciante/home')} style={{ marginBottom: 12 }}>
               <Feather name="arrow-left" size={24} color={Cores.marrom} />
             </Pressable>
 
@@ -134,6 +135,19 @@ export default function ComercianteDetalhesScreen() {
                 )}
               </View>
             </View>
+            {/* botão alterar */}
+                    <Pressable
+                      style={styles.botaoAvaliarDetalhes}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/comerciante/alterar',
+                          params: { id, nome: comercioAtual.name },
+                        })
+                      }
+                    >
+                      <Feather name="edit" size={16} color={Cores.branco} />
+                      <Text style={styles.botaoAvaliarTextoDetalhes}>Alterar dados</Text>
+                    </Pressable>
 
             <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 8 }]}>
               Produtos e serviços

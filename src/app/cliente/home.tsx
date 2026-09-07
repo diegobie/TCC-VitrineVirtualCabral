@@ -175,7 +175,8 @@ export default function TelaComercios({
       )}
 
       <Footer onTabChange={onTabChange}
-        activeTab="home" />
+        activeTab="home" 
+        tipoUser='cliente'/>
 
       <FiltroModal
         visible={filtroVisivel}

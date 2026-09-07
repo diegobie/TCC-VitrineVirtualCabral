@@ -191,7 +191,8 @@ export default function TelaAnuncios({
       )}
 
       <Footer onTabChange={onTabChange}
-        activeTab="anuncios" />
+        activeTab="anuncios" 
+        tipoUser='cliente'/>
 
       <FiltroModal {...({
         visible: filtroVisivel,

@@ -301,7 +301,8 @@ export default function TelaPerfil({
                 </View>
             )}
 
-            <Footer onTabChange={onTabChange} activeTab="perfil" />
+            <Footer onTabChange={onTabChange} activeTab="perfil"
+            tipoUser='cliente' />
         </SafeAreaView>
     );
 

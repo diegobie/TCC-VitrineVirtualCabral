@@ -15,6 +15,8 @@ import { Feather } from '@expo/vector-icons';
 import { styles } from '../styles';
 import { Cores } from '../globais/cores';
 import { comercio, getComercios } from '../../bancoDeDados/lojas';
+import Footer from '../componentes/footer';
+import { Props } from '../globais/props';
 
 type MeuComercio = {
   id: string;
@@ -29,15 +31,6 @@ function mapComercios(comercios: comercio[]): MeuComercio[] {
     image: comercio.image,
   }));
 }
-
-type ComercianteHomeProps = {
-  onHelpPress?: () => void;
-  onComercioPress?: (comercio: MeuComercio) => void;
-  onAddPress?: () => void;
-  onProfilePress?: () => void;
-  onAnunciosPress?: () => void;
-  activeTab?: 'perfil' | 'adicionar' | 'anuncios';
-};
 
 function ComercioCard({
   item,
@@ -56,24 +49,22 @@ function ComercioCard({
 
 export default function ComercianteHomeScreen({
   onHelpPress,
-  onComercioPress,
-  onAddPress,
   onProfilePress,
-  onAnunciosPress,
-  activeTab = 'adicionar',
-}: ComercianteHomeProps) {
+  onTabChange,
+  activeTab = 'home',
+}: Props) {
   const [meusComercios, setMeusComercios] = useState<MeuComercio[]>([]);
   const [carregando, setCarregando] = useState(true);
 
   const handleComercioPress = (comercioSelecionado: MeuComercio) => {
-    if (onComercioPress) {
-      onComercioPress(comercioSelecionado);
-      return;
-    }
     router.push({
       pathname: '/comerciante/detalhes',
       params: { id: comercioSelecionado.id },
     });
+  };
+
+  const handleAddPress = () => {
+    // router.push('/comerciante/adicionar');
   };
 
   useEffect(() => {
@@ -142,7 +133,7 @@ export default function ComercianteHomeScreen({
             </View>
           )}
           ListFooterComponent={() => (
-            <Pressable style={styles.addCardComerciante} onPress={onAddPress}>
+            <Pressable style={styles.addCardComerciante} onPress={handleAddPress}>
               <Feather name="plus" size={28} color={Cores.Principal} />
               <Text style={styles.addCardTextComerciante}>adicionar comércio</Text>
             </Pressable>
@@ -150,41 +141,10 @@ export default function ComercianteHomeScreen({
         />
       )}
 
-      {/* Bottom Navigation */}
-      <View style={styles.bottomNavHome}>
-        <Pressable
-          accessibilityLabel="Perfil"
-          onPress={onProfilePress}
-          style={[
-            styles.navBtnHome,
-            activeTab === 'perfil' && styles.navBtnActiveHome,
-          ]}
-        >
-          <Feather name="user" size={22} color={Cores.branco} style={styles.navIconHome} />
-        </Pressable>
+      <Footer onTabChange={onTabChange}
+        activeTab="home" 
+        tipoUser='comerciante'/>
 
-        <Pressable
-          accessibilityLabel="Adicionar comércio"
-          onPress={onAddPress}
-          style={[
-            styles.navBtnHome,
-            activeTab === 'adicionar' && styles.navBtnActiveHome,
-          ]}
-        >
-          <Feather name="plus" size={22} color={Cores.branco} style={styles.navIconHome} />
-        </Pressable>
-
-        <Pressable
-          accessibilityLabel="Anúncios"
-          onPress={onAnunciosPress}
-          style={[
-            styles.navBtnHome,
-            activeTab === 'anuncios' && styles.navBtnActiveHome,
-          ]}
-        >
-          <Feather name="volume-2" size={22} color={Cores.branco} style={styles.navIconHome} />
-        </Pressable>
-      </View>
     </SafeAreaView>
   );
 }
