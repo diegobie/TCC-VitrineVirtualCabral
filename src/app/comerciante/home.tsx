@@ -25,7 +25,7 @@ type MeuComercio = {
 };
 
 function mapComercios(comercios: comercio[]): MeuComercio[] {
-  return comercios.slice(0, 2).map((comercio) => ({
+  return comercios.map((comercio) => ({
     id: comercio.id,
     name: comercio.name,
     image: comercio.image,

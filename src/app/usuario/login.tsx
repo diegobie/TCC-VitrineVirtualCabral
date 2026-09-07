@@ -181,8 +181,17 @@ export default function LoginScreen() {
             fazer <Text style={styles.loginLinkCadastro}>CADASTRO</Text>
           </Text>
         </TouchableOpacity>
+
+        {/* link pagina de comerciante */}
+        <TouchableOpacity onPress={() => router.push('/comerciante/home')} style={styles.loginLinkContainerCadastro}>
+          <Text style={styles.loginTextCadastro}>
+             <Text style={styles.loginLinkCadastro}>COMERCIANTE</Text>
+          </Text>
+        </TouchableOpacity>
       </KeyboardAvoidingView>
     </SafeAreaView>
+
+
   );
 }
 

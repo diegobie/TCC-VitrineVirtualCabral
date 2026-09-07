@@ -184,3 +184,24 @@ export async function criarComercio(dados: NovoComercio): Promise<comercio> {
   const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
   return mapComercio(data, categoriasPorId);
 }
+
+export async function uploadImagemComercio(uri: string): Promise<string> {
+  const nomeArquivo = `${Date.now()}.jpg`;
+
+  const resposta = await fetch(uri);
+  const arrayBuffer = await resposta.arrayBuffer();
+
+  const { error } = await supabase.storage
+    .from('ImagemComercios')
+    .upload(nomeArquivo, arrayBuffer, {
+      contentType: 'image/jpeg',
+    });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage
+    .from('ImagemComercios')
+    .getPublicUrl(nomeArquivo);
+
+  return data.publicUrl;
+}
