@@ -8,7 +8,47 @@ export interface categoria {
   categoriaPaiId: number | null;
   descricao?: string;
 }
+export interface fotoComercio {
+  id: number;
+  comercioId: number;
+  url: string;
+}
 
+function mapFoto(row: any): fotoComercio {
+  return {
+    id: row.id,
+    comercioId: row.comercio_id,
+    url: row.url,
+  };
+}
+
+export async function getFotosComercio(comercioId: string | number): Promise<fotoComercio[]> {
+  const { data, error } = await supabase
+    .from('fotos_comercio')
+    .select('*')
+    .eq('comercio_id', comercioId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []).map(mapFoto);
+}
+
+export async function adicionarFotoComercio(comercioId: string | number, url: string): Promise<void> {
+  const { error } = await supabase
+    .from('fotos_comercio')
+    .insert({ comercio_id: comercioId, url });
+
+  if (error) throw error;
+}
+
+export async function removerFotoComercio(fotoId: number): Promise<void> {
+  const { error } = await supabase
+    .from('fotos_comercio')
+    .delete()
+    .eq('id', fotoId);
+
+  if (error) throw error;
+}
 export interface comercio {
   id: string;
   name: string;
@@ -186,18 +226,24 @@ export async function criarComercio(dados: NovoComercio): Promise<comercio> {
 }
 
 export async function uploadImagemComercio(uri: string): Promise<string> {
-  const nomeArquivo = `${Date.now()}.jpg`;
+  const nomeArquivo = `${Date.now()}-${Math.random()
+    .toString(36)
+    .substring(2, 10)}.jpg`;
 
   const resposta = await fetch(uri);
-  const arrayBuffer = await resposta.arrayBuffer();
+  const blob = await resposta.blob();
 
   const { error } = await supabase.storage
     .from('ImagemComercios')
-    .upload(nomeArquivo, arrayBuffer, {
+    .upload(nomeArquivo, blob, {
       contentType: 'image/jpeg',
+      upsert: false,
     });
 
-  if (error) throw error;
+  if (error) {
+    console.error('[uploadImagemComercio] erro:', error);
+    throw error;
+  }
 
   const { data } = supabase.storage
     .from('ImagemComercios')
