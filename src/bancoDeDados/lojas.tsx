@@ -1,6 +1,8 @@
 // bancoDeDados/lojas.tsx
-
+import * as FileSystem from 'expo-file-system/legacy';
 import { supabase } from './supabaseClient';
+import { decode } from 'base64-arraybuffer';
+import { Platform } from 'react-native';
 
 export interface categoria {
   id: number;
@@ -226,28 +228,41 @@ export async function criarComercio(dados: NovoComercio): Promise<comercio> {
 }
 
 export async function uploadImagemComercio(uri: string): Promise<string> {
-  const nomeArquivo = `${Date.now()}-${Math.random()
-    .toString(36)
-    .substring(2, 10)}.jpg`;
+  const nomeArquivo = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.jpg`;
 
-  const resposta = await fetch(uri);
-  const blob = await resposta.blob();
+  let fileBody: ArrayBuffer | Blob;
 
+  if (Platform.OS === 'web') {
+    // No ambiente Web (PC), o fetch nativo funciona perfeitamente com Blob
+    const resposta = await fetch(uri);
+    fileBody = await resposta.blob();
+  } else {
+    // No Telemóvel (Android / iOS), lê o ficheiro local como Base64
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    // Converte de Base64 para ArrayBuffer binário
+    fileBody = decode(base64);
+  }
+
+  // Faz o upload do buffer diretamente pelo SDK oficial do Supabase
   const { error } = await supabase.storage
     .from('ImagemComercios')
-    .upload(nomeArquivo, blob, {
+    .upload(nomeArquivo, fileBody, {
       contentType: 'image/jpeg',
       upsert: false,
     });
 
   if (error) {
-    console.error('[uploadImagemComercio] erro:', error);
+    console.error('[uploadImagemComercio] Erro no upload:', error);
     throw error;
   }
 
+  // Obtém a URL pública do ficheiro gerado
   const { data } = supabase.storage
     .from('ImagemComercios')
     .getPublicUrl(nomeArquivo);
 
   return data.publicUrl;
 }
+

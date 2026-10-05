@@ -46,55 +46,30 @@ export default function TelaAdicionar() {
     const [enviandoFotosExtras, setEnviandoFotosExtras] = useState(false);
 
     const handleEscolherImagem = async () => {
-        try {
-            const permissao =
-                await ImagePicker.requestMediaLibraryPermissionsAsync();
+    try {
+        const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-            if (!permissao.granted) {
-                Alert.alert(
-                    'Permissão necessária',
-                    'Permita o acesso às fotos nas configurações do celular.'
-                );
-                return;
-            }
-
-            const resultado = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ['images'],
-                quality: 0.7,
-            });
-
-            if (resultado.canceled || !resultado.assets?.length) {
-                return;
-            }
-
-            const uri = resultado.assets[0].uri;
-
-            // Mostra a foto escolhida imediatamente
-            setImagemPreview(uri);
-
-            setEnviandoImagem(true);
-
-            console.log('Enviando foto principal...');
-
-            // Faz o upload para o Supabase
-            const urlPublica = await uploadImagemComercio(uri);
-
-            console.log('URL da foto principal:', urlPublica);
-
-            // Guarda SOMENTE a URL do Supabase para salvar no banco
-            setImagemUrl(urlPublica);
-
-        } catch (error) {
-            console.error('Erro ao selecionar/enviar imagem:', error);
-
-            Alert.alert(
-                'Erro',
-                'Não foi possível enviar a foto principal.'
-            );
-        } finally {
-            setEnviandoImagem(false);
+        if (!permissao.granted) {
+            Alert.alert('Permissão necessária', 'Permita o acesso às fotos nas configurações do celular.');
+            return;
         }
-    };
+
+        const resultado = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            quality: 0.7,
+            base64: true,
+        });
+
+        if (resultado.canceled || !resultado.assets?.length) return;
+
+        // Guarda a imagem local para preview
+        setImagemPreview(resultado.assets[0].uri);
+
+    } catch (error) {
+        console.error('Erro ao selecionar imagem:', error);
+        Alert.alert('Erro', 'Não foi possível selecionar a foto.');
+    }
+};
     useEffect(() => {
         let ativo = true;
 
@@ -117,43 +92,49 @@ export default function TelaAdicionar() {
     }, []);
 
     const handleEnviar = async () => {
-        if (!nome.trim()) {
-            Alert.alert('Nome obrigatório', 'Informe o nome do comércio.');
-            return;
+    if (!nome.trim()) {
+        Alert.alert('Nome obrigatório', 'Informe o nome do comércio.');
+        return;
+    }
+
+    const gastoNumero = gastoMedio.trim() ? Number(gastoMedio.replace(',', '.')) : undefined;
+    if (gastoMedio.trim() && Number.isNaN(gastoNumero)) {
+        Alert.alert('Valor inválido', 'Informe um número válido para o gasto médio.');
+        return;
+    }
+
+    setEnviando(true);
+    try {
+        let urlFotoPrincipal = imagemUrl;
+
+        // Se houver uma imagem escolhida (local) e ainda não enviada
+        if (imagemPreview && !urlFotoPrincipal) {
+            console.log('Enviando foto principal no cadastro...');
+            urlFotoPrincipal = await uploadImagemComercio(imagemPreview);
         }
 
-        const gastoNumero = gastoMedio.trim() ? Number(gastoMedio.replace(',', '.')) : undefined;
-        if (gastoMedio.trim() && Number.isNaN(gastoNumero)) {
-            Alert.alert('Valor inválido', 'Informe um número válido para o gasto médio.');
-            return;
+        const comercioCriado = await criarComercio({
+            name: nome.trim(),
+            address: endereco.trim() || undefined,
+            averageSpend: gastoNumero,
+            imageUrl: urlFotoPrincipal || undefined, // Garante que envia a URL correta gerada
+            categoriaId: categoriaSelecionadaId ?? undefined,
+        });
+
+        // Salva as fotos extras
+        for (const url of fotosExtras) {
+            await adicionarFotoComercio(comercioCriado.id, url);
         }
 
-        setEnviando(true);
-        try {
-            const comercioCriado = await criarComercio({
-                name: nome.trim(),
-                address: endereco.trim() || undefined,
-                averageSpend: gastoNumero,
-                imageUrl: imagemUrl.trim() || undefined,
-                categoriaId: categoriaSelecionadaId ?? undefined,
-            });
-
-            // Salva no banco a relação entre o comércio e cada URL
-            // que já foi enviada para o bucket do Supabase.
-            for (const url of fotosExtras) {
-                await adicionarFotoComercio(comercioCriado.id, url);
-                console.log('Foto extra vinculada ao comércio:', url);
-            }
-
-            Alert.alert('Sucesso', 'Comércio cadastrado!');
-            router.back();
-        } catch (error) {
-            console.error('Erro ao criar comércio:', error);
-            Alert.alert('Erro', 'Não foi possível cadastrar o comércio. Tente novamente.');
-        } finally {
-            setEnviando(false);
-        }
-    };
+        Alert.alert('Sucesso', 'Comércio cadastrado!');
+        router.back();
+    } catch (error) {
+        console.error('Erro ao criar comércio:', error);
+        Alert.alert('Erro', 'Não foi possível cadastrar o comércio. Tente novamente.');
+    } finally {
+        setEnviando(false);
+    }
+};
 
     if (carregandoCategorias) {
         return (
