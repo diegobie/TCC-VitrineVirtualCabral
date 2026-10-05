@@ -6,7 +6,7 @@ import {
   Pressable,
   ScrollView,
   FlatList,
-  StyleSheet,
+  Dimensions,
   ActivityIndicator,
 } from "react-native";
 
@@ -22,13 +22,13 @@ import { Cores } from '../globais/cores';
 import Header from "../componentes/header";
 import Footer from "../componentes/footer";
 import { Props } from "../globais/props";
-import { getComercioPorId, comercio } from "../../bancoDeDados/lojas";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { getComercioPorId, getFotosComercio, comercio } from "../../bancoDeDados/lojas";
+import { router, useLocalSearchParams } from "expo-router";
 import { getComentariosPorComercio, comentario } from '../../bancoDeDados/comentarios';
 import { getProdutosPorComercio, produto } from '../../bancoDeDados/produtos';
 import { getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
 
-
+const { width: LARGURA_TELA } = Dimensions.get('window');
 
 interface StarRatingProps {
   rating: number;
@@ -40,9 +40,9 @@ function StarRating({ rating, max = 5 }: StarRatingProps) {
     <View style={styles.starsRowDetalhes}>
       {Array.from({ length: max }).map((_, index) =>
         index < rating ? (
-          <AntDesign key={index} name="star" size={20} color={Cores.amarelo} />
+          <AntDesign key={index} name="star" size={18} color={Cores.amarelo} />
         ) : (
-          <AntDesign key={index} name="star" size={20} color={Cores.cinza} />
+          <AntDesign key={index} name="star" size={18} color={Cores.cinza} />
         )
       )}
     </View>
@@ -57,9 +57,10 @@ function ProdutoCard({ item }: { item: produto }) {
         {item.descricao}
       </Text>
       <Image
-              source={{ uri: item.imagem }}
-              style={styles.cardImageAnuncios}
-              resizeMode="cover" />
+        source={{ uri: item.imagem }}
+        style={styles.cardImageAnuncios}
+        resizeMode="cover"
+      />
       <Text style={styles.produtoPrecoDetalhes}>
         {formatCurrencyBRL(item.preco)}
       </Text>
@@ -68,16 +69,15 @@ function ProdutoCard({ item }: { item: produto }) {
 }
 
 export default function TelaDetalhes({
-  activeTab = "home",
   onProfilePress,
   onFilterPress,
   onHelpPress,
-  onCommentsPress,
   onTabChange,
 }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [restaurant, setRestaurant] = useState<comercio | typeof DEFAULT_RESTAURANT>(DEFAULT_RESTAURANT);
+  const [fotosCarrossel, setFotosCarrossel] = useState<string[]>([]);
   const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
   const [produtos, setProdutos] = useState<produto[]>([]);
   const [quantidadeAvaliacoes, setQuantidadeAvaliacoes] = useState(0);
@@ -91,13 +91,29 @@ export default function TelaDetalhes({
     setCarregando(true);
     Promise.all([
       getComercioPorId(id),
+      getFotosComercio(id),
       getComentariosPorComercio(id),
       getProdutosPorComercio(id),
       getQuantidadeAvaliacoes(id),
     ])
-      .then(([comercioEncontrado, comentarios, listaProdutos, quantidade]) => {
+      .then(([comercioEncontrado, fotosExtras, comentarios, listaProdutos, quantidade]) => {
         if (!ativo) return;
-        setRestaurant(comercioEncontrado ?? DEFAULT_RESTAURANT);
+
+        const comercioAtual = comercioEncontrado ?? DEFAULT_RESTAURANT;
+        setRestaurant(comercioAtual);
+
+        // Monta a lista do carrossel: Foto principal primeiro + fotos extras depois
+        const listaFotos: string[] = [];
+        if (comercioAtual.imageUrl) {
+          listaFotos.push(comercioAtual.imageUrl);
+        }
+        fotosExtras.forEach(f => {
+          if (f.url && !listaFotos.includes(f.url)) {
+            listaFotos.push(f.url);
+          }
+        });
+        setFotosCarrossel(listaFotos);
+
         setComentariosFiltrados(comentarios);
         setProdutos(listaProdutos);
         setQuantidadeAvaliacoes(quantidade);
@@ -126,130 +142,187 @@ export default function TelaDetalhes({
 
   return (
     <View style={styles.screenDetalhes}>
-
-      {/* Cabeçalho */}
-      <Header onProfilePress={onProfilePress}
+      {/* Cabeçalho superior do app */}
+      <Header
+        onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}
-        onHelpPress={onHelpPress} />
+        onHelpPress={onHelpPress}
+      />
 
+      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
 
-      <ScrollView contentContainerStyle={styles.contentDetalhes}>
-        {/* Cartão do restaurante */}
-        <View style={styles.cardDetalhes}>
-          <Image
-            source={{ uri: restaurant.imageUrl }}
-            style={styles.cardImageDetalhes}
-          />
-          <View style={styles.cardInfo}>
-            <Text style={styles.restaurantNameDetalhes}>{restaurant.name}</Text>
-            {/* botão fechar  */}
-            <Pressable
-              onPress={() => router.back()}
-              accessibilityLabel="Fechar"
-              style={styles.botaoFecharDetalhes}
-            >
-              <Feather name="x" size={22} color={Cores.branco} />
+        {/* ================= SEÇÃO SUPERIOR DO COMÉRCIO ================= */}
+        <View style={{ paddingTop: 16 }}>
+
+          <View style={{ paddingLeft: 10 }}>
+            <Pressable onPress={() => router.push(
+              '/cliente/home')} style={{ marginBottom: 12 }}>
+              <Feather name="arrow-left" size={24} color={Cores.marrom} />
             </Pressable>
-            <Text style={styles.restaurantAddressDetalhes}>{restaurant.address}</Text>
-            <View style={[styles.ratingWrapperDetalhes, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-              <StarRating
-                rating={restaurant.rating}
-                max={restaurant.maxRating}
-              />
-              <Text style={styles.quantAvaliacoes}>({quantidadeAvaliacoes})</Text>
+          </View>
+
+
+          {/* 1. Nome no lado esquerdo superior + Estrelas no lado direito + Botão Fechar */}
+          <View style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            paddingHorizontal: 16,
+            marginBottom: 12
+          }}>
+            {/* Nome do comércio */}
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={{ fontSize: 20, fontWeight: 'bold', color: Cores.Principal }}>
+                {restaurant.name}
+              </Text>
+            </View>
+
+            {/* Estrelas + Quantidade e Botão Fechar */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ alignItems: 'flex-end' }}>
+                <StarRating rating={restaurant.rating} max={restaurant.maxRating} />
+                <Text style={{ fontSize: 12, color: 'gray', marginTop: 2 }}>
+                  ({quantidadeAvaliacoes} avaliações)
+                </Text>
+              </View>
+
             </View>
           </View>
-        </View>
-        {/* botão avaliar */}
-        <Pressable
-          style={styles.botaoAvaliarDetalhes}
-          onPress={() =>
-            router.push({
-              pathname: '/cliente/avaliar',
-              params: { id, nome: restaurant.name },
-            })
-          }
-        >
-          <Feather name="star" size={16} color={Cores.branco} />
-          <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
-        </Pressable>
 
-        {/* Gasto médio */}
-        <Text style={styles.averageSpendDetalhes}>
-          Com base nos registros, a média gasta por pessoa é:{"\n"}
-          <Text style={styles.averageSpendValueDetalhes}>
-            {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
-          </Text>
-        </Text>
-
-        {/* Carrossel de produtos */}
-        {produtos.length > 0 && (
-          <>
-            <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
-              Produtos:
-            </Text>
+          {/* 2. Carrossel de Fotos cobrindo toda a largura da tela */}
+          {fotosCarrossel.length > 0 ? (
             <FlatList
-              data={produtos}
-              keyExtractor={(item) => String(item.id)}
-              renderItem={({ item }) => <ProdutoCard item={item} />}
+              data={fotosCarrossel}
+              keyExtractor={(item, index) => `${item}-${index}`}
               horizontal
+              pagingEnabled
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}
-            />
-          </>
-        )}
-
-        {/* comentários */}
-        <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
-          Comentários dos Clientes:
-        </Text>
-
-        {comentariosFiltrados.length === 0 ? (
-          <Text style={styles.semComentariosDetalhes}>
-            Nenhum comentário ainda.
-          </Text>
-        ) : (
-          <View style={{ gap: 12, paddingHorizontal: 4 }}>
-            {comentariosExibidos.map((comentario) => (
-              <View key={comentario.id} style={[styles.commentsBoxDetalhes, { flexDirection: 'column', padding: 16 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <StarRating rating={comentario.rating} />
-                  </View>
-                  <Text style={{ fontSize: 11, color: 'gray' }}>{new Date(comentario.createdAt).toLocaleDateString('pt-BR')}</Text>
-                </View>
-                <Text style={{ color: '#444', lineHeight: 20 }}>{comentario.texto}</Text>
-              </View>
-            ))}
-
-            {/* botão "ver mais" */}
-            {comentariosFiltrados.length > 1 && (
-              <Pressable
-                onPress={() => setMostrarTodos(!mostrarTodos)}
-                style={styles.botaoComentariosDetalhes}
-              >
-                <Text style={{ color: Cores.Destaques, fontWeight: 'bold' }}>
-                  {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
-                </Text>
-                <Feather
-                  name={mostrarTodos ? "chevron-up" : "chevron-down"}
-                  size={16}
-                  color={Cores.Destaques}
+              renderItem={({ item }) => (
+                <Image
+                  source={{ uri: item }}
+                  style={{
+                    width: LARGURA_TELA,
+                    height: 220,
+                  }}
+                  resizeMode="cover"
                 />
-              </Pressable>
-            )}
-          </View>
-        )}
+              )}
+            />
+          ) : (
+            <View style={{
+              width: LARGURA_TELA,
+              height: 200,
+              backgroundColor: '#EEE',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}>
+              <Feather name="image" size={40} color="#AAA" />
+            </View>
+          )}
+
+          {/* 3. Endereço abaixo das fotos */}
+          {restaurant.address && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 12, gap: 6 }}>
+              <Feather name="map-pin" size={16} color={Cores.Principal} />
+              <Text style={{ fontSize: 14, color: '#555', flex: 1 }}>
+                {restaurant.address}
+              </Text>
+            </View>
+          )}
+
+        </View>
+
+        <View style={{ paddingHorizontal: 16 }}>
+          {/* Botão avaliar */}
+          <Pressable
+            style={[styles.botaoAvaliarDetalhes, { marginTop: 16 }]}
+            onPress={() =>
+              router.push({
+                pathname: '/cliente/avaliar',
+                params: { id, nome: restaurant.name },
+              })
+            }
+          >
+            <Feather name="star" size={16} color={Cores.branco} />
+            <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
+          </Pressable>
+
+          {/* Gasto médio */}
+          <Text style={styles.averageSpendDetalhes}>
+            Com base nos registros, a média gasta por pessoa é:{"\n"}
+            <Text style={styles.averageSpendValueDetalhes}>
+              {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
+            </Text>
+          </Text>
+
+          {/* Carrossel de produtos */}
+          {produtos.length > 0 && (
+            <>
+              <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
+                Produtos:
+              </Text>
+              <FlatList
+                data={produtos}
+                keyExtractor={(item) => String(item.id)}
+                renderItem={({ item }) => <ProdutoCard item={item} />}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}
+              />
+            </>
+          )}
+
+          {/* Comentários */}
+          <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
+            Comentários dos Clientes:
+          </Text>
+
+          {comentariosFiltrados.length === 0 ? (
+            <Text style={styles.semComentariosDetalhes}>
+              Nenhum comentário ainda.
+            </Text>
+          ) : (
+            <View style={{ gap: 12, paddingHorizontal: 4 }}>
+              {comentariosExibidos.map((comentario) => (
+                <View key={comentario.id} style={[styles.commentsBoxDetalhes, { flexDirection: 'column', padding: 16 }]}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <StarRating rating={comentario.rating} />
+                    </View>
+                    <Text style={{ fontSize: 11, color: 'gray' }}>{new Date(comentario.createdAt).toLocaleDateString('pt-BR')}</Text>
+                  </View>
+                  <Text style={{ color: '#444', lineHeight: 20 }}>{comentario.texto}</Text>
+                </View>
+              ))}
+
+              {/* Botão "ver mais" */}
+              {comentariosFiltrados.length > 1 && (
+                <Pressable
+                  onPress={() => setMostrarTodos(!mostrarTodos)}
+                  style={styles.botaoComentariosDetalhes}
+                >
+                  <Text style={{ color: Cores.Destaques, fontWeight: 'bold' }}>
+                    {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
+                  </Text>
+                  <Feather
+                    name={mostrarTodos ? "chevron-up" : "chevron-down"}
+                    size={16}
+                    color={Cores.Destaques}
+                  />
+                </Pressable>
+              )}
+            </View>
+          )}
+        </View>
 
       </ScrollView>
 
       {/* Navegação inferior */}
-      <Footer activeTab="home"
+      <Footer
+        activeTab="home"
         onTabChange={onTabChange}
-        tipoUser='cliente' />
-
-    </View >
+        tipoUser='cliente'
+      />
+    </View>
   );
 }
-
-

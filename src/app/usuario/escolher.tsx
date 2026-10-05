@@ -28,9 +28,9 @@ export default function EscolhaScreen({ onFazerCadastro }: EscolhaScreenProps) {
 
     try {
       if (tipo === 'cliente') {
-        router.push('../../cliente/home/home');
+        router.push('../cliente/home');
       } else {
-        router.push('../../comerciante/home/home');
+        router.push('../comerciante/home');
       }
     } catch (error) {
       Alert.alert('Erro', 'Ocorreu um erro ao confirmar. Tente novamente.');

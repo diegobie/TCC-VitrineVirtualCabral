@@ -124,37 +124,106 @@ function mapComercio(row: any, categoriasPorId: Map<number, categoria>): comerci
     subcategory: nomeSubcategoria,
   };
 }
+async function getMediasAvaliacoesPorComercio(): Promise<Record<number, number>> {
+  const { data, error } = await supabase
+    .from('avaliacoes')
+    .select('comercio_id, rating');
 
+  if (error) throw error;
+
+  const soma: Record<number, number> = {};
+  const quantidade: Record<number, number> = {};
+
+  (data ?? []).forEach((avaliacao: any) => {
+    const comercioId = avaliacao.comercio_id;
+    const rating = Number(avaliacao.rating);
+
+    if (!soma[comercioId]) {
+      soma[comercioId] = 0;
+      quantidade[comercioId] = 0;
+    }
+
+    soma[comercioId] += rating;
+    quantidade[comercioId]++;
+  });
+
+  const medias: Record<number, number> = {};
+
+  Object.keys(soma).forEach((id) => {
+    const comercioId = Number(id);
+
+    medias[comercioId] =
+      soma[comercioId] / quantidade[comercioId];
+  });
+
+  return medias;
+}
 // Busca todos os comércios, já com os nomes de categoria/subcategoria resolvidos
 export async function getComercios(): Promise<comercio[]> {
-  const [{ data: comerciosData, error: comerciosError }, categorias] = await Promise.all([
+  const [
+    { data: comerciosData, error: comerciosError },
+    categorias,
+    mediasAvaliacoes
+  ] = await Promise.all([
     supabase.from('comercios').select('*'),
     getCategorias(),
+    getMediasAvaliacoesPorComercio(),
   ]);
 
   if (comerciosError) throw comerciosError;
 
-  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
-  console.log('[getComercios] comercios recebidos:', comerciosData?.length ?? 0);
-  console.log('[getComercios] exemplo de linha crua:', comerciosData?.[0]);
+  const categoriasPorId = new Map(
+    categorias.map((c) => [c.id, c])
+  );
 
-  return (comerciosData ?? []).map((row) => mapComercio(row, categoriasPorId));
+  return (comerciosData ?? []).map((row) => {
+    const comercio = mapComercio(row, categoriasPorId);
+
+    const media = mediasAvaliacoes[Number(row.id)];
+
+    return {
+      ...comercio,
+
+      // Usa a média das avaliações.
+      // Se ainda não houver avaliações, fica 0.
+      rating: media !== undefined ? media : 0,
+
+      // A escala continua sendo de 5 estrelas.
+      maxRating: 5,
+    };
+  });
 }
 
 // Busca um comércio específico pelo ID, com categoria/subcategoria resolvidas
 export async function getComercioPorId(id: string): Promise<comercio | null> {
-  const [{ data, error }, categorias] = await Promise.all([
+  const [
+    { data, error },
+    categorias,
+    mediasAvaliacoes
+  ] = await Promise.all([
     supabase.from('comercios').select('*').eq('id', id).single(),
     getCategorias(),
+    getMediasAvaliacoesPorComercio(),
   ]);
 
   if (error) {
-    if (error.code === 'PGRST116') return null; // não encontrado
+    if (error.code === 'PGRST116') return null;
     throw error;
   }
 
-  const categoriasPorId = new Map(categorias.map((c) => [c.id, c]));
-  return mapComercio(data, categoriasPorId);
+  const categoriasPorId = new Map(
+    categorias.map((c) => [c.id, c])
+  );
+
+  const comercio = mapComercio(data, categoriasPorId);
+
+  const media = mediasAvaliacoes[Number(id)];
+
+  return {
+    ...comercio,
+    rating: media !== undefined ? media : 0,
+    maxRating: 5,
+  };
 }
 
 
