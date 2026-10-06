@@ -13,49 +13,47 @@ import { Feather, AntDesign, MaterialIcons } from "@expo/vector-icons";
 
 import {Props} from '../globais/props';
 
-export default function Header({ onProfilePress, onFilterPress, onHelpPress, onSearch}: Props){
-  const [searchText, setSearchText]= useState("");  
-  const handleTextChange = (text: string)=>{
+export default function Header({ onProfilePress, onFilterPress, onHelpPress, onSearch, placeholder = "Pesquisar..."}: Props & {placeholder?: string}){
+  const [searchText, setSearchText] = useState(""); 
+
+  const handleTextChange = (text: string) => {
     setSearchText(text);
     onSearch?.(text);
-  }
+  };
+
   return (
-        <View style={styles.header}>
-            <Pressable
-            accessibilityLabel="Filtrar"
-            onPress={onFilterPress}
-            style={styles.circleButton}
-            >
-            <Feather name="filter" size={20} color={Cores.Principal} />
-            </Pressable>
+    <View style={styles.header}>
+      <Pressable
+        accessibilityLabel="Filtrar"
+        onPress={onFilterPress}
+        style={styles.circleButton}
+      >
+        <Feather name="filter" size={20} color={Cores.Principal} />
+      </Pressable>
 
-{/* <Pressable onPress={onFilterPress} style={styles.filterButton}>
-            <Text style={styles.filterButtonText}>Pesquisar</Text>
-            </Pressable> */}
-            <View style={styles.searchContainer}>
-                <Feather name="search" size={18} color={Cores.branco} style={styles.searchIcon} />
-                <TextInput
-                    style={styles.searchInput}
-                    placeholder="Pesquisar..."
-                    placeholderTextColor="rgba(255, 255, 255, 0.6)" // Cor do texto de exemplo
-                    value={searchText}
-                    onChangeText={handleTextChange} // Atualiza o estado ao digitar
-                    returnKeyType="search" // Muda o botão do teclado para "Pesquisar"
-                    underlineColorAndroid="transparent"
-                    onSubmitEditing={() => console.log("Pesquisar por:", searchText)} // Ação ao clicar em buscar no teclado
-                />
-            </View>
+      <View style={styles.searchContainer}>
+        <Feather name="search" size={18} color={Cores.branco} style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder={placeholder} // Usa o placeholder dinâmico
+          placeholderTextColor="rgba(255, 255, 255, 0.6)"
+          value={searchText}
+          onChangeText={handleTextChange}
+          returnKeyType="search"
+          underlineColorAndroid="transparent"
+          onSubmitEditing={() => console.log("Pesquisar por:", searchText)}
+        />
+      </View>
 
-            <Pressable
-            accessibilityLabel="Ajuda"
-            onPress={onHelpPress}
-            style={styles.circleButton}
-            >
-              
-            <MaterialIcons name="question-mark" size={20} color={Cores.Principal} />
-            </Pressable>
-        </View>
-    );
+      <Pressable
+        accessibilityLabel="Ajuda"
+        onPress={onHelpPress}
+        style={styles.circleButton}
+      >
+        <MaterialIcons name="question-mark" size={20} color={Cores.Principal} />
+      </Pressable>
+    </View>
+  );
 }
 const styles = StyleSheet.create({
 

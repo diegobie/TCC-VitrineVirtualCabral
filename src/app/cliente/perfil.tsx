@@ -78,7 +78,7 @@ export default function TelaPerfil({
     }, [buscarUsuarioLogado]);*/
 
     const handleComerciosAvaliados = () => {
-        router.push('../perfil/visualizarAvaliacoes');
+        router.push('./visualizarAvaliacoes');
     };
 
     const handleEditarPerfil = () => {

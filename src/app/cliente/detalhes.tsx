@@ -8,6 +8,7 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 
 import { Feather, AntDesign } from "@expo/vector-icons";
@@ -56,11 +57,7 @@ function ProdutoCard({ item }: { item: produto }) {
       <Text style={styles.produtoDescricaoDetalhes} numberOfLines={2}>
         {item.descricao}
       </Text>
-      <Image
-        source={{ uri: item.imagem }}
-        style={styles.cardImageAnuncios}
-        resizeMode="cover"
-      />
+      
       <Text style={styles.produtoPrecoDetalhes}>
         {formatCurrencyBRL(item.preco)}
       </Text>
@@ -139,7 +136,21 @@ export default function TelaDetalhes({
       </View>
     );
   }
+  const abrirNoGoogleMaps = (endereco?: string) => {
+    if (!endereco) return;
 
+    // Encoda o endereço para formatar espaços e caracteres especiais para URL
+    const enderecoEncoded = encodeURIComponent(endereco);
+    const url = `https://www.google.com/maps/search/?api=1&query=${enderecoEncoded}`;
+
+    Linking.canOpenURL(url).then((suportado) => {
+      if (suportado) {
+        Linking.openURL(url);
+      } else {
+        console.error("Não foi possível abrir o link do mapa.");
+      }
+    });
+  };
   return (
     <View style={styles.screenDetalhes}>
       {/* Cabeçalho superior do app */}
@@ -220,14 +231,31 @@ export default function TelaDetalhes({
             </View>
           )}
 
-          {/* 3. Endereço abaixo das fotos */}
+          {/* 3. Endereço abaixo das fotos como link clicável */}
           {restaurant.address && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 12, gap: 6 }}>
+            <Pressable
+              onPress={() => abrirNoGoogleMaps(restaurant.address)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 16,
+                marginTop: 12,
+                gap: 6
+              }}
+            >
               <Feather name="map-pin" size={16} color={Cores.Principal} />
-              <Text style={{ fontSize: 14, color: '#555', flex: 1 }}>
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Cores.Principal,
+                  textDecorationLine: 'underline',
+                  fontWeight: '500',
+                  flex: 1
+                }}
+              >
                 {restaurant.address}
               </Text>
-            </View>
+            </Pressable>
           )}
 
         </View>
@@ -258,16 +286,67 @@ export default function TelaDetalhes({
           {/* Carrossel de produtos */}
           {produtos.length > 0 && (
             <>
-              <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
-                Produtos:
-              </Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 10 }}>
+                <Text style={styles.commentsLabelDetalhes}>
+                  Produtos:
+                </Text>
+
+                {/* Atalho opcional no texto do título */}
+                <Pressable onPress={() => router.push({ pathname: '/cliente/produtos', params: { idComercio: id } })}>
+                  <Text style={{ color: Cores.Destaques, fontWeight: 'bold', fontSize: 13 }}>
+                    Ver todos ({produtos.length})
+                  </Text>
+                </Pressable>
+              </View>
+
               <FlatList
-                data={produtos}
-                keyExtractor={(item) => String(item.id)}
-                renderItem={({ item }) => <ProdutoCard item={item} />}
+                data={[...produtos.slice(0, 2), { id: 'botao-ver-mais', isBotao: true } as any]}
+                // Garante que se item.id for undefined ou nulo, o índice do array será usado
+                keyExtractor={(item, index) => item?.id ? String(item.id) : `prod-item-${index}`}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}
+                renderItem={({ item }) => {
+                  if (item.isBotao) {
+                    return (
+                      <Pressable
+                        style={[
+                          styles.produtoCardDetalhes,
+                          {
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundColor: '#F0F4F8',
+                            borderWidth: 1,
+                            borderColor: Cores.Principal,
+                            borderStyle: 'dashed',
+                            minWidth: 140,
+                          }
+                        ]}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/cliente/produtos',
+                            params: { idComercio: id },
+                          })
+                        }
+                      >
+                        <Feather name="arrow-right-circle" size={32} color={Cores.Principal} />
+                        <Text
+                          style={{
+                            color: Cores.Principal,
+                            fontWeight: 'bold',
+                            marginTop: 8,
+                            textAlign: 'center',
+                            fontSize: 13
+                          }}
+                        >
+                          Ver todos os{"\n"}produtos
+                        </Text>
+                      </Pressable>
+                    );
+                  }
+
+                  return <ProdutoCard item={item} />;
+                }}
               />
             </>
           )}

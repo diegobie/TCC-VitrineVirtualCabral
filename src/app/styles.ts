@@ -2,7 +2,111 @@ import { StyleSheet, Platform } from 'react-native';
 import { Cores } from './globais/cores';
 
 export const styles = StyleSheet.create({
-
+  //produtos
+  containerProdutos: {
+    flex: 1,
+    backgroundColor: "#F8F9FA",
+  },
+  containerLoadingProdutos: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#F8F9FA",
+  },
+  contentProdutos: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  topBarProdutos: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+    gap: 12,
+  },
+  botaoVoltarProdutos: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: "#EAEAEA",
+  },
+  tituloHeaderProdutos: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: Cores.Principal,
+  },
+  subtituloHeaderProdutos: {
+    fontSize: 13,
+    color: "#666",
+  },
+  listContentProdutos: {
+    paddingBottom: 24,
+    gap: 12,
+  },
+  cardProdutos: {
+    backgroundColor: "#FFF",
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  cardHeaderProdutos: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 6,
+  },
+  cardCategoriaProdutos: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: Cores.Destaques || "#E67E22",
+    backgroundColor: "#FFF3E0",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  cardPrecoProdutos: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#2E7D32",
+  },
+  cardBodyProdutos: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginTop: 4,
+  },
+  iconeWrapperProdutos: {
+    backgroundColor: "#F0F4F8",
+    padding: 6,
+    borderRadius: 8,
+  },
+  cardDescricaoProdutos: {
+    flex: 1,
+    fontSize: 14,
+    color: "#333",
+    lineHeight: 20,
+  },
+  emptyContainerProdutos: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+  },
+  emptyTextProdutos: {
+    marginTop: 12,
+    fontSize: 14,
+    color: "#888",
+    textAlign: "center",
+  },
   //anuncios
 
   safeAreaAnuncios: {
