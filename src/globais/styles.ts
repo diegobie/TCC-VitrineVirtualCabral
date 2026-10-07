@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Cores } from './globais/cores';
+import { Cores } from './cores';
 
 export const styles = StyleSheet.create({
   //produtos
@@ -691,10 +691,12 @@ export const styles = StyleSheet.create({
   },
 
   tituloPillTextComerciante: {
-    color: Cores.branco,
-    fontWeight: '700',
-    fontSize: 15,
-  },
+  color: Cores.branco,
+  fontSize: 16,
+  fontWeight: '700',
+  letterSpacing: 0.4,
+  textTransform: 'capitalize', // "Meus comércios" em vez de tudo minúsculo/maiúsculo misto
+},
 
   circleButtonComerciante: {
     width: 40,

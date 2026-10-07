@@ -1,46 +1,64 @@
-// bancoDeDados/anuncios.tsx (nome do arquivo parece trocado com o de avaliacoes, mas sigo o conteúdo que você mandou)
+// bancoDeDados/avaliacoes.tsx
 
 import { supabase } from './supabaseClient';
 
-export interface avaliacao {
+export interface comentario {
   id: number;
-  comercio_id: number;
+  comercioId: number;
   rating: number;
   texto: string;
-  dataCriacao: Date;
-  cliente_id: number | null;
+  gasto: number | null;
+  createdAt: string;
+  clienteId: number | null;
+  identificar: boolean;
 }
 
-export interface avaliacaoComComercio extends avaliacao {
-  comercio_nome: string;
+export interface comentarioComComercio extends comentario {
+  comercioNome: string;
 }
 
-function mapAvaliacao(row: any): avaliacao {
+function mapComentario(row: any): comentario {
   return {
     id: row.id,
-    comercio_id: row.comercio_id,
+    comercioId: row.comercio_id,
     rating: row.rating,
     texto: row.texto,
-    dataCriacao: new Date(row.created_at),
-    cliente_id: row.cliente_id,
+    gasto: row.gasto,
+    createdAt: row.created_at,
+    clienteId: row.cliente_id,
+    identificar: row.identificar,
   };
 }
 
-function mapAvaliacaoComComercio(row: any): avaliacaoComComercio {
+function mapComentarioComComercio(row: any): comentarioComComercio {
   const comercio = Array.isArray(row.comercios) ? row.comercios[0] : row.comercios;
   return {
-    ...mapAvaliacao(row),
-    comercio_nome: comercio?.name ?? 'Comércio',
+    ...mapComentario(row),
+    comercioNome: comercio?.name ?? 'Comércio',
   };
 }
 
-export async function getAvaliacoes(): Promise<avaliacao[]> {
+// Busca todas as avaliações
+export async function getComentarios(): Promise<comentario[]> {
   const { data, error } = await supabase.from('avaliacoes').select('*');
   if (error) throw error;
-  return (data ?? []).map(mapAvaliacao);
+  return (data ?? []).map(mapComentario);
 }
 
-export async function getAvaliacoesPorCliente(clienteId: number): Promise<avaliacao[]> {
+// Busca as avaliações de UM comércio específico (tela de detalhes)
+export async function getComentariosPorComercio(comercioId: string): Promise<comentario[]> {
+  const { data, error } = await supabase
+    .from('avaliacoes')
+    .select('*')
+    .eq('comercio_id', comercioId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []).map(mapComentario);
+}
+
+// Busca as avaliações feitas por UM cliente (tela "Meus comentários")
+export async function getComentariosPorCliente(clienteId: number): Promise<comentario[]> {
   const { data, error } = await supabase
     .from('avaliacoes')
     .select('*')
@@ -48,12 +66,13 @@ export async function getAvaliacoesPorCliente(clienteId: number): Promise<avalia
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return (data ?? []).map(mapAvaliacao);
+  return (data ?? []).map(mapComentario);
 }
 
-export async function getAvaliacoesComComercioPorCliente(
+// Mesma coisa, já trazendo o nome do comércio junto
+export async function getComentariosComComercioPorCliente(
   clienteId: number
-): Promise<avaliacaoComComercio[]> {
+): Promise<comentarioComComercio[]> {
   const { data, error } = await supabase
     .from('avaliacoes')
     .select(`
@@ -61,6 +80,7 @@ export async function getAvaliacoesComComercioPorCliente(
       comercio_id,
       rating,
       texto,
+      gasto,
       created_at,
       cliente_id,
       comercios ( name )
@@ -69,7 +89,42 @@ export async function getAvaliacoesComComercioPorCliente(
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return (data ?? []).map(mapAvaliacaoComComercio);
+  return (data ?? []).map(mapComentarioComComercio);
+}
+
+// Salva uma nova avaliação
+export async function salvarComentario({
+  comercioId,
+  rating,
+  texto,
+  gasto,
+  clienteId,
+}: {
+  comercioId: string;
+  rating: number;
+  texto: string;
+  gasto?: number;
+  clienteId?: number | null;
+}): Promise<comentario> {
+  const comercioIdNumero = Number(comercioId);
+  if (Number.isNaN(comercioIdNumero)) {
+    throw new Error('ID do comércio inválido.');
+  }
+
+  const { data, error } = await supabase
+    .from('avaliacoes')
+    .insert({
+      comercio_id: comercioIdNumero,
+      rating: rating,
+      texto: texto,
+      gasto: gasto ?? null,
+      cliente_id: clienteId ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return mapComentario(data);
 }
 
 // Conta quantas avaliações UM comércio específico tem (tela de detalhes)

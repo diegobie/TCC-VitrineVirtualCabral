@@ -12,9 +12,9 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import Header from "../componentes/header";
 import Footer from "../componentes/footer";
-import { Cores } from "../globais/cores";
-import { styles } from '../styles';
-import { formatCurrencyBRL, Props } from "../globais/props";
+import { Cores } from "../../globais/cores";
+import { styles } from '../../globais/styles';
+import { formatCurrencyBRL, Props } from "../../globais/props";
 import { getProdutosPorComercio, produto } from "../../bancoDeDados/produtos";
 import { getComercioPorId } from "../../bancoDeDados/lojas";
 

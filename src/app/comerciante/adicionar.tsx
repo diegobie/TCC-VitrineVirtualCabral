@@ -15,8 +15,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 
-import { styles } from "../styles";
-import { Cores } from "../globais/cores";
+import { styles } from "../../globais/styles";
+import { Cores } from "../../globais/cores";
 import {
     criarComercio,
     adicionarFotoComercio,
@@ -232,15 +232,6 @@ export default function TelaAdicionar() {
                             placeholderTextColor="#999"
                         />
 
-                        <Text style={styles.labelAvaliar}>Gasto médio por pessoa (R$)</Text>
-                        <TextInput
-                            style={styles.inputComentarioAvaliar}
-                            value={gastoMedio}
-                            onChangeText={setGastoMedio}
-                            placeholder="Ex: 42.00"
-                            placeholderTextColor="#999"
-                            keyboardType="decimal-pad"
-                        />
 
                         <Text style={styles.labelAvaliar}>Foto principal do comércio</Text>
 

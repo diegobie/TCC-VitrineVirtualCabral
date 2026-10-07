@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { styles } from '../styles';
+import { styles } from '../../globais/styles';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '@/src/bancoDeDados/supabaseClient';
 

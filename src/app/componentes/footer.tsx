@@ -6,9 +6,9 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-import {Cores} from '../globais/cores';
+import {Cores} from '../../globais/cores';
 import { Feather, AntDesign, Ionicons, Octicons } from "@expo/vector-icons";
-import {Props} from '../globais/props';
+import {Props} from '../../globais/props';
 import { router } from 'expo-router';
 
 export default function Footer({activeTab, onTabChange, tipoUser}:Props){

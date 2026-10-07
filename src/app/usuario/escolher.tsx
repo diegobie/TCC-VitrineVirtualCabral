@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { styles } from '../styles';
+import { styles } from '../../globais/styles';
 
 interface EscolhaScreenProps {
   onFazerCadastro?: () => void;

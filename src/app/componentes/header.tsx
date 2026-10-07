@@ -8,10 +8,10 @@ import {
   StyleSheet,
 } from "react-native";
 import React, {useState} from "react";
-import {Cores} from '../globais/cores';
+import {Cores} from '../../globais/cores';
 import { Feather, AntDesign, MaterialIcons } from "@expo/vector-icons";
 
-import {Props} from '../globais/props';
+import {Props} from '../../globais/props';
 
 export default function Header({ onProfilePress, onFilterPress, onHelpPress, onSearch, placeholder = "Pesquisar..."}: Props & {placeholder?: string}){
   const [searchText, setSearchText] = useState(""); 

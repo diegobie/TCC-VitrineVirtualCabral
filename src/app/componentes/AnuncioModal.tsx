@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import React from "react";
 import { Feather } from "@expo/vector-icons";
-import { Cores } from "../globais/cores";
+import { Cores } from "../../globais/cores";
 import { anuncio } from "../../bancoDeDados/anuncios"; // ajuste o caminho conforme seu projeto
 import { comercio } from "../../bancoDeDados/lojas"; // ajuste o caminho/nome do tipo
 

@@ -14,9 +14,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { styles } from "../styles";
-import { Cores } from "../globais/cores";
-import { salvarComentario } from "../../bancoDeDados/comentarios";
+import { styles } from "../../globais/styles";
+import { Cores } from "../../globais/cores";
+import { salvarComentario } from "@/src/bancoDeDados/avaliacoes";
 
 function StarRatingInput({ rating, onChange, max = 5 }: { rating: number; onChange: (n: number) => void; max?: number }) {
   return (
@@ -39,6 +39,7 @@ export default function TelaAvaliar() {
 
   const [notaSelecionada, setNotaSelecionada] = useState(0);
   const [comentarioTexto, setComentarioTexto] = useState('');
+  const [gastoMedio, setGastoMedio] = useState(''); // ← faltava isso
   const [enviando, setEnviando] = useState(false);
 
   const handleEnviar = async () => {
@@ -52,17 +53,24 @@ export default function TelaAvaliar() {
       return;
     }
 
+    const gastoNumero = gastoMedio.trim() ? Number(gastoMedio.replace(',', '.')) : undefined;
+    if (gastoMedio.trim() && Number.isNaN(gastoNumero)) {
+      Alert.alert('Valor inválido', 'Informe um número válido para o gasto.');
+      return;
+    }
+
     setEnviando(true);
     try {
       await salvarComentario({
         comercioId: id,
         rating: notaSelecionada,
         texto: comentarioTexto,
+        gasto: gastoNumero,
       });
 
       router.back();
     } catch (error) {
-      console.error('Erro ao salvar avaliação:', error); 
+      console.error('Erro ao salvar avaliação:', error);
       Alert.alert('Erro', 'Não foi possível enviar sua avaliação. Tente novamente.');
     } finally {
       setEnviando(false);
@@ -99,7 +107,15 @@ export default function TelaAvaliar() {
             multiline
             numberOfLines={5}
           />
-
+          <Text style={styles.labelAvaliar}>Quanto gastou? (R$)</Text>
+          <TextInput
+            style={styles.inputComentarioAvaliar}
+            value={gastoMedio}
+            onChangeText={setGastoMedio}
+            placeholder="Ex: 42.00"
+            placeholderTextColor="#999"
+            keyboardType="decimal-pad"
+          />
           <TouchableOpacity
             style={[
               styles.botaoEnviarAvaliar,

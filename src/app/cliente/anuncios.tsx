@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
-import { Props } from '../globais/props';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
+import { Props } from '../../globais/props';
 import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
 import { getComercios, comercio } from '../../bancoDeDados/lojas';
 import Header from "../componentes/header";
@@ -183,7 +183,7 @@ export default function TelaAnuncios({
           ListEmptyComponent={() => (
             <View style={{ padding: 20, alignItems: 'center' }}>
               <Text style={{ color: 'gray', textAlign: 'center' }}>
-                Nenhum comércio encontrado com esse nome.
+                Nenhum anúncio encontrado.
               </Text>
             </View>
           )}

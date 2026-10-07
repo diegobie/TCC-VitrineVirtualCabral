@@ -14,9 +14,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
-import { Props } from '../globais/props';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
+import { Props } from '../../globais/props';
 
 import {
     getAvaliacoesComComercioPorCliente,

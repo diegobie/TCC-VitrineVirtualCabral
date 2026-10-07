@@ -16,18 +16,18 @@ import { Feather, AntDesign } from "@expo/vector-icons";
 import {
   DEFAULT_RESTAURANT,
   formatCurrencyBRL,
-} from "../globais/props";
+} from "../../globais/props";
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
 import Header from "../componentes/header";
 import Footer from "../componentes/footer";
-import { Props } from "../globais/props";
+import { Props } from "../../globais/props";
 import { getComercioPorId, getFotosComercio, comercio } from "../../bancoDeDados/lojas";
 import { router, useLocalSearchParams } from "expo-router";
-import { getComentariosPorComercio, comentario } from '../../bancoDeDados/comentarios';
+
 import { getProdutosPorComercio, produto } from '../../bancoDeDados/produtos';
-import { getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
+import { comentario, getComentariosPorComercio, getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
 
 const { width: LARGURA_TELA } = Dimensions.get('window');
 
@@ -366,6 +366,7 @@ export default function TelaDetalhes({
                 <View key={comentario.id} style={[styles.commentsBoxDetalhes, { flexDirection: 'column', padding: 16 }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
                     <View style={{ flex: 1 }}>
+                      
                       <StarRating rating={comentario.rating} />
                     </View>
                     <Text style={{ fontSize: 11, color: 'gray' }}>{new Date(comentario.createdAt).toLocaleDateString('pt-BR')}</Text>

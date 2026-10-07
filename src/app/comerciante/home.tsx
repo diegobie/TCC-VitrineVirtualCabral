@@ -12,11 +12,12 @@ import {
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
 import { comercio, getComercios } from '../../bancoDeDados/lojas';
 import Footer from '../componentes/footer';
-import { Props } from '../globais/props';
+import { Props } from '../../globais/props';
+import Header_comerciante from '../componentes/header_comerciante';
 
 type MeuComercio = {
   id: string;
@@ -95,19 +96,9 @@ export default function ComercianteHomeScreen({
       <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       {/* Header */}
-      <View style={styles.headerComerciante}>
-        <View style={styles.tituloPillComerciante}>
-          <Text style={styles.tituloPillTextComerciante}>meus comércios</Text>
-        </View>
-
-        <Pressable
-          accessibilityLabel="Ajuda"
-          onPress={onHelpPress}
-          style={styles.circleButtonComerciante}
-        >
-          <Feather name="help-circle" size={20} color={Cores.Principal} />
-        </Pressable>
-      </View>
+      <Header_comerciante
+        onHelpPress={onHelpPress}
+      />
 
       {/* Lista de comércios do comerciante */}
       {carregando ? (
@@ -142,8 +133,8 @@ export default function ComercianteHomeScreen({
       )}
 
       <Footer onTabChange={onTabChange}
-        activeTab="home" 
-        tipoUser='comerciante'/>
+        activeTab="home"
+        tipoUser='comerciante' />
 
     </SafeAreaView>
   );

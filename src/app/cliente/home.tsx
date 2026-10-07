@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
-import { Props } from '../globais/props';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
+import { Props } from '../../globais/props';
 import { getComercios, getCategorias, categoria, comercio } from '../../bancoDeDados/lojas';
 import { getQuantidadeAvaliacoesPorComercio } from '../../bancoDeDados/avaliacoes';
 import Header from "../componentes/header";
@@ -73,8 +73,12 @@ export default function TelaComercios({
   const [textoBusca, setTextoBusca] = useState('');
   const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
   const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
-  const [categoriasDisponiveis, setCategoriasDisponiveis] = useState<categoria[]>([]);
+  const [todasCategorias, setTodasCategorias] = useState<categoria[]>([]);
 
+  const nomesCategorias = useMemo(
+    () => todasCategorias.filter((c) => c.categoriaPaiId === null).map((c) => c.nome),
+    [todasCategorias]
+  );
 
   useEffect(() => {
     let ativo = true;
@@ -87,7 +91,7 @@ export default function TelaComercios({
       .then(([listaComercios, categorias, contagemAvaliacoes]) => {
         if (!ativo) return;
         setTodosComercios(listaComercios);
-        setCategoriasDisponiveis(categorias);
+        setTodasCategorias(categorias); // ← corrigido: popula o estado que o useMemo realmente lê
         setAvaliacoesPorComercio(contagemAvaliacoes);
       })
       .catch((err) => {
@@ -117,7 +121,7 @@ export default function TelaComercios({
     }
     if (categoriasFiltro !== null) {
       lista = lista.filter((item) =>
-        item.categoriaId == null || categoriasFiltro.includes(item.categoriaId.toString())
+        item.category ? categoriasFiltro.includes(item.category) : false
       );
     }
 
@@ -128,7 +132,7 @@ export default function TelaComercios({
     setTextoBusca(textoDigitado);
   };
 
-  const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
+  const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[] | null; precoMaximo: number | null }) => {
     setPrecoMaximoFiltro(precoMaximo);
     setCategoriasFiltro(categorias);
     setFiltroVisivel(false);
@@ -175,14 +179,14 @@ export default function TelaComercios({
       )}
 
       <Footer onTabChange={onTabChange}
-        activeTab="home" 
-        tipoUser='cliente'/>
+        activeTab="home"
+        tipoUser='cliente' />
 
       <FiltroModal
         visible={filtroVisivel}
         onClose={() => setFiltroVisivel(false)}
-        categoriasDisponiveis={categoriasDisponiveis}
-        //onAplicar={handleAplicarFiltro}
+        categoriasDisponiveis={nomesCategorias}
+        onAplicar={handleAplicarFiltro}
       />
 
     </SafeAreaView>

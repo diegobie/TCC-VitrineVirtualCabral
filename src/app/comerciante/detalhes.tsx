@@ -12,8 +12,8 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 
-import { styles } from '../styles';
-import { Cores } from '../globais/cores';
+import { styles } from '../../globais/styles';
+import { Cores } from '../../globais/cores';
 import { getComercioPorId, comercio } from '../../bancoDeDados/lojas';
 import { getProdutosPorComercio, produto } from '../../bancoDeDados/produtos';
 
@@ -27,11 +27,6 @@ function formatarPreco(valor: number) {
 function ProdutoCard({ item }: { item: produto }) {
   return (
     <View style={styles.cardDetalhes}>
-      <Image
-        source={{ uri: item.imagem }}
-        style={styles.cardImageDetalhes}
-        resizeMode="cover"
-      />
       <View style={styles.cardInfo}>
         <Text style={styles.restaurantNameDetalhes} numberOfLines={2}>
           {item.descricao}
@@ -136,22 +131,27 @@ export default function ComercianteDetalhesScreen() {
               </View>
             </View>
             {/* botão alterar */}
-                    <Pressable
-                      style={styles.botaoAvaliarDetalhes}
-                      onPress={() =>
-                        router.push({
-                          pathname: '/comerciante/alterar',
-                          params: { id, nome: comercioAtual.name },
-                        })
-                      }
-                    >
-                      <Feather name="edit" size={16} color={Cores.branco} />
-                      <Text style={styles.botaoAvaliarTextoDetalhes}>Alterar dados</Text>
-                    </Pressable>
+            <Pressable
+              style={styles.botaoAvaliarDetalhes}
+              onPress={() =>
+                router.push({
+                  pathname: '/comerciante/alterar',
+                  params: { id, nome: comercioAtual.name },
+                })
+              }
+            >
+              <Feather name="edit" size={16} color={Cores.branco} />
+              <Text style={styles.botaoAvaliarTextoDetalhes}>Alterar dados</Text>
+            </Pressable>
 
             <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 8 }]}>
               Produtos e serviços
             </Text>
+            <Pressable onPress={() => router.push({ pathname: '/cliente/produtos', params: { idComercio: id } })}>
+              <Text style={{ color: Cores.Destaques, fontWeight: 'bold', fontSize: 13 }}>
+                Ver todos ({produtos.length})
+              </Text>
+            </Pressable>
           </View>
         )}
         ListEmptyComponent={() => (

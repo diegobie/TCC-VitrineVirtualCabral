@@ -15,8 +15,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { styles } from "../styles";
-import { Cores } from "../globais/cores";
+import { styles } from "../../globais/styles";
+import { Cores } from "../../globais/cores";
 import {
   getComercioPorId,
   atualizarComercio,
@@ -115,6 +115,7 @@ export default function TelaAlterar() {
 
   return (
     <SafeAreaView style={styles.safeAreaAvaliar}>
+      <ScrollView>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -193,6 +194,7 @@ export default function TelaAlterar() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+      </ScrollView>
     </SafeAreaView>
   );
 }
