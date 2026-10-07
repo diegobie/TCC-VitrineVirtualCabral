@@ -105,11 +105,11 @@ export default function ComercianteDetalhesScreen() {
         contentContainerStyle={styles.contentDetalhes}
         ListHeaderComponent={() => (
           <View>
-            <Pressable onPress={() => router.push(
-              '/comerciante/home')} style={{ marginBottom: 12 }}>
+            <Pressable onPress={() => router.push('/comerciante/home')} style={{ marginBottom: 12 }}>
               <Feather name="arrow-left" size={24} color={Cores.marrom} />
             </Pressable>
 
+            {/* Card do comércio */}
             <View style={styles.cardDetalhes}>
               <Image
                 source={comercioAtual.image}
@@ -130,7 +130,8 @@ export default function ComercianteDetalhesScreen() {
                 )}
               </View>
             </View>
-            {/* botão alterar */}
+
+            {/* Botão: Alterar dados do comércio */}
             <Pressable
               style={styles.botaoAvaliarDetalhes}
               onPress={() =>
@@ -144,10 +145,35 @@ export default function ComercianteDetalhesScreen() {
               <Text style={styles.botaoAvaliarTextoDetalhes}>Alterar dados</Text>
             </Pressable>
 
+            {/* Botão: Gerenciar produtos ← NOVO */}
+            <Pressable
+              style={[
+                styles.botaoAvaliarDetalhes,
+                { backgroundColor: Cores.Destaques, marginTop: 10 },
+              ]}
+              onPress={() =>
+                router.push({
+                  pathname: '/comerciante/produtos',
+                  params: { idComercio: id },
+                })
+              }
+            >
+              <Feather name="package" size={16} color={Cores.branco} />
+              <Text style={styles.botaoAvaliarTextoDetalhes}>Gerenciar produtos</Text>
+            </Pressable>
+
+            {/* Título da lista de prévia */}
             <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 8 }]}>
               Produtos e serviços
             </Text>
-            <Pressable onPress={() => router.push({ pathname: '/cliente/produtos', params: { idComercio: id } })}>
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: '/comerciante/produtos', // ← corrigido (era /cliente/produtos)
+                  params: { idComercio: id },
+                })
+              }
+            >
               <Text style={{ color: Cores.Destaques, fontWeight: 'bold', fontSize: 13 }}>
                 Ver todos ({produtos.length})
               </Text>

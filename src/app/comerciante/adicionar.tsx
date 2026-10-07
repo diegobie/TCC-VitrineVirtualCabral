@@ -24,6 +24,7 @@ import {
     categoria,
     uploadImagemComercio,
 } from "../../bancoDeDados/lojas";
+import { moderarConteudo } from "../../utils/moderacao";
 
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
@@ -91,7 +92,7 @@ export default function TelaAdicionar() {
         };
     }, []);
 
-    const handleEnviar = async () => {
+const handleEnviar = async () => {
     if (!nome.trim()) {
         Alert.alert('Nome obrigatório', 'Informe o nome do comércio.');
         return;
@@ -105,11 +106,19 @@ export default function TelaAdicionar() {
 
     setEnviando(true);
     try {
-        let urlFotoPrincipal = imagemUrl;
+        // 1. Modera o conteúdo antes de salvar
+        const moderacao = await moderarConteudo({
+            texto: `Nome: ${nome.trim()}\nEndereço: ${endereco.trim()}`,
+        });
 
-        // Se houver uma imagem escolhida (local) e ainda não enviada
+        if (!moderacao.aprovado) {
+            Alert.alert('Conteúdo não permitido', moderacao.motivo);
+            return;
+        }
+
+        // 2. Só salva se aprovado
+        let urlFotoPrincipal = imagemUrl;
         if (imagemPreview && !urlFotoPrincipal) {
-            console.log('Enviando foto principal no cadastro...');
             urlFotoPrincipal = await uploadImagemComercio(imagemPreview);
         }
 
@@ -117,11 +126,10 @@ export default function TelaAdicionar() {
             name: nome.trim(),
             address: endereco.trim() || undefined,
             averageSpend: gastoNumero,
-            imageUrl: urlFotoPrincipal || undefined, // Garante que envia a URL correta gerada
+            imageUrl: urlFotoPrincipal || undefined,
             categoriaId: categoriaSelecionadaId ?? undefined,
         });
 
-        // Salva as fotos extras
         for (const url of fotosExtras) {
             await adicionarFotoComercio(comercioCriado.id, url);
         }
