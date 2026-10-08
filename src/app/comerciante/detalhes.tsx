@@ -105,7 +105,7 @@ export default function ComercianteDetalhesScreen() {
         contentContainerStyle={styles.contentDetalhes}
         ListHeaderComponent={() => (
           <View>
-            <Pressable onPress={() => router.push('/comerciante/home')} style={{ marginBottom: 12 }}>
+            <Pressable onPress={() => router.back()} style={{ marginBottom: 12 }}>
               <Feather name="arrow-left" size={24} color={Cores.marrom} />
             </Pressable>
 

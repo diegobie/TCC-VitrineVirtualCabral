@@ -23,7 +23,8 @@ import AnuncioModal from '../componentes/AnuncioModal';
 
 function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
   const hoje = new Date();
-  const fim = new Date(dataFim);
+  const [a, m, d] = dataFim.slice(0, 10).split('-').map(Number);
+  const fim = new Date(a, m - 1, d);
 
   hoje.setHours(0, 0, 0, 0);
   fim.setHours(0, 0, 0, 0);
@@ -152,14 +153,14 @@ export default function TelaAnuncios({
   };
 
   const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-    
+
     setPrecoMaximoFiltro(precoMaximo);
     setFiltroVisivel(false);
   };
 
   return (
     <SafeAreaView style={styles.safeAreaAnuncios}>
-      
+
       <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       <Header onProfilePress={onProfilePress}
@@ -191,8 +192,8 @@ export default function TelaAnuncios({
       )}
 
       <Footer onTabChange={onTabChange}
-        activeTab="anuncios" 
-        tipoUser='cliente'/>
+        activeTab="anuncios"
+        tipoUser='cliente' />
 
       <FiltroModal {...({
         visible: filtroVisivel,

@@ -11,7 +11,11 @@ export interface produto {
   estabelecimentoId: number;
   imagem: string;
 }
-
+export async function getProdutos(): Promise<produto[]> {
+  const { data, error } = await supabase.from('produtos').select('*');
+  if (error) throw error;
+  return (data ?? []).map(mapProduto);
+}
 function mapProduto(row: any): produto {
   return {
     id: row['ID'],                    // ← corrigido: era row['id']
