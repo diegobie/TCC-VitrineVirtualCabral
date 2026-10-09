@@ -538,11 +538,11 @@ export const styles = StyleSheet.create({
   },
   logoChargeCadastro: {
     fontFamily: Platform.OS === 'ios' ? 'Helvetica Neue' : 'sans-serif-light',
-  fontSize: 36,
-  fontWeight: '300', // Deixa a fonte fina
-  fontStyle: 'normal',
-  color: Cores.Destaques,
-  letterSpacing: 0.5,
+    fontSize: 36,
+    fontWeight: '300', // Deixa a fonte fina
+    fontStyle: 'normal',
+    color: Cores.Destaques,
+    letterSpacing: 0.5,
   },
   logoInCadastro: {
     fontFamily: Platform.OS === 'ios' ? 'Avenir Next-Heavy' : 'sans-serif-condensed-black', // Ou 'Impact' / 'Arial Black'
@@ -691,12 +691,12 @@ export const styles = StyleSheet.create({
   },
 
   tituloPillTextComerciante: {
-  color: Cores.branco,
-  fontSize: 16,
-  fontWeight: '700',
-  letterSpacing: 0.4,
-  textTransform: 'capitalize', // "Meus comércios" em vez de tudo minúsculo/maiúsculo misto
-},
+    color: Cores.branco,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'capitalize', // "Meus comércios" em vez de tudo minúsculo/maiúsculo misto
+  },
 
   circleButtonComerciante: {
     width: 40,

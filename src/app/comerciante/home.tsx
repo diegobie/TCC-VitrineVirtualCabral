@@ -17,7 +17,8 @@ import { Cores } from '../../globais/cores';
 import { comercio, getComercios } from '../../bancoDeDados/lojas';
 import Footer from '../componentes/footer';
 import { Props } from '../../globais/props';
-import Header_comerciante from '../componentes/header_comerciante';
+import Header_comerciante from '../componentes/header_padrao';
+import HeaderPadrao from '../componentes/header_padrao';
 
 type MeuComercio = {
   id: string;
@@ -96,9 +97,7 @@ export default function ComercianteHomeScreen({
       <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
       {/* Header */}
-      <Header_comerciante
-        onHelpPress={onHelpPress}
-      />
+      <HeaderPadrao titulo="Meus comércios" onHelpPress={onHelpPress} />
 
       {/* Lista de comércios do comerciante */}
       {carregando ? (

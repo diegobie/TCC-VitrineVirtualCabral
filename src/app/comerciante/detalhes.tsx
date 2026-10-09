@@ -33,9 +33,9 @@ function ProdutoCard({ item }: { item: produto }) {
         </Text>
         <Text style={styles.restaurantAddressDetalhes}>{item.categoria}</Text>
         <Text style={styles.averageSpendValueDetalhes}>{formatarPreco(item.preco)}</Text>
-        <Text style={styles.restaurantAddressDetalhes}>
+        {/* <Text style={styles.restaurantAddressDetalhes}>
           Estoque: {item.estoque}
-        </Text>
+        </Text> */}
       </View>
     </View>
   );

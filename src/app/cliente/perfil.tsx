@@ -20,6 +20,7 @@ import { Props } from '../../globais/props';
 import Header from '../componentes/header';
 import Footer from '../componentes/footer';
 import { supabase } from '@/src/bancoDeDados/supabaseClient';
+import HeaderPadrao from '../componentes/header_padrao';
 
 
 
@@ -167,10 +168,7 @@ export default function TelaPerfil({
         <SafeAreaView style={styles.safeAreaHome}>
             <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
-            <Header
-                onProfilePress={onProfilePress}
-                onHelpPress={onHelpPress}
-            />
+            <HeaderPadrao titulo="Meu perfil" onHelpPress={onHelpPress} />
 
             {carregando ? (
                 <View style={{ flex: 1 }}>

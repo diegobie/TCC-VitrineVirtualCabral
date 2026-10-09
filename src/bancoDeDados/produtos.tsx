@@ -6,7 +6,7 @@ export interface produto {
   id: number;
   categoria: string;
   preco: number;
-  estoque: number;
+  //estoque: number;
   descricao: string;
   estabelecimentoId: number;
   imagem: string;
@@ -21,7 +21,7 @@ function mapProduto(row: any): produto {
     id: row['ID'],                    // ← corrigido: era row['id']
     categoria: row['Categoria'],
     preco: row['Preço'],
-    estoque: row['Estoque'],
+    //estoque: row['Estoque'],
     descricao: row['Descrição'],
     estabelecimentoId: row['Estabelecimento_FK'],
     imagem: row['Imagem'],
@@ -41,7 +41,7 @@ export async function getProdutosPorComercio(comercioId: number | string): Promi
 export async function criarProduto(dados: {
   categoria: string;
   preco: number;
-  estoque: number;
+  //estoque: number;
   descricao: string;
   estabelecimentoId: number | string;
   imagem?: string;
@@ -51,7 +51,7 @@ export async function criarProduto(dados: {
     .insert({
       Categoria: dados.categoria,
       'Preço': dados.preco,
-      Estoque: dados.estoque,
+      //Estoque: dados.estoque,
       'Descrição': dados.descricao,
       Estabelecimento_FK: dados.estabelecimentoId,
       Imagem: dados.imagem ?? '',
@@ -68,7 +68,7 @@ export async function atualizarProduto(
   dados: {
     categoria?: string;
     preco?: number;
-    estoque?: number;
+    //estoque?: number;
     descricao?: string;
     imagem?: string;
   }
@@ -76,7 +76,7 @@ export async function atualizarProduto(
   const update: any = {};
   if (dados.categoria !== undefined) update['Categoria'] = dados.categoria;
   if (dados.preco !== undefined) update['Preço'] = dados.preco;
-  if (dados.estoque !== undefined) update['Estoque'] = dados.estoque;
+  //if (dados.estoque !== undefined) update['Estoque'] = dados.estoque;
   if (dados.descricao !== undefined) update['Descrição'] = dados.descricao;
   if (dados.imagem !== undefined) update['Imagem'] = dados.imagem;
 

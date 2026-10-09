@@ -23,6 +23,7 @@ import { getComercios, comercio } from '../../bancoDeDados/lojas';
 import { getComentarios, comentario } from '../../bancoDeDados/avaliacoes';
 import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
 import { getProdutos, produto } from '../../bancoDeDados/produtos';
+import HeaderPadrao from '../componentes/header_padrao';
 
 const DIA_MS = 86400000;
 
@@ -59,7 +60,7 @@ type InsightsComercio = {
   anunciosAtivos: number;
   proximoAEncerrar: string | null;
   totalProdutos: number;
-  produtosSemEstoque: number;
+  //produtosSemEstoque: number;
   ultimaAvaliacao: comentario | null;
 };
 
@@ -123,7 +124,7 @@ function calcularInsights(
       anunciosAtivos: ativos.length,
       proximoAEncerrar: ativos.length ? ativos[0].dataFim : null,
       totalProdutos: doProdutos.length,
-      produtosSemEstoque: doProdutos.filter((p) => Number(p.estoque) <= 0).length,
+      //produtosSemEstoque: doProdutos.filter((p) => Number(p.estoque) <= 0).length,
       ultimaAvaliacao,
     };
   });
@@ -270,7 +271,7 @@ function ComercioInsightsCard({ dados }: { dados: InsightsComercio }) {
           <Text style={estilos.fatoValor}>
             {dados.totalProdutos === 0
               ? 'Nenhum cadastrado'
-              : `${dados.totalProdutos} cadastrados, ${dados.produtosSemEstoque} sem estoque`}
+              : `${dados.totalProdutos} cadastrados`}
           </Text>
         </View>
 
@@ -359,7 +360,7 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
       carregar();
     }, [carregar])
   );
-
+  //const abrirTutorial = () => router.push('/tutorial'); // ou o que o tutorial for
   const resumo = useMemo(() => {
     const totalAvaliacoes = insights.reduce((soma, i) => soma + i.totalAvaliacoes, 0);
     const somaNotas = insights.reduce((soma, i) => soma + i.notaMedia * i.totalAvaliacoes, 0);
@@ -374,19 +375,7 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
     <SafeAreaView style={styles.safeAreaComerciante}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
-      <View style={styles.headerComerciante}>
-        <View style={styles.tituloPillComerciante}>
-          <Text style={styles.tituloPillTextComerciante}>Perfil</Text>
-        </View>
-
-        <Pressable
-          accessibilityLabel="Ajuda"
-          onPress={onHelpPress}
-          style={styles.circleButtonComerciante}
-        >
-          <MaterialIcons name="question-mark" size={20} color={Cores.Principal} />
-        </Pressable>
-      </View>
+      <HeaderPadrao titulo="Meu perfil" onHelpPress={onHelpPress} />
 
       {carregando ? (
         <View style={estilos.centro}>

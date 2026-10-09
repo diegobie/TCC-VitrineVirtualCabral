@@ -6,17 +6,18 @@ import {
   StyleSheet,
   ScrollView,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Slider from '@react-native-community/slider';
 import { Feather } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Cores } from "../../globais/cores";
 
 type FiltroModalProps = {
   visible: boolean;
   onClose: () => void;
-  onAplicar?: (params: { categorias: string[]|null; precoMaximo: number|null }) => void;
+  // null = filtro desligado
+  onAplicar?: (params: { categorias: string[] | null; precoMaximo: number | null }) => void;
   categoriasDisponiveis: string[];
-  precoInicial?: number;
   precoMinimoRange?: number;
   precoMaximoRange?: number;
 };
@@ -26,17 +27,33 @@ export default function FiltroModal({
   onClose,
   onAplicar,
   categoriasDisponiveis,
-  precoInicial = 100,
   precoMinimoRange = 0,
   precoMaximoRange = 300,
 }: FiltroModalProps) {
+  const insets = useSafeAreaInsets();
+
   const [secaoAberta, setSecaoAberta] = useState<'categoria' | 'preco' | null>(null);
-
-  const [usarFiltroCategoria, setUsarFiltroCategoria] = useState(false);
   const [categoriasSelecionadas, setCategoriasSelecionadas] = useState<string[]>([]);
+  const [preco, setPreco] = useState(precoMaximoRange);
 
-  const [usarFiltroPreco, setUsarFiltroPreco] = useState(false);
-  const [preco, setPreco] = useState(precoInicial);
+  // O que está de fato aplicado na tela. Ao reabrir, o modal volta a mostrar isso,
+  // em vez de manter escolhas que a pessoa nunca confirmou.
+  const aplicado = useRef<{ categorias: string[]; preco: number }>({
+    categorias: [],
+    preco: precoMaximoRange,
+  });
+
+  useEffect(() => {
+    if (visible) {
+      setCategoriasSelecionadas(aplicado.current.categorias);
+      setPreco(aplicado.current.preco);
+      setSecaoAberta(null);
+    }
+  }, [visible]);
+
+
+  const limiteDePrecoAtivo = preco < precoMaximoRange;
+  const filtrosAtivos = (categoriasSelecionadas.length > 0 ? 1 : 0) + (limiteDePrecoAtivo ? 1 : 0);
 
   const toggleSecao = (secao: 'categoria' | 'preco') => {
     setSecaoAberta((atual) => (atual === secao ? null : secao));
@@ -51,129 +68,140 @@ export default function FiltroModal({
   };
 
   const handleFiltrar = () => {
+    aplicado.current = { categorias: categoriasSelecionadas, preco };
     onAplicar?.({
-      categorias: usarFiltroCategoria ? categoriasSelecionadas : null,
-      precoMaximo: usarFiltroPreco ? preco : null,
+      categorias: categoriasSelecionadas.length > 0 ? categoriasSelecionadas : null,
+      precoMaximo: limiteDePrecoAtivo ? preco : null,
     });
   };
 
   const handleLimpar = () => {
-    setUsarFiltroCategoria(false);
     setCategoriasSelecionadas([]);
-    setUsarFiltroPreco(false);
-    setPreco(precoInicial);
-    setSecaoAberta(null);
+    setPreco(precoMaximoRange);
   };
 
-  const precoFormatado = preco.toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const resumoCategoria =
+    categoriasSelecionadas.length === 0
+      ? 'Todas'
+      : categoriasSelecionadas.length === 1
+        ? categoriasSelecionadas[0]
+        : `${categoriasSelecionadas.length} selecionadas`;
+
+  const resumoPreco = limiteDePrecoAtivo ? `Até R$ ${Math.round(preco)}` : 'Sem limite';
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+        <Pressable
+          style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={styles.handle} />
+
           <View style={styles.headerRow}>
             <Text style={styles.titulo}>Filtrar</Text>
-            <Pressable onPress={handleLimpar}>
-              <Text style={styles.limparTexto}>Limpar</Text>
+            <Pressable onPress={handleLimpar} hitSlop={8} disabled={filtrosAtivos === 0}>
+              <Text style={[styles.limparTexto, filtrosAtivos === 0 && styles.limparDesabilitado]}>
+                Limpar
+              </Text>
             </Pressable>
           </View>
 
-          <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
-
-            {/* Seção: Categoria */}
-            <View style={styles.secaoContainer}>
-              <Pressable style={styles.secaoHeader} onPress={() => toggleSecao('categoria')}>
-                <View style={styles.secaoHeaderEsquerda}>
-                  <Pressable
-                    onPress={() => setUsarFiltroCategoria(!usarFiltroCategoria)}
-                    style={[styles.checkbox, usarFiltroCategoria && styles.checkboxAtivo]}
-                  >
-                    {usarFiltroCategoria && <Feather name="check" size={14} color={Cores.Principal} />}
-                  </Pressable>
-                  <Text style={styles.secaoTitulo}>
-                    Categoria
-                    {usarFiltroCategoria && categoriasSelecionadas.length > 0
-                      ? ` (${categoriasSelecionadas.length})`
-                      : ''}
-                  </Text>
-                </View>
+          <ScrollView
+            style={{ maxHeight: 420 }}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
+            {/* Categoria */}
+            <Pressable style={styles.linha} onPress={() => toggleSecao('categoria')}>
+              <Text style={styles.linhaTitulo}>Categoria</Text>
+              <View style={styles.linhaDireita}>
+                <Text
+                  style={[
+                    styles.linhaResumo,
+                    categoriasSelecionadas.length > 0 && styles.linhaResumoAtivo,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {resumoCategoria}
+                </Text>
                 <Feather
                   name={secaoAberta === 'categoria' ? 'chevron-up' : 'chevron-down'}
                   size={18}
-                  color={Cores.branco}
+                  color="#8A8A8A"
                 />
-              </Pressable>
+              </View>
+            </Pressable>
 
-              {secaoAberta === 'categoria' && (
-                <View style={styles.secaoConteudo}>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {secaoAberta === 'categoria' && (
+              <View style={styles.conteudo}>
+                {categoriasDisponiveis.length === 0 ? (
+                  <Text style={styles.vazioTexto}>Nenhuma categoria disponível.</Text>
+                ) : (
+                  <View style={styles.chips}>
                     {categoriasDisponiveis.map((categoria) => {
                       const selecionada = categoriasSelecionadas.includes(categoria);
                       return (
                         <Pressable
                           key={categoria}
                           onPress={() => toggleCategoria(categoria)}
-                          style={[styles.pill, selecionada && styles.pillAtiva]}
+                          style={[styles.chip, selecionada && styles.chipAtivo]}
                         >
-                          <Text style={[styles.pillTexto, selecionada && styles.pillTextoAtivo]}>
+                          {selecionada && <Feather name="check" size={13} color={Cores.branco} />}
+                          <Text style={[styles.chipTexto, selecionada && styles.chipTextoAtivo]}>
                             {categoria}
                           </Text>
                         </Pressable>
                       );
                     })}
                   </View>
-                </View>
-              )}
-            </View>
+                )}
+              </View>
+            )}
 
-            {/* Seção: Preço */}
-            <View style={styles.secaoContainer}>
-              <Pressable style={styles.secaoHeader} onPress={() => toggleSecao('preco')}>
-                <View style={styles.secaoHeaderEsquerda}>
-                  <Pressable
-                    onPress={() => setUsarFiltroPreco(!usarFiltroPreco)}
-                    style={[styles.checkbox, usarFiltroPreco && styles.checkboxAtivo]}
-                  >
-                    {usarFiltroPreco && <Feather name="check" size={14} color={Cores.Principal} />}
-                  </Pressable>
-                  <Text style={styles.secaoTitulo}>
-                    Preço{usarFiltroPreco ? ` até R$ ${precoFormatado}` : ''}
-                  </Text>
-                </View>
+            <View style={styles.divisor} />
+
+            {/* Preço */}
+            <Pressable style={styles.linha} onPress={() => toggleSecao('preco')}>
+              <Text style={styles.linhaTitulo}>Preço</Text>
+              <View style={styles.linhaDireita}>
+                <Text style={[styles.linhaResumo, limiteDePrecoAtivo && styles.linhaResumoAtivo]}>
+                  {resumoPreco}
+                </Text>
                 <Feather
                   name={secaoAberta === 'preco' ? 'chevron-up' : 'chevron-down'}
                   size={18}
-                  color={Cores.branco}
+                  color="#8A8A8A"
                 />
-              </Pressable>
+              </View>
+            </Pressable>
 
-              {secaoAberta === 'preco' && (
-                <View style={styles.secaoConteudo}>
-                  <Slider
-                    minimumValue={precoMinimoRange}
-                    maximumValue={precoMaximoRange}
-                    step={5}
-                    value={preco}
-                    onValueChange={setPreco}
-                    minimumTrackTintColor={Cores.branco}
-                    maximumTrackTintColor="rgba(255,255,255,0.35)"
-                    thumbTintColor={Cores.amarelo}
-                  />
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={styles.rangeLabelText}>R$ {precoMinimoRange}</Text>
-                    <Text style={styles.rangeLabelText}>R$ {precoMaximoRange}</Text>
-                  </View>
+            {secaoAberta === 'preco' && (
+              <View style={styles.conteudo}>
+                <Text style={styles.precoDestaque}>{resumoPreco}</Text>
+                <Slider
+                  style={styles.slider}
+                  minimumValue={precoMinimoRange}
+                  maximumValue={precoMaximoRange}
+                  step={5}
+                  value={preco}
+                  onValueChange={setPreco}
+                  minimumTrackTintColor={Cores.Principal}
+                  maximumTrackTintColor="#E5E5E5"
+                  thumbTintColor={Cores.Principal}
+                />
+                <View style={styles.rangeLabels}>
+                  <Text style={styles.rangeLabelText}>R$ {precoMinimoRange}</Text>
+                  <Text style={styles.rangeLabelText}>Sem limite</Text>
                 </View>
-              )}
-            </View>
-
+              </View>
+            )}
           </ScrollView>
 
-          <Pressable style={styles.filtrarButton} onPress={handleFiltrar}>
-            <Text style={styles.filtrarButtonText}>filtrar comércios</Text>
+          <Pressable style={styles.botaoAplicar} onPress={handleFiltrar}>
+            <Text style={styles.botaoAplicarTexto}>
+              {filtrosAtivos > 0 ? `Aplicar filtros (${filtrosAtivos})` : 'Mostrar tudo'}
+            </Text>
           </Pressable>
         </Pressable>
       </Pressable>
@@ -184,105 +212,137 @@ export default function FiltroModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
   },
-  card: {
-    width: 280,
-    backgroundColor: Cores.Principal,
-    borderRadius: 16,
-    padding: 20,
+  sheet: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#DDD',
+    marginBottom: 12,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 4,
   },
   titulo: {
-    color: Cores.branco,
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#241713',
   },
   limparTexto: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 12,
-    textDecorationLine: 'underline',
+    fontSize: 14,
+    fontWeight: '600',
+    color: Cores.Destaques,
   },
-  secaoContainer: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.2)',
-    paddingVertical: 12,
+  limparDesabilitado: {
+    color: '#BBB',
   },
-  secaoHeader: {
+  linha: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 16,
   },
-  secaoHeaderEsquerda: {
+  linhaTitulo: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#241713',
+  },
+  linhaDireita: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    flex: 1,
+    gap: 6,
+    flexShrink: 1,
+    maxWidth: '60%',
   },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
-    borderWidth: 1.5,
-    borderColor: Cores.branco,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkboxAtivo: {
-    backgroundColor: Cores.branco,
-  },
-  secaoTitulo: {
-    color: Cores.branco,
+  linhaResumo: {
     fontSize: 14,
-    fontWeight: '600',
+    color: '#8A8A8A',
     flexShrink: 1,
   },
-  secaoConteudo: {
-    marginTop: 12,
-    paddingLeft: 2,
-  },
-  pill: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    borderRadius: 20,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  pillAtiva: {
-    backgroundColor: Cores.branco,
-    borderColor: Cores.branco,
-  },
-  pillTexto: {
-    color: Cores.branco,
-    fontSize: 12,
-  },
-  pillTextoAtivo: {
-    color: Cores.Principal,
+  linhaResumoAtivo: {
+    color: Cores.Destaques,
     fontWeight: '600',
   },
-  rangeLabelText: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 11,
-    marginTop: 4,
+  divisor: {
+    height: 1,
+    backgroundColor: '#EEE',
   },
-  filtrarButton: {
-    backgroundColor: Cores.amarelo,
+  conteudo: {
+    paddingBottom: 16,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 20,
-    paddingVertical: 10,
-    alignItems: "center",
+    borderWidth: 1,
+    borderColor: '#DDD',
+    backgroundColor: '#fff',
+  },
+  chipAtivo: {
+    backgroundColor: Cores.Principal,
+    borderColor: Cores.Principal,
+  },
+  chipTexto: {
+    fontSize: 13,
+    color: '#444',
+  },
+  chipTextoAtivo: {
+    color: Cores.branco,
+    fontWeight: '600',
+  },
+  vazioTexto: {
+    fontSize: 13,
+    color: '#8A8A8A',
+  },
+  precoDestaque: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#241713',
+    marginBottom: 4,
+  },
+  slider: {
+    width: '100%',
+    height: 40,
+  },
+  rangeLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  rangeLabelText: {
+    fontSize: 12,
+    color: '#8A8A8A',
+  },
+  botaoAplicar: {
+    backgroundColor: Cores.Destaques,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
     marginTop: 16,
   },
-  filtrarButtonText: {
+  botaoAplicarTexto: {
     color: Cores.branco,
-    fontWeight: "700",
-    fontSize: 13,
+    fontWeight: '700',
+    fontSize: 15,
   },
 });

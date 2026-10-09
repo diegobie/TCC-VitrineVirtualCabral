@@ -196,10 +196,10 @@ export default function TelaProdutosComerciante() {
               </Text>
             </View>
 
-            {/* Estoque */}
+            {/* Estoque
             <Text style={{ fontSize: 12, color: "#888", marginTop: 4 }}>
               Estoque: {item.estoque ?? "—"}
-            </Text>
+            </Text> */}
 
             {/* Ações: Editar e Excluir */}
             <View

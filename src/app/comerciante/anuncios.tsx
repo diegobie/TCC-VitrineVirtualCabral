@@ -13,14 +13,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import { Feather, MaterialIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 
-import { styles } from "../../globais/styles";
 import { Cores } from "../../globais/cores";
+import { styles } from "../../globais/styles";
 import { Props, formatCurrencyBRL } from '../../globais/props';
 import Footer from '../componentes/footer';
 import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
-import { getComercios } from '../../bancoDeDados/lojas';
+import { comercio, getComercios } from '../../bancoDeDados/lojas';
+import HeaderPadrao from '../componentes/header_padrao';
+import AnuncioModal from '../componentes/AnuncioModal';
 
 /* ---------- datas ---------- */
 
@@ -67,11 +69,22 @@ function descreverPrazo(a: anuncio): { texto: string; tom: Tom } {
 
 /* ---------- card ---------- */
 
-function AnuncioCard({ item, nomeComercio }: { item: anuncio; nomeComercio: string }) {
+function AnuncioCard({
+  item,
+  nomeComercio,
+  onPress,
+}: {
+  item: anuncio;
+  nomeComercio: string;
+  onPress: (item: anuncio) => void;
+}) {
   const prazo = descreverPrazo(item);
 
   return (
-    <View style={estilos.card}>
+    <Pressable
+      style={({ pressed }) => [estilos.card, pressed && { opacity: 0.85 }]}
+      onPress={() => onPress(item)}
+    >
       <Image source={{ uri: item.imagem }} style={estilos.cardImagem} resizeMode="cover" />
 
       <View style={estilos.cardCorpo}>
@@ -97,7 +110,7 @@ function AnuncioCard({ item, nomeComercio }: { item: anuncio; nomeComercio: stri
           {prazo.texto}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -105,10 +118,11 @@ function AnuncioCard({ item, nomeComercio }: { item: anuncio; nomeComercio: stri
 
 export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: Props) {
   const [anuncios, setAnuncios] = useState<anuncio[]>([]);
-  const [nomesComercios, setNomesComercios] = useState<Record<string, string>>({});
+  const [comerciosPorId, setComerciosPorId] = useState<Record<string, comercio>>({});
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -124,13 +138,13 @@ export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: 
         .filter(anuncioValido)
         .sort((a, b) => isoParaData(a.dataFim).getTime() - isoParaData(b.dataFim).getTime());
 
-      const nomes: Record<string, string> = {};
+      const mapa: Record<string, comercio> = {};
       listaComercios.forEach((c) => {
-        nomes[String(c.id)] = c.name;
+        mapa[String(c.id)] = c;
       });
 
       setAnuncios(validos);
-      setNomesComercios(nomes);
+      setComerciosPorId(mapa);
     } catch (err) {
       console.error('Erro ao buscar anúncios:', err);
       setErro('Não foi possível carregar os anúncios. Puxe a lista para baixo para tentar de novo.');
@@ -151,19 +165,7 @@ export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: 
     <SafeAreaView style={styles.safeAreaComerciante}>
       <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
-      <View style={styles.headerComerciante}>
-        <View style={styles.tituloPillComerciante}>
-          <Text style={styles.tituloPillTextComerciante}>Anúncios</Text>
-        </View>
-
-        <Pressable
-          accessibilityLabel="Ajuda"
-          onPress={onHelpPress}
-          style={styles.circleButtonComerciante}
-        >
-          <MaterialIcons name="question-mark" size={20} color={Cores.Principal} />
-        </Pressable>
-      </View>
+      <HeaderPadrao titulo="Anúncios" onHelpPress={onHelpPress} />
 
       {carregando ? (
         <View style={estilos.centro}>
@@ -178,7 +180,8 @@ export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: 
           renderItem={({ item }) => (
             <AnuncioCard
               item={item}
-              nomeComercio={nomesComercios[String(item.comercioId)] ?? 'Comércio'}
+              nomeComercio={comerciosPorId[String(item.comercioId)]?.name ?? 'Comércio'}
+              onPress={setAnuncioSelecionado}
             />
           )}
           refreshControl={
@@ -212,6 +215,16 @@ export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: 
       )}
 
       <Footer onTabChange={onTabChange} activeTab="anuncios" tipoUser="comerciante" />
+
+      <AnuncioModal
+        anuncio={anuncioSelecionado}
+        comercio={
+          anuncioSelecionado
+            ? comerciosPorId[String(anuncioSelecionado.comercioId)] ?? null
+            : null
+        }
+        onClose={() => setAnuncioSelecionado(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -235,7 +248,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: Cores.Principal,
+    backgroundColor: Cores.Destaques,
     borderRadius: 12,
     paddingVertical: 12,
     marginBottom: 4,

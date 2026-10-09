@@ -183,7 +183,7 @@ export default function TelaDetalhes({
           }}>
             {/* Nome do comércio */}
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ fontSize: 20, fontWeight: 'bold', color: Cores.Principal }}>
+              <Text style={{ fontSize: 20, fontWeight: 'bold', color: Cores.Destaques }}>
                 {restaurant.name}
               </Text>
             </View>

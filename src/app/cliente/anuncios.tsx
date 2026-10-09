@@ -103,9 +103,19 @@ export default function TelaAnuncios({
   const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
   const [textoBusca, setTextoBusca] = useState('');
   const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
+  const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
 
   const anunciosOrdenados = useMemo(() => ordenarAnuncios(anuncios), [anuncios]);
+
+  // O anúncio não tem categoria própria: ela vem do comércio dono do anúncio.
+  // Só lista categorias que têm pelo menos um anúncio ativo, pra não oferecer filtro vazio.
+  const categoriasDisponiveis = useMemo(() => {
+    const nomes = anunciosOrdenados
+      .map((a) => comerciosPorId[a.comercioId]?.category)
+      .filter((nome): nome is string => !!nome);
+    return Array.from(new Set(nomes));
+  }, [anunciosOrdenados, comerciosPorId]);
 
   const comerciosExibidos = useMemo(() => {
     let lista = anunciosOrdenados;
@@ -120,8 +130,17 @@ export default function TelaAnuncios({
       lista = lista.filter((item) => item.precoPromo <= precoMaximoFiltro);
     }
 
+    // Array vazio = nenhuma categoria marcada = sem filtro
+    if (categoriasFiltro && categoriasFiltro.length > 0) {
+      lista = lista.filter((item) => {
+        const categoria = comerciosPorId[item.comercioId]?.category;
+        return !!categoria && categoriasFiltro.includes(categoria);
+      });
+    }
+
     return lista;
-  }, [anunciosOrdenados, textoBusca, precoMaximoFiltro]);
+  }, [anunciosOrdenados, textoBusca, precoMaximoFiltro, categoriasFiltro, comerciosPorId]);
+
   useEffect(() => {
     let ativo = true;
 
@@ -152,8 +171,14 @@ export default function TelaAnuncios({
     setTextoBusca(textoDigitado);
   };
 
-  const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[]; precoMaximo: number }) => {
-
+  const handleAplicarFiltro = ({
+    categorias,
+    precoMaximo,
+  }: {
+    categorias: string[] | null;
+    precoMaximo: number | null;
+  }) => {
+    setCategoriasFiltro(categorias);
     setPrecoMaximoFiltro(precoMaximo);
     setFiltroVisivel(false);
   };
@@ -166,6 +191,7 @@ export default function TelaAnuncios({
       <Header onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
+        placeholder="Pesquisar anúncios..."
         onSearch={handleSearchOnPage} />
 
       {carregando ? (
@@ -195,11 +221,12 @@ export default function TelaAnuncios({
         activeTab="anuncios"
         tipoUser='cliente' />
 
-      <FiltroModal {...({
-        visible: filtroVisivel,
-        onClose: () => setFiltroVisivel(false),
-        onAplicar: handleAplicarFiltro,
-      } as any)} />
+      <FiltroModal
+        visible={filtroVisivel}
+        onClose={() => setFiltroVisivel(false)}
+        categoriasDisponiveis={categoriasDisponiveis}
+        onAplicar={handleAplicarFiltro}
+      />
 
       <AnuncioModal
         anuncio={anuncioSelecionado}

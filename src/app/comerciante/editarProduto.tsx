@@ -37,7 +37,7 @@ export default function TelaEditarProduto() {
   const [descricao, setDescricao] = useState("");
   const [categoria, setCategoria] = useState("");
   const [preco, setPreco] = useState("");
-  const [estoque, setEstoque] = useState("");
+  //const [estoque, setEstoque] = useState("");
 
   useEffect(() => {
     if (!editando || !idComercio) return;
@@ -51,7 +51,7 @@ export default function TelaEditarProduto() {
           setDescricao(prod.descricao ?? "");
           setCategoria(prod.categoria ?? "");
           setPreco(String(prod.preco ?? ""));
-          setEstoque(String(prod.estoque ?? ""));
+          //setEstoque(String(prod.estoque ?? ""));
         }
       })
       .catch((err) => {
@@ -77,11 +77,11 @@ export default function TelaEditarProduto() {
       return;
     }
 
-    const estoqueNum = estoque.trim() ? Number(estoque) : 0;
-    if (isNaN(estoqueNum) || estoqueNum < 0) {
-      Alert.alert("Estoque inválido", "Informe um número válido para o estoque.");
-      return;
-    }
+    // const estoqueNum = estoque.trim() ? Number(estoque) : 0;
+    // if (isNaN(estoqueNum) || estoqueNum < 0) {
+    //   Alert.alert("Estoque inválido", "Informe um número válido para o estoque.");
+    //   return;
+    // }
 
     setEnviando(true);
     try {
@@ -90,7 +90,7 @@ export default function TelaEditarProduto() {
           descricao: descricao.trim(),
           categoria: categoria.trim(),
           preco: precoNum,
-          estoque: estoqueNum,
+          //estoque: estoqueNum,
         });
         Alert.alert("Sucesso", "Produto atualizado!");
       } else {
@@ -98,7 +98,7 @@ export default function TelaEditarProduto() {
           descricao: descricao.trim(),
           categoria: categoria.trim(),
           preco: precoNum,
-          estoque: estoqueNum,
+          //estoque: estoqueNum,
           estabelecimentoId: idComercio!,
         });
         Alert.alert("Sucesso", "Produto cadastrado!");
@@ -167,7 +167,7 @@ export default function TelaEditarProduto() {
               keyboardType="decimal-pad"
             />
 
-            <Text style={styles.labelAvaliar}>Estoque</Text>
+            {/* <Text style={styles.labelAvaliar}>Estoque</Text>
             <TextInput
               style={styles.inputComentarioAvaliar}
               value={estoque}
@@ -175,7 +175,7 @@ export default function TelaEditarProduto() {
               placeholder="Ex: 100"
               placeholderTextColor="#999"
               keyboardType="number-pad"
-            />
+            /> */}
 
             <TouchableOpacity
               style={styles.botaoEnviarAvaliar}
