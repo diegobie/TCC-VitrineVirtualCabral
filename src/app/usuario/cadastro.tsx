@@ -21,14 +21,13 @@ interface RegisterFormData {
   email: string;
   senha: string;
   confirmarSenha: string;
-
 }
 
 interface RegisterScreenProps {
   onCadastrar?: (data: RegisterFormData) => void | Promise<void>;
 }
 
-export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
+export default function RegisterScreen({ onCadastrar }: RegisterScreenProps) {
   const [nomeCompleto, setNomeCompleto] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -37,6 +36,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
   const [errors, setErrors] = useState<Partial<RegisterFormData> & { confirmarSenha?: string }>({});
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
+  // Função pra achar erros
   const validate = (): boolean => {
     const newErrors: Partial<RegisterFormData> = {};
 
@@ -57,34 +57,42 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
     }
 
     if (!confirmarSenha.trim()) {
-    newErrors.confirmarSenha = 'Confirme sua senha';
-  } else if (confirmarSenha !== senha) {
-    newErrors.confirmarSenha = 'As senhas não coincidem';
-  }
+      newErrors.confirmarSenha = 'Confirme sua senha';
+    } else if (confirmarSenha !== senha) {
+      newErrors.confirmarSenha = 'As senhas não coincidem';
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  async function handleCadastrar () {
-    if (!validate()){
+  async function handleCadastrar() {
+    if (!validate()) {
       return;
-    } 
+    }
 
     setLoading(true);
 
     try {
       const {
-        data: { session },    
+        data: { user, session },
         error,
-      } = await supabase.auth.signUp({ email: email.trim(), password: senha,});
+      } = await supabase.auth.signUp({
+        email: email.trim(),
+        password: senha,
+        options: {
+          data: {
+            nome: nomeCompleto.trim(),
+          },
+        },
+      });
 
       if (error) {
         Alert.alert('Erro', error.message);
         return;
       }
 
-      await onCadastrar?.({ nomeCompleto, email: email.trim(), senha, confirmarSenha});
+      await onCadastrar?.({ nomeCompleto, email: email.trim(), senha, confirmarSenha });
 
       Alert.alert('Sucesso', 'Cadastro realizado! Verifique seu e-mail para confirmar sua conta.');
       router.push('./escolher');
@@ -94,14 +102,14 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
     } finally {
       setLoading(false);
     }
-    
+
   };
 
 
-  
+
   return (
     <SafeAreaView style={styles.safeAreaCadastro}>
-      
+
       <KeyboardAvoidingView
         style={styles.containerCadastro}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -196,7 +204,7 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
               <Text style={styles.errorTextCadastro}>{errors.senha}</Text>
             ) : null}
           </View>
-            {/* Senha Confirmar*/}
+          {/* Senha Confirmar*/}
           <View style={styles.inputWrapperCadastro}>
             <View style={styles.passwordContainer}>
               <TextInput
@@ -260,10 +268,10 @@ export default function RegisterScreen({ onCadastrar}: RegisterScreenProps) {
             fazer <Text style={styles.loginLinkCadastro}>LOGIN</Text>
           </Text>
         </TouchableOpacity>
-        
+
       </KeyboardAvoidingView>
 
-      
+
     </SafeAreaView>
   );
 }
