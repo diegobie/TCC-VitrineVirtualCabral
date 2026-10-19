@@ -23,6 +23,8 @@ import {
   getCategorias,
   categoria,
 } from "../../bancoDeDados/lojas";
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'react-native';
 
 export default function TelaAlterar() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -36,7 +38,33 @@ export default function TelaAlterar() {
   const [imagemUrl, setImagemUrl] = useState('');
   const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState<number | null>(null);
   const [categoriasPrincipais, setCategoriasPrincipais] = useState<categoria[]>([]);
-
+  const [imagemPreview, setImagemPreview] = useState('');
+  const [enviandoImagem, setEnviandoImagem] = useState(false);
+  const handleEscolherImagem = async () => {
+      try {
+          const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  
+          if (!permissao.granted) {
+              Alert.alert('Permissão necessária', 'Permita o acesso às fotos nas configurações do celular.');
+              return;
+          }
+  
+          const resultado = await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ['images'],
+              quality: 0.7,
+              base64: true,
+          });
+  
+          if (resultado.canceled || !resultado.assets?.length) return;
+  
+          // Guarda a imagem local para preview
+          setImagemPreview(resultado.assets[0].uri);
+  
+      } catch (error) {
+          console.error('Erro ao selecionar imagem:', error);
+          Alert.alert('Erro', 'Não foi possível selecionar a foto.');
+      }
+  };
   useEffect(() => {
     if (!id) return;
     let ativo = true;
@@ -116,84 +144,127 @@ export default function TelaAlterar() {
   return (
     <SafeAreaView style={styles.safeAreaAvaliar}>
       <ScrollView>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <View style={styles.headerAvaliar}>
-          <Pressable onPress={() => router.back()} accessibilityLabel="Voltar">
-            <Feather name="arrow-left" size={24} color={Cores.Principal} />
-          </Pressable>
-          <Text style={styles.tituloAvaliar}>Alterar dados</Text>
-          <View style={{ width: 24 }} />
-        </View>
-
-        <ScrollView contentContainerStyle={styles.conteudoAvaliar}>
-          <Text style={styles.labelAvaliar}>Nome do comércio</Text>
-          <TextInput
-            style={styles.inputComentarioAvaliar}
-            value={nome}
-            onChangeText={setNome}
-            placeholder="Nome do comércio"
-            placeholderTextColor="#999"
-          />
-
-          <Text style={styles.labelAvaliar}>Endereço</Text>
-          <TextInput
-            style={styles.inputComentarioAvaliar}
-            value={endereco}
-            onChangeText={setEndereco}
-            placeholder="Rua, número - bairro"
-            placeholderTextColor="#999"
-          />
-          <Text style={styles.labelAvaliar}>Imagem</Text>
-          <TextInput
-            style={styles.inputComentarioAvaliar}
-            value={imagemUrl}
-            onChangeText={setImagemUrl}
-            placeholder="https://..."
-            placeholderTextColor="#999"
-            autoCapitalize="none"
-          />
-
-          <Text style={styles.labelAvaliar}>Categoria</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {categoriasPrincipais.map((cat) => {
-              const selecionada = categoriaSelecionadaId === cat.id;
-              return (
-                <Pressable
-                  key={cat.id}
-                  onPress={() => setCategoriaSelecionadaId(cat.id)}
-                  style={{
-                    paddingVertical: 8,
-                    paddingHorizontal: 14,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: Cores.Principal,
-                    backgroundColor: selecionada ? Cores.Principal : 'transparent',
-                  }}
-                >
-                  <Text style={{ color: selecionada ? '#fff' : Cores.Principal, fontSize: 13 }}>
-                    {cat.nome}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View style={styles.headerAvaliar}>
+            <Pressable onPress={() => router.back()} accessibilityLabel="Voltar">
+              <Feather name="arrow-left" size={24} color={Cores.Principal} />
+            </Pressable>
+            <Text style={styles.tituloAvaliar}>Alterar dados</Text>
+            <View style={{ width: 24 }} />
           </View>
 
-          <TouchableOpacity
-            style={styles.botaoEnviarAvaliar}
-            onPress={handleEnviar}
-            disabled={enviando}
-          >
-            {enviando ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.botaoEnviarAvaliarTexto}>Salvar alterações</Text>
-            )}
-          </TouchableOpacity>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <ScrollView contentContainerStyle={styles.conteudoAvaliar}>
+            <Text style={styles.labelAvaliar}>Nome do comércio</Text>
+            <TextInput
+              style={styles.inputComentarioAvaliar}
+              value={nome}
+              onChangeText={setNome}
+              placeholder="Nome do comércio"
+              placeholderTextColor="#999"
+            />
+
+            <Text style={styles.labelAvaliar}>Endereço</Text>
+            <TextInput
+              style={styles.inputComentarioAvaliar}
+              value={endereco}
+              onChangeText={setEndereco}
+              placeholder="Rua, número - bairro"
+              placeholderTextColor="#999"
+            />
+            <Text style={styles.labelAvaliar}>Imagem do comércio</Text>
+
+{(imagemPreview || imagemUrl) ? (
+  <Image
+    source={{ uri: imagemPreview || imagemUrl }}
+    style={{
+      width: "100%",
+      height: 200,
+      borderRadius: 12,
+      marginBottom: 8,
+      backgroundColor: "#EEE",
+    }}
+    resizeMode="cover"
+    onError={() => {
+      console.log("Não foi possível carregar a imagem do comércio.");
+    }}
+  />
+) : (
+  <View
+    style={{
+      width: "100%",
+      height: 200,
+      borderRadius: 12,
+      marginBottom: 8,
+      backgroundColor: "#EEE",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+  >
+    <Feather name="image" size={40} color="#999" />
+    <Text style={{ color: "#777", marginTop: 8 }}>
+      Nenhuma imagem cadastrada
+    </Text>
+  </View>
+)}
+
+<TouchableOpacity
+  style={[
+    styles.botaoEnviarAvaliar,
+    { backgroundColor: "#EEE", marginBottom: 16 },
+  ]}
+  onPress={handleEscolherImagem}
+  disabled={enviandoImagem}
+>
+  {enviandoImagem ? (
+    <ActivityIndicator color={Cores.Principal} />
+  ) : (
+    <Text style={{ color: Cores.Principal, fontWeight: "bold" }}>
+      {(imagemPreview || imagemUrl) ? "Trocar foto" : "Escolher foto da galeria"}
+    </Text>
+  )}
+</TouchableOpacity>
+
+            <Text style={styles.labelAvaliar}>Categoria</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+              {categoriasPrincipais.map((cat) => {
+                const selecionada = categoriaSelecionadaId === cat.id;
+                return (
+                  <Pressable
+                    key={cat.id}
+                    onPress={() => setCategoriaSelecionadaId(cat.id)}
+                    style={{
+                      paddingVertical: 8,
+                      paddingHorizontal: 14,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: Cores.Principal,
+                      backgroundColor: selecionada ? Cores.Principal : 'transparent',
+                    }}
+                  >
+                    <Text style={{ color: selecionada ? '#fff' : Cores.Principal, fontSize: 13 }}>
+                      {cat.nome}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <TouchableOpacity
+              style={styles.botaoEnviarAvaliar}
+              onPress={handleEnviar}
+              disabled={enviando}
+            >
+              {enviando ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.botaoEnviarAvaliarTexto}>Salvar alterações</Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </ScrollView>
     </SafeAreaView>
   );

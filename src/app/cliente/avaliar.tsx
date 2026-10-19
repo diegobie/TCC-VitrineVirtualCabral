@@ -109,7 +109,7 @@ export default function TelaAvaliar() {
           />
           <Text style={styles.labelAvaliar}>Quanto gastou? (R$)</Text>
           <TextInput
-            style={styles.inputComentarioAvaliar}
+            style={styles.inputGastoAvaliar}
             value={gastoMedio}
             onChangeText={setGastoMedio}
             placeholder="Ex: 42.00"

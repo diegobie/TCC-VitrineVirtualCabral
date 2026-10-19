@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
   FlatList,
   Pressable,
   ActivityIndicator,
-  StyleSheet,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -13,65 +13,167 @@ import { router, useLocalSearchParams } from "expo-router";
 import Header from "../componentes/header";
 import Footer from "../componentes/footer";
 import { Cores } from "../../globais/cores";
-import { styles } from '../../globais/styles';
+import { styles } from "../../globais/styles";
 import { formatCurrencyBRL, Props } from "../../globais/props";
-import { getProdutosPorComercio, produto } from "../../bancoDeDados/produtos";
+import {
+  getProdutosPorComercio,
+  produto,
+} from "../../bancoDeDados/produtos";
 import { getComercioPorId } from "../../bancoDeDados/lojas";
+import FiltroModal from "../componentes/FIltroModal";
 
 export default function TelaProdutosComercio({
   onProfilePress,
-  onFilterPress,
   onHelpPress,
   onTabChange,
 }: Props) {
-  const { idComercio } = useLocalSearchParams<{ idComercio: string }>();
+  const { idComercio } =
+    useLocalSearchParams<{ idComercio: string }>();
 
-  const [nomeComercio, setNomeComercio] = useState<string>("");
+  const [nomeComercio, setNomeComercio] = useState("");
   const [todosProdutos, setTodosProdutos] = useState<produto[]>([]);
-  const [busca, setBusca] = useState<string>("");
+  const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
 
+  const [precoMaximoFiltro, setPrecoMaximoFiltro] =
+    useState<number | null>(null);
+
+  const [categoriasFiltro, setCategoriasFiltro] =
+    useState<string[] | null>(null);
+
+  const [filtroVisivel, setFiltroVisivel] = useState(false);
+
+  // Categorias existentes nos produtos desta loja
+  const nomesCategorias = useMemo(() => {
+    const categorias = todosProdutos
+      .map((item) => item.categoria?.trim())
+      .filter(
+        (categoria): categoria is string =>
+          Boolean(categoria)
+      );
+
+    return [...new Set(categorias)].sort((a, b) =>
+      a.localeCompare(b, "pt-BR")
+    );
+  }, [todosProdutos]);
+
+  // Carrega o comércio e seus produtos
   useEffect(() => {
-    if (!idComercio) return;
     let ativo = true;
 
-    setCarregando(true);
-    Promise.all([
-      getComercioPorId(idComercio),
-      getProdutosPorComercio(idComercio),
-    ])
-      .then(([comercio, listaProdutos]) => {
+    async function carregarDados() {
+      if (!idComercio) {
+        setTodosProdutos([]);
+        setNomeComercio("");
+        setCarregando(false);
+        return;
+      }
+
+      try {
+        setCarregando(true);
+
+        const [comercio, listaProdutos] = await Promise.all([
+          getComercioPorId(idComercio),
+          getProdutosPorComercio(idComercio),
+        ]);
+
         if (!ativo) return;
-        if (comercio) setNomeComercio(comercio.name);
-        setTodosProdutos(listaProdutos || []);
-      })
-      .catch((err) => {
+
+        setNomeComercio(comercio?.name ?? "");
+        setTodosProdutos(listaProdutos ?? []);
+      } catch (err) {
         console.error("Erro ao carregar produtos:", err);
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
+
+        if (ativo) {
+          setTodosProdutos([]);
+        }
+      } finally {
+        if (ativo) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    carregarDados();
 
     return () => {
       ativo = false;
     };
   }, [idComercio]);
 
-  // Filtra de forma segura garantindo que campos indefinidos não quebrem a app
-  const produtosFiltrados = todosProdutos.filter((item) => {
+  // Aplica busca, preço e categoria simultaneamente
+  const produtosFiltrados = useMemo(() => {
     const termo = busca.toLowerCase().trim();
-    if (!termo) return true;
 
-    const descricaoMatch = item.descricao?.toLowerCase().includes(termo);
-    const categoriaMatch = item.categoria?.toLowerCase().includes(termo);
+    return todosProdutos.filter((item) => {
+      const descricao =
+        item.descricao?.toLowerCase() ?? "";
 
-    return descricaoMatch || categoriaMatch;
-  });
+      const categoria =
+        item.categoria?.trim() ?? "";
+
+      const categoriaNormalizada =
+        categoria.toLocaleLowerCase("pt-BR");
+
+      // Busca por descrição ou categoria
+      const correspondeBusca =
+        !termo ||
+        descricao.includes(termo) ||
+        categoriaNormalizada.includes(termo);
+
+      // Preço máximo
+      const preco = Number(item.preco);
+
+      const correspondePreco =
+        precoMaximoFiltro === null ||
+        (
+          Number.isFinite(preco) &&
+          preco <= precoMaximoFiltro
+        );
+
+      // Categorias selecionadas
+      const correspondeCategoria =
+        !categoriasFiltro ||
+        categoriasFiltro.length === 0 ||
+        categoriasFiltro.some(
+          (nome) =>
+            nome.trim().toLocaleLowerCase("pt-BR") ===
+            categoriaNormalizada
+        );
+
+      return (
+        correspondeBusca &&
+        correspondePreco &&
+        correspondeCategoria
+      );
+    });
+  }, [
+    todosProdutos,
+    busca,
+    precoMaximoFiltro,
+    categoriasFiltro,
+  ]);
+
+  // Recebe os filtros do modal
+  const handleAplicarFiltro = ({
+    categorias,
+    precoMaximo,
+  }: {
+    categorias: string[] | null;
+    precoMaximo: number | null;
+  }) => {
+    setCategoriasFiltro(categorias);
+    setPrecoMaximoFiltro(precoMaximo);
+    setFiltroVisivel(false);
+  };
 
   if (carregando) {
     return (
       <View style={styles.containerLoadingProdutos}>
-        <ActivityIndicator size="large" color={Cores.Principal} />
+        <ActivityIndicator
+          size="large"
+          color={Cores.Principal}
+        />
       </View>
     );
   }
@@ -80,42 +182,65 @@ export default function TelaProdutosComercio({
     <View style={styles.containerProdutos}>
       <Header
         onProfilePress={onProfilePress}
-        onFilterPress={onFilterPress}
+        onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
-        onSearch={(texto) => setBusca(texto)}
+        onSearch={setBusca}
         placeholder="Pesquisar produtos..."
       />
 
       <View style={styles.contentProdutos}>
-        {/* Barra de navegação interna com botão voltar */}
         <View style={styles.topBarProdutos}>
-          <Pressable onPress={() => router.back()} style={styles.botaoVoltarProdutos}>
-            <Feather name="arrow-left" size={22} color={Cores.Principal} />
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.botaoVoltarProdutos}
+          >
+            <Feather
+              name="arrow-left"
+              size={22}
+              color={Cores.Principal}
+            />
           </Pressable>
+
           <View style={{ flex: 1 }}>
-            <Text style={styles.tituloHeaderProdutos}>Cardápio / Produtos</Text>
+            <Text style={styles.tituloHeaderProdutos}>
+              Cardápio / Produtos
+            </Text>
+
             {nomeComercio ? (
-              <Text style={styles.subtituloHeaderProdutos} numberOfLines={1}>
+              <Text
+                style={styles.subtituloHeaderProdutos}
+                numberOfLines={1}
+              >
                 {nomeComercio}
               </Text>
             ) : null}
           </View>
         </View>
 
-        {/* Lista de Produtos ou Mensagem Vazia */}
         <FlatList
           data={produtosFiltrados}
           keyExtractor={(item, index) =>
-            item?.id ? String(item.id) : `produto-${index}`
+            item?.id != null
+              ? String(item.id)
+              : `produto-${index}`
           }
-          contentContainerStyle={styles.listContentProdutos}
+          contentContainerStyle={
+            styles.listContentProdutos
+          }
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.emptyContainerProdutos}>
-              <Feather name="search" size={48} color="#CCC" />
+              <Feather
+                name="search"
+                size={48}
+                color="#CCC"
+              />
+
               <Text style={styles.emptyTextProdutos}>
-                {busca
-                  ? "Nenhum produto encontrado para essa busca."
+                {busca ||
+                categoriasFiltro?.length ||
+                precoMaximoFiltro !== null
+                  ? "Nenhum produto corresponde aos filtros selecionados."
                   : "Nenhum produto cadastrado para este estabelecimento."}
               </Text>
             </View>
@@ -124,8 +249,11 @@ export default function TelaProdutosComercio({
             <View style={styles.cardProdutos}>
               <View style={styles.cardHeaderProdutos}>
                 <Text style={styles.cardCategoriaProdutos}>
-                  {item.categoria ? item.categoria.toUpperCase() : "GERAL"}
+                  {item.categoria
+                    ? item.categoria.toUpperCase()
+                    : "GERAL"}
                 </Text>
+
                 <Text style={styles.cardPrecoProdutos}>
                   {formatCurrencyBRL(item.preco)}
                 </Text>
@@ -133,10 +261,16 @@ export default function TelaProdutosComercio({
 
               <View style={styles.cardBodyProdutos}>
                 <View style={styles.iconeWrapperProdutos}>
-                  <Feather name="tag" size={18} color={Cores.Principal} />
+                  <Feather
+                    name="tag"
+                    size={18}
+                    color={Cores.Principal}
+                  />
                 </View>
+
                 <Text style={styles.cardDescricaoProdutos}>
-                  {item.descricao || "Sem descrição disponível."}
+                  {item.descricao ||
+                    "Sem descrição disponível."}
                 </Text>
               </View>
             </View>
@@ -144,8 +278,18 @@ export default function TelaProdutosComercio({
         />
       </View>
 
-      <Footer activeTab="home" onTabChange={onTabChange} tipoUser="cliente" />
+      <Footer
+        activeTab="home"
+        onTabChange={onTabChange}
+        tipoUser="cliente"
+      />
+
+      <FiltroModal
+        visible={filtroVisivel}
+        onClose={() => setFiltroVisivel(false)}
+        categoriasDisponiveis={nomesCategorias}
+        onAplicar={handleAplicarFiltro}
+      />
     </View>
   );
 }
-

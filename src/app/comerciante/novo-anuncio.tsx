@@ -22,6 +22,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { Cores } from '../../globais/cores';
 import { getComercios, uploadImagemComercio, comercio } from '../../bancoDeDados/lojas';
 import { criarAnuncio } from '../../bancoDeDados/anuncios';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { styles } from '../../globais/styles';
 
 /* ---------- helpers de data e número ---------- */
 
@@ -68,6 +70,15 @@ function paraNumero(texto: string): number {
 function avisar(titulo: string, mensagem: string) {
   Alert.alert(titulo, mensagem);
 }
+function formatarDataBR(data: Date | null): string {
+  if (!data) return 'Selecionar data';
+
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const ano = data.getFullYear();
+
+  return `${dia}/${mes}/${ano}`;
+}
 
 /* ---------- tela ---------- */
 
@@ -80,8 +91,11 @@ export default function NovoAnuncioScreen() {
   const [descricao, setDescricao] = useState('');
   const [precoPromo, setPrecoPromo] = useState('');
   const [precoAntigo, setPrecoAntigo] = useState('');
-  const [dataInicio, setDataInicio] = useState(hojeBR());
-  const [dataFim, setDataFim] = useState('');
+  const [dataInicio, setDataInicio] = useState(new Date());
+  const [dataFim, setDataFim] = useState<Date | null>(null);
+
+  const [calendarioInicioVisivel, setCalendarioInicioVisivel] = useState(false);
+  const [calendarioFimVisivel, setCalendarioFimVisivel] = useState(false);
   const [imagemUrl, setImagemUrl] = useState('');
 
   const [enviandoImagem, setEnviandoImagem] = useState(false);
@@ -152,9 +166,33 @@ export default function NovoAnuncioScreen() {
       return avisar('Preços incorretos', 'O preço antigo precisa ser maior que o preço promocional.');
     }
 
-    const inicio = dataBRparaDate(dataInicio);
-    const fim = dataBRparaDate(dataFim);
+    const inicio = dataInicio;
+    const fim = dataFim;
+
     const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    if (inicio < hoje) {
+      return avisar(
+        'Data de início inválida',
+        'Escolha hoje ou uma data futura.'
+      );
+    }
+
+    if (!fim) {
+      return avisar(
+        'Data final obrigatória',
+        'Escolha a data em que o anúncio termina.'
+      );
+    }
+
+    if (fim < inicio) {
+      return avisar(
+        'Datas incorretas',
+        'O anúncio não pode terminar antes de começar.'
+      );
+    }
+    //const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
     if (!inicio) return avisar('Data de início inválida', 'Use o formato DD/MM/AAAA.');
@@ -278,27 +316,70 @@ export default function NovoAnuncioScreen() {
           <View style={estilos.linha}>
             <View style={estilos.coluna}>
               <Text style={estilos.label}>Começa em</Text>
-              <TextInput
+
+              <Pressable
                 style={estilos.input}
-                value={dataInicio}
-                onChangeText={(t) => setDataInicio(mascaraData(t))}
-                placeholder="DD/MM/AAAA"
-                placeholderTextColor="#999"
-                keyboardType="number-pad"
-                maxLength={10}
-              />
+                onPress={() => setCalendarioInicioVisivel(true)}
+              >
+                <View style={styles.dataBotao}>
+                  <Feather name="calendar" size={18} color={Cores.Principal} />
+                  <Text style={styles.dataTexto}>
+                    {formatarDataBR(dataInicio)}
+                  </Text>
+                </View>
+              </Pressable>
+
+              {calendarioInicioVisivel && (
+                <DateTimePicker
+                  value={dataInicio}
+                  mode="date"
+                  display="default"
+                  minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                  onValueChange={(event, dataSelecionada) => {
+                    setCalendarioInicioVisivel(false);
+
+                    if (event.type === 'set' && dataSelecionada) {
+                      setDataInicio(dataSelecionada);
+
+                      if (dataFim && dataFim < dataSelecionada) {
+                        setDataFim(dataSelecionada);
+                      }
+                    }
+                  }}
+                />
+              )}
             </View>
+
             <View style={estilos.coluna}>
               <Text style={estilos.label}>Termina em</Text>
-              <TextInput
+
+              <Pressable
                 style={estilos.input}
-                value={dataFim}
-                onChangeText={(t) => setDataFim(mascaraData(t))}
-                placeholder="DD/MM/AAAA"
-                placeholderTextColor="#999"
-                keyboardType="number-pad"
-                maxLength={10}
-              />
+                onPress={() => setCalendarioFimVisivel(true)}
+              >
+                <View style={styles.dataBotao}>
+                  <Feather name="calendar" size={18} color={Cores.Principal} />
+                  <Text style={styles.dataTexto}>
+                    {formatarDataBR(dataFim)}
+                  </Text>
+                </View>
+              </Pressable>
+
+              {calendarioFimVisivel && (
+                <DateTimePicker
+                  value={dataFim ?? dataInicio}
+                  mode="date"
+                  display="default"
+                  minimumDate={dataInicio}
+                  onChange={(event, dataSelecionada) => {
+                    setCalendarioFimVisivel(false);
+
+                    if (event.type === 'set' && dataSelecionada) {
+                      setDataFim(dataSelecionada);
+                    }
+                  }}
+                />
+              )}
             </View>
           </View>
 

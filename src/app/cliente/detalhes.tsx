@@ -154,11 +154,11 @@ export default function TelaDetalhes({
   return (
     <View style={styles.screenDetalhes}>
       {/* Cabeçalho superior do app */}
-      <Header
+      {/* <Header
         onProfilePress={onProfilePress}
         onFilterPress={onFilterPress}
         onHelpPress={onHelpPress}
-      />
+      /> */}
 
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
 

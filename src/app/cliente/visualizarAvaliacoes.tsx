@@ -19,9 +19,9 @@ import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
 
 import {
-    getAvaliacoesComComercioPorCliente,
-    avaliacaoComComercio,
-} from '../../bancoDeDados/avaliacoes'; // ajuste o caminho conforme seu projeto
+    getComentariosComComercioPorCliente,
+    comentarioComComercio,
+} from '../../bancoDeDados/avaliacoes';
 
 import Header from '../componentes/header';
 import Footer from '../componentes/footer';
@@ -30,7 +30,8 @@ import Footer from '../componentes/footer';
 const CLIENTE_ID = 1;
 
 // Converte um Date -> "01-06-2024"
-function formatarData(data: Date): string {
+function formatarData(iso: string): string {
+    const data = new Date(iso);
     const dia = String(data.getDate()).padStart(2, '0');
     const mes = String(data.getMonth() + 1).padStart(2, '0');
     const ano = data.getFullYear();
@@ -63,9 +64,9 @@ export default function TelaPerfil({
 }: Props) {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
-    const [avaliacoes, setAvaliacoes] = useState<avaliacaoComComercio[]>([]);
+    const [avaliacoes, setAvaliacoes] = useState<comentarioComComercio[]>([]);
 
-    const [avaliacaoSelecionada, setAvaliacaoSelecionada] = useState<avaliacaoComComercio | null>(null);
+    const [avaliacaoSelecionada, setAvaliacaoSelecionada] = useState<comentarioComComercio | null>(null);
     const [painelVisivel, setPainelVisivel] = useState(false);
 
 const buscarAvaliacoesDoCliente = useCallback(async () => {
@@ -73,7 +74,7 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
         setCarregando(true);
         setErro(null);
 
-        const lista = await getAvaliacoesComComercioPorCliente(CLIENTE_ID); 
+        const lista = await getComentariosComComercioPorCliente(CLIENTE_ID); 
 
         setAvaliacoes(lista);
     } catch (e) {
@@ -87,7 +88,7 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
         buscarAvaliacoesDoCliente();
     }, [buscarAvaliacoesDoCliente]);
 
-    function abrirPainel(avaliacao: avaliacaoComComercio) {
+    function abrirPainel(avaliacao: comentarioComComercio) {
         setAvaliacaoSelecionada(avaliacao);
         setPainelVisivel(true);
     }
@@ -101,10 +102,10 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
         <SafeAreaView style={styles.safeAreaHome}>
             <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
 
-            <Header
+            {/* <Header
                 onProfilePress={onProfilePress}
                 onHelpPress={onHelpPress}
-            />
+            /> */}
 
             {carregando ? (
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -149,10 +150,10 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
                         >
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <Text style={{ fontSize: 15, fontWeight: '600', color: '#222', flexShrink: 1 }}>
-                                    {avaliacao.comercio_nome}
+                                    {avaliacao.comercioNome}
                                 </Text>
                                 <Text style={{ fontSize: 12, color: 'gray' }}>
-                                    {formatarData(avaliacao.dataCriacao)}
+                                    {formatarData(avaliacao.createdAt)}
                                 </Text>
                             </View>
 
@@ -192,7 +193,7 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
                     >
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                             <Text style={{ fontSize: 17, fontWeight: '700', color: '#222', flexShrink: 1 }}>
-                                {avaliacaoSelecionada?.comercio_nome}
+                                {avaliacaoSelecionada?.comercioNome}
                             </Text>
                             <TouchableOpacity onPress={fecharPainel}>
                                 <Ionicons name="close" size={22} color="gray" />
@@ -202,7 +203,7 @@ const buscarAvaliacoesDoCliente = useCallback(async () => {
                         {avaliacaoSelecionada && (
                             <>
                                 <Text style={{ fontSize: 12, color: 'gray', marginTop: 4 }}>
-                                    {formatarData(avaliacaoSelecionada.dataCriacao)}
+                                    {formatarData(avaliacaoSelecionada.createdAt)}
                                 </Text>
 
                                 <View style={{ marginTop: 10 }}>
