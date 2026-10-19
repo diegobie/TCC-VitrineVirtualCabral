@@ -1,238 +1,512 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+// src/app/anuncios.tsx
+
+import React, {
+  memo,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
+
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   FlatList,
   StatusBar,
   Image,
   ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
 } from 'react-native';
-import { router, Stack } from 'expo-router';
 
-import { styles } from '../../globais/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+
 import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
+import { Props, formatCurrencyBRL } from '../../globais/props';
+import { estilosAnunciosCliente } from '@/src/globais/styles';
+
 import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
 import { getComercios, comercio } from '../../bancoDeDados/lojas';
-import Header from "../componentes/header";
+
+import Header from '../componentes/header';
 import Footer from '../componentes/footer';
 import FiltroModal from '../componentes/FIltroModal';
 import AnuncioModal from '../componentes/AnuncioModal';
 
-function getStatusAnuncio(dataFim: string): 'ativo' | 'vencendo' | 'expirado' {
-  const hoje = new Date();
-  const [a, m, d] = dataFim.slice(0, 10).split('-').map(Number);
-  const fim = new Date(a, m - 1, d);
+/* ---------- Validade ---------- */
 
-  hoje.setHours(0, 0, 0, 0);
-  fim.setHours(0, 0, 0, 0);
+type StatusAnuncio = 'ativo' | 'vencendo' | 'expirado';
 
-  const diffDias = Math.floor((hoje.getTime() - fim.getTime()) / (1000 * 60 * 60 * 24));
-
-  if (diffDias <= 0) return 'ativo';
-  if (diffDias <= 2) return 'vencendo';
-  return 'expirado';
+function dataLocal(iso: string): Date {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(ano, mes - 1, dia);
 }
 
-function ordenarAnuncios(lista: anuncio[]) {
+function getStatusAnuncio(dataFim: string): StatusAnuncio {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const fim = dataLocal(dataFim);
+  fim.setHours(0, 0, 0, 0);
+
+  const diasRestantes = Math.round(
+    (fim.getTime() - hoje.getTime()) / 86400000
+  );
+
+  if (diasRestantes < 0) return 'expirado';
+  if (diasRestantes <= 2) return 'vencendo';
+
+  return 'ativo';
+}
+
+function formatarData(iso: string): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+function ordenarAnuncios(lista: anuncio[]): anuncio[] {
   return lista
     .filter((item) => getStatusAnuncio(item.dataFim) !== 'expirado')
     .sort((a, b) => {
       const statusA = getStatusAnuncio(a.dataFim);
       const statusB = getStatusAnuncio(b.dataFim);
-      if (statusA === statusB) return 0;
+
+      if (statusA === statusB) {
+        return (
+          dataLocal(a.dataFim).getTime() -
+          dataLocal(b.dataFim).getTime()
+        );
+      }
+
       if (statusA === 'vencendo') return 1;
       if (statusB === 'vencendo') return -1;
+
       return 0;
     });
 }
 
-function AnunciosCard({
-  item,
-  comerciosPorId,
-  onPress,
-}: {
+/* ---------- Card ---------- */
+
+interface AnunciosCardProps {
   item: anuncio;
-  comerciosPorId: Record<string, comercio>;
+  nomeComercio: string;
   onPress: (item: anuncio) => void;
-}) {
+}
+
+const AnunciosCard = memo(function AnunciosCard({
+  item,
+  nomeComercio,
+  onPress,
+}: AnunciosCardProps) {
   const status = getStatusAnuncio(item.dataFim);
   const vencendo = status === 'vencendo';
 
+  const textoPrazo =
+    vencendo
+      ? 'Oferta terminando'
+      : `Válido até ${formatarData(item.dataFim)}`;
+
   return (
-    <TouchableOpacity
-      style={[styles.cardAnuncios, vencendo && styles.cardVencidoAnuncios]}
-      activeOpacity={0.85}
-      disabled={vencendo}
+    <Pressable
+      style={({ pressed }) => [
+        estilosAnunciosCliente.card,
+        pressed && estilosAnunciosCliente.cardPressionado,
+      ]}
       onPress={() => onPress(item)}
     >
       <Image
         source={{ uri: item.imagem }}
-        style={styles.cardImageAnuncios}
-        resizeMode="cover" />
-      <View style={styles.cardBodyAnuncios}>
-        <Text style={styles.cardNameAnuncios}>{item.titulo}</Text>
-        <View style={styles.precoRowAnuncios}>
-          <Text style={{ color: vencendo ? '#8A8A8A' : Cores.Destaques, fontWeight: 'bold' }}>
-            R$ {item.precoPromo.toFixed(2)}
-          </Text>
-          <Text style={styles.precoAntigoAnuncios}>
-            {item.precoAntigo.toFixed(2)}
+        style={estilosAnunciosCliente.imagemCard}
+        resizeMode="cover"
+      />
+
+      <View style={estilosAnunciosCliente.corpoCard}>
+        <Text style={estilosAnunciosCliente.tituloCard} numberOfLines={2}>
+          {item.titulo}
+        </Text>
+
+        <View style={estilosAnunciosCliente.linhaComercio}>
+          <Feather
+            name="shopping-bag"
+            size={12}
+            color={Cores.Principal}
+          />
+          <Text style={estilosAnunciosCliente.nomeComercio} numberOfLines={1}>
+            {nomeComercio}
           </Text>
         </View>
-        <Text style={styles.cardComercioAnuncios}>
-          {comerciosPorId[item.comercioId]?.name ?? 'Comércio não encontrado'}
-        </Text>
-        {vencendo && <Text style={styles.tagVencidoAnuncios}>Oferta encerrada</Text>}
+
+        <View style={estilosAnunciosCliente.linhaPreco}>
+          <Text style={estilosAnunciosCliente.precoPromo}>
+            {formatCurrencyBRL(item.precoPromo)}
+          </Text>
+
+          <Text style={estilosAnunciosCliente.precoAntigo}>
+            {formatCurrencyBRL(item.precoAntigo)}
+          </Text>
+        </View>
+
+        <View
+          style={[
+            estilosAnunciosCliente.prazoContainer,
+            vencendo && estilosAnunciosCliente.prazoContainerUrgente,
+          ]}
+        >
+          <Feather
+            name={vencendo ? 'clock' : 'calendar'}
+            size={11}
+            color={vencendo ? Cores.Destaques : Cores.Principal}
+          />
+
+          <Text
+            style={[
+              estilosAnunciosCliente.prazoTexto,
+              vencendo && estilosAnunciosCliente.prazoTextoUrgente,
+            ]}
+          >
+            {textoPrazo}
+          </Text>
+        </View>
       </View>
-    </TouchableOpacity>
+
+      <Feather
+        name="chevron-right"
+        size={19}
+        color="#A0A0A0"
+        style={estilosAnunciosCliente.seta}
+      />
+    </Pressable>
   );
-}
+});
+
+/* ---------- Tela ---------- */
 
 export default function TelaAnuncios({
   onProfilePress,
   onHelpPress,
   onTabChange,
-  activeTab,
 }: Props) {
   const [anuncios, setAnuncios] = useState<anuncio[]>([]);
-  const [comerciosPorId, setComerciosPorId] = useState<Record<string, comercio>>({});
+  const [comerciosPorId, setComerciosPorId] = useState<
+    Record<string, comercio>
+  >({});
+
   const [carregando, setCarregando] = useState(true);
-  const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
+  const [atualizando, setAtualizando] = useState(false);
+  const [erro, setErro] = useState(false);
+
+  const [anuncioSelecionado, setAnuncioSelecionado] =
+    useState<anuncio | null>(null);
+
   const [textoBusca, setTextoBusca] = useState('');
-  const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
-  const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
+  const [precoMaximoFiltro, setPrecoMaximoFiltro] =
+    useState<number | null>(null);
+  const [categoriasFiltro, setCategoriasFiltro] =
+    useState<string[] | null>(null);
   const [filtroVisivel, setFiltroVisivel] = useState(false);
 
-  const anunciosOrdenados = useMemo(() => ordenarAnuncios(anuncios), [anuncios]);
+  const carregar = useCallback(async () => {
+    try {
+      setErro(false);
 
-  // O anúncio não tem categoria própria: ela vem do comércio dono do anúncio.
-  // Só lista categorias que têm pelo menos um anúncio ativo, pra não oferecer filtro vazio.
+      const [listaAnuncios, listaComercios] = await Promise.all([
+        getAnuncios(),
+        getComercios(),
+      ]);
+
+      const mapa: Record<string, comercio> = {};
+
+      listaComercios.forEach((item) => {
+        mapa[String(item.id)] = item;
+      });
+
+      setAnuncios(listaAnuncios);
+      setComerciosPorId(mapa);
+    } catch (error) {
+      console.error('Erro ao buscar anúncios e comércios:', error);
+      setErro(true);
+    } finally {
+      setCarregando(false);
+      setAtualizando(false);
+    }
+  }, []);
+
+  // Atualiza os anúncios ao voltar para a tela.
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [carregar])
+  );
+
+  const anunciosOrdenados = useMemo(
+    () => ordenarAnuncios(anuncios),
+    [anuncios]
+  );
+
   const categoriasDisponiveis = useMemo(() => {
-    const nomes = anunciosOrdenados
-      .map((a) => comerciosPorId[a.comercioId]?.category)
-      .filter((nome): nome is string => !!nome);
-    return Array.from(new Set(nomes));
+    const categorias = anunciosOrdenados
+      .map(
+        (item) =>
+          comerciosPorId[String(item.comercioId)]?.category
+      )
+      .filter((categoria): categoria is string => Boolean(categoria));
+
+    return Array.from(new Set(categorias));
   }, [anunciosOrdenados, comerciosPorId]);
 
-  const comerciosExibidos = useMemo(() => {
+  const anunciosFiltrados = useMemo(() => {
     let lista = anunciosOrdenados;
 
-    if (textoBusca.trim() !== '') {
-      lista = lista.filter((item) =>
-        item.titulo.toLowerCase().includes(textoBusca.toLowerCase())
-      );
+    const busca = textoBusca.trim().toLowerCase();
+
+    if (busca) {
+      lista = lista.filter((item) => {
+        const titulo = item.titulo.toLowerCase();
+        const nomeComercio =
+          comerciosPorId[String(item.comercioId)]?.name?.toLowerCase() ?? '';
+
+        return titulo.includes(busca) || nomeComercio.includes(busca);
+      });
     }
 
     if (precoMaximoFiltro !== null) {
-      lista = lista.filter((item) => item.precoPromo <= precoMaximoFiltro);
+      lista = lista.filter(
+        (item) => item.precoPromo <= precoMaximoFiltro
+      );
     }
 
-    // Array vazio = nenhuma categoria marcada = sem filtro
     if (categoriasFiltro && categoriasFiltro.length > 0) {
       lista = lista.filter((item) => {
-        const categoria = comerciosPorId[item.comercioId]?.category;
-        return !!categoria && categoriasFiltro.includes(categoria);
+        const categoria =
+          comerciosPorId[String(item.comercioId)]?.category;
+
+        return Boolean(
+          categoria && categoriasFiltro.includes(categoria)
+        );
       });
     }
 
     return lista;
-  }, [anunciosOrdenados, textoBusca, precoMaximoFiltro, categoriasFiltro, comerciosPorId]);
+  }, [
+    anunciosOrdenados,
+    textoBusca,
+    precoMaximoFiltro,
+    categoriasFiltro,
+    comerciosPorId,
+  ]);
 
-  useEffect(() => {
-    let ativo = true;
-
-    Promise.all([getAnuncios(), getComercios()])
-      .then(([listaAnuncios, listaComercios]) => {
-        if (!ativo) return;
-        setAnuncios(listaAnuncios);
-
-        const mapa: Record<string, comercio> = {};
-        listaComercios.forEach((c) => {
-          mapa[c.id] = c;
-        });
-        setComerciosPorId(mapa);
-      })
-      .catch((err) => {
-        console.error('Erro ao buscar anúncios/comércios:', err);
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
+  const abrirAnuncio = useCallback((item: anuncio) => {
+    setAnuncioSelecionado(item);
   }, []);
 
-  const handleSearchOnPage = (textoDigitado: string) => {
-    setTextoBusca(textoDigitado);
-  };
+  const renderizarAnuncio = useCallback(
+    ({ item }: { item: anuncio }) => (
+      <AnunciosCard
+        item={item}
+        nomeComercio={
+          comerciosPorId[String(item.comercioId)]?.name ??
+          'Comércio'
+        }
+        onPress={abrirAnuncio}
+      />
+    ),
+    [comerciosPorId, abrirAnuncio]
+  );
 
-  const handleAplicarFiltro = ({
-    categorias,
-    precoMaximo,
-  }: {
-    categorias: string[] | null;
-    precoMaximo: number | null;
-  }) => {
-    setCategoriasFiltro(categorias);
-    setPrecoMaximoFiltro(precoMaximo);
-    setFiltroVisivel(false);
-  };
+  const aplicarFiltro = useCallback(
+    ({
+      categorias,
+      precoMaximo,
+    }: {
+      categorias: string[] | null;
+      precoMaximo: number | null;
+    }) => {
+      setCategoriasFiltro(categorias);
+      setPrecoMaximoFiltro(precoMaximo);
+      setFiltroVisivel(false);
+    },
+    []
+  );
+
+  const limparFiltros = useCallback(() => {
+    setTextoBusca('');
+    setCategoriasFiltro(null);
+    setPrecoMaximoFiltro(null);
+  }, []);
+
+  const temFiltros =
+    textoBusca.trim() !== '' ||
+    precoMaximoFiltro !== null ||
+    Boolean(categoriasFiltro?.length);
 
   return (
-    <SafeAreaView style={styles.safeAreaAnuncios}>
+    <SafeAreaView style={estilosAnunciosCliente.tela}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={Cores.Principal}
+      />
 
-      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
-
-      <Header onProfilePress={onProfilePress}
+      <Header
+        onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
         placeholder="Pesquisar anúncios..."
-        onSearch={handleSearchOnPage} />
+        onSearch={setTextoBusca}
+      />
 
       {carregando ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={Cores.Principal} />
+        <View style={estilosAnunciosCliente.centro}>
+          <ActivityIndicator
+            size="large"
+            color={Cores.Principal}
+          />
+          <Text style={estilosAnunciosCliente.textoCarregando}>
+            Carregando ofertas...
+          </Text>
         </View>
       ) : (
         <FlatList
-          data={comerciosExibidos}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <AnunciosCard item={item} comerciosPorId={comerciosPorId} onPress={setAnuncioSelecionado} />
-          )}
-          contentContainerStyle={styles.listContentAnuncios}
-          style={styles.listAnuncios}
-          ListEmptyComponent={() => (
-            <View style={{ padding: 20, alignItems: 'center' }}>
-              <Text style={{ color: 'gray', textAlign: 'center' }}>
-                Nenhum anúncio encontrado.
+          data={anunciosFiltrados}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={renderizarAnuncio}
+          style={estilosAnunciosCliente.lista}
+          contentContainerStyle={estilosAnunciosCliente.conteudoLista}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+          removeClippedSubviews
+          refreshControl={
+            <RefreshControl
+              refreshing={atualizando}
+              onRefresh={() => {
+                setAtualizando(true);
+                carregar();
+              }}
+              tintColor={Cores.Principal}
+              colors={[Cores.Principal]}
+            />
+          }
+          ListHeaderComponent={
+            <View style={estilosAnunciosCliente.cabecalhoLista}>
+              <Text style={estilosAnunciosCliente.tituloSecao}>
+                Ofertas para você
               </Text>
+
+              <Text style={estilosAnunciosCliente.subtitulo}>
+                Encontre promoções dos comércios da sua região.
+              </Text>
+
+              <View style={estilosAnunciosCliente.resumo}>
+                <View style={estilosAnunciosCliente.resumoIcone}>
+                  <Feather
+                    name="tag"
+                    size={18}
+                    color={Cores.Principal}
+                  />
+                </View>
+
+                <View style={estilosAnunciosCliente.resumoTexto}>
+                  <Text style={estilosAnunciosCliente.resumoTitulo}>
+                    {anunciosFiltrados.length}{' '}
+                    {anunciosFiltrados.length === 1
+                      ? 'oferta encontrada'
+                      : 'ofertas encontradas'}
+                  </Text>
+
+                  <Text style={estilosAnunciosCliente.resumoSubtitulo}>
+                    Confira os preços e a validade.
+                  </Text>
+                </View>
+              </View>
+
+              {temFiltros && (
+                <Pressable
+                  style={estilosAnunciosCliente.limparFiltros}
+                  onPress={limparFiltros}
+                >
+                  <Feather
+                    name="x-circle"
+                    size={15}
+                    color={Cores.Principal}
+                  />
+                  <Text style={estilosAnunciosCliente.limparFiltrosTexto}>
+                    Limpar pesquisa e filtros
+                  </Text>
+                </Pressable>
+              )}
             </View>
-          )}
+          }
+          ListEmptyComponent={
+            <View style={estilosAnunciosCliente.vazio}>
+              <View style={estilosAnunciosCliente.vazioIcone}>
+                <Feather
+                  name={erro ? 'alert-circle' : 'search'}
+                  size={28}
+                  color={Cores.Principal}
+                />
+              </View>
+
+              <Text style={estilosAnunciosCliente.vazioTitulo}>
+                {erro
+                  ? 'Não foi possível carregar'
+                  : temFiltros
+                    ? 'Nenhuma oferta encontrada'
+                    : 'Nenhuma oferta disponível'}
+              </Text>
+
+              <Text style={estilosAnunciosCliente.vazioTexto}>
+                {erro
+                  ? 'Verifique sua conexão e puxe a lista para baixo para tentar novamente.'
+                  : temFiltros
+                    ? 'Tente mudar os termos da pesquisa ou ajustar os filtros.'
+                    : 'Quando houver promoções disponíveis, elas aparecerão aqui.'}
+              </Text>
+
+              {temFiltros && !erro && (
+                <Pressable
+                  style={estilosAnunciosCliente.botaoLimpar}
+                  onPress={limparFiltros}
+                >
+                  <Text style={estilosAnunciosCliente.botaoLimparTexto}>
+                    Limpar filtros
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          }
         />
       )}
 
-      <Footer onTabChange={onTabChange}
+      <Footer
+        onTabChange={onTabChange}
         activeTab="anuncios"
-        tipoUser='cliente' />
+        tipoUser="cliente"
+      />
 
       <FiltroModal
         visible={filtroVisivel}
         onClose={() => setFiltroVisivel(false)}
         categoriasDisponiveis={categoriasDisponiveis}
-        onAplicar={handleAplicarFiltro}
+        onAplicar={aplicarFiltro}
       />
 
       <AnuncioModal
         anuncio={anuncioSelecionado}
-        comercio={anuncioSelecionado ? comerciosPorId[anuncioSelecionado.comercioId] ?? null : null}
+        comercio={
+          anuncioSelecionado
+            ? comerciosPorId[
+                String(anuncioSelecionado.comercioId)
+              ] ?? null
+            : null
+        }
         onClose={() => setAnuncioSelecionado(null)}
       />
     </SafeAreaView>
   );
 }
+
+/* ---------- Estilos exclusivos desta tela ---------- */
+

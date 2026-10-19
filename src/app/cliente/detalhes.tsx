@@ -1,408 +1,705 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  FlatList,
-  Dimensions,
-  ActivityIndicator,
-  Linking,
-} from "react-native";
-
-import { Feather, AntDesign } from "@expo/vector-icons";
+    View,
+    Text,
+    Image,
+    Pressable,
+    ScrollView,
+    Dimensions,
+    ActivityIndicator,
+    Linking,
+    StatusBar,
+    StyleSheet,
+    Alert,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather, AntDesign } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { estilosDetalhesClientes } from '@/src/globais/styles';
 
 import {
-  DEFAULT_RESTAURANT,
-  formatCurrencyBRL,
-} from "../../globais/props";
+    DEFAULT_RESTAURANT,
+    formatCurrencyBRL,
+    Props,
+} from '../../globais/props';
 
-import { styles } from '../../globais/styles';
 import { Cores } from '../../globais/cores';
-import Header from "../componentes/header";
-import Footer from "../componentes/footer";
-import { Props } from "../../globais/props";
-import { getComercioPorId, getFotosComercio, comercio } from "../../bancoDeDados/lojas";
-import { router, useLocalSearchParams } from "expo-router";
+import Footer from '../componentes/footer';
 
-import { getProdutosPorComercio, produto } from '../../bancoDeDados/produtos';
-import { comentario, getComentariosPorComercio, getQuantidadeAvaliacoes } from "@/src/bancoDeDados/avaliacoes";
+import {
+    getComercioPorId,
+    getFotosComercio,
+    comercio,
+} from '../../bancoDeDados/lojas';
 
-const { width: LARGURA_TELA } = Dimensions.get('window');
+import {
+    getProdutosPorComercio,
+    produto,
+} from '../../bancoDeDados/produtos';
+
+import {
+    comentario,
+    getComentariosPorComercio,
+    getQuantidadeAvaliacoes,
+} from '@/src/bancoDeDados/avaliacoes';
+
+const LARGURA_TELA = Dimensions.get('window').width;
 
 interface StarRatingProps {
   rating: number;
-  max?: number;
+  size?: number;
 }
 
-function StarRating({ rating, max = 5 }: StarRatingProps) {
+export function StarRating({ rating, size = 16 }: StarRatingProps) {
+  const notaValida = Math.max(0, Math.min(5, Math.round(rating || 0)));
+
   return (
-    <View style={styles.starsRowDetalhes}>
-      {Array.from({ length: max }).map((_, index) =>
-        index < rating ? (
-          <AntDesign key={index} name="star" size={18} color={Cores.amarelo} />
-        ) : (
-          <AntDesign key={index} name="star" size={18} color={Cores.cinza} />
-        )
-      )}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+      {Array.from({ length: 5 }).map((_, index) => {
+        const preenchida = index < notaValida;
+
+        // Se a estrela estiver no intervalo da nota, renderiza AntDesign
+        if (preenchida) {
+          return (
+            <AntDesign
+              key={index}
+              name="star"
+              size={size}
+              color="#E5A23B"
+            />
+          );
+        }
+
+        // Se a estrela for vazia, renderiza Feather
+        return (
+          <Feather
+            key={index}
+            name="star"
+            size={size}
+            color="#D8D1CA"
+          />
+        );
+      })}
     </View>
   );
 }
-
 function ProdutoCard({ item }: { item: produto }) {
-  return (
-    <View style={styles.produtoCardDetalhes}>
-      <Text style={styles.produtoCategoriaDetalhes}>{item.categoria}</Text>
-      <Text style={styles.produtoDescricaoDetalhes} numberOfLines={2}>
-        {item.descricao}
-      </Text>
-      
-      <Text style={styles.produtoPrecoDetalhes}>
-        {formatCurrencyBRL(item.preco)}
-      </Text>
-    </View>
-  );
+    return (
+        <View style={estilosDetalhesClientes.produtoCard}>
+            <View style={estilosDetalhesClientes.produtoIcone}>
+                <Feather
+                    name="shopping-bag"
+                    size={23}
+                    color={Cores.Principal}
+                />
+            </View>
+
+            <Text style={estilosDetalhesClientes.produtoCategoria} numberOfLines={1}>
+                {item.categoria || 'Produto'}
+            </Text>
+
+            <Text style={estilosDetalhesClientes.produtoDescricao} numberOfLines={3}>
+                {item.descricao}
+            </Text>
+
+            <View style={estilosDetalhesClientes.produtoLinhaPreco}>
+                <Text style={estilosDetalhesClientes.produtoPreco}>
+                    {formatCurrencyBRL(item.preco)}
+                </Text>
+            </View>
+        </View>
+    );
 }
 
 export default function TelaDetalhes({
-  onProfilePress,
-  onFilterPress,
-  onHelpPress,
-  onTabChange,
+    onTabChange,
 }: Props) {
-  const { id } = useLocalSearchParams<{ id: string }>();
+    const { id } = useLocalSearchParams<{ id: string }>();
 
-  const [restaurant, setRestaurant] = useState<comercio | typeof DEFAULT_RESTAURANT>(DEFAULT_RESTAURANT);
-  const [fotosCarrossel, setFotosCarrossel] = useState<string[]>([]);
-  const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
-  const [produtos, setProdutos] = useState<produto[]>([]);
-  const [quantidadeAvaliacoes, setQuantidadeAvaliacoes] = useState(0);
-  const [carregando, setCarregando] = useState(true);
-  const [mostrarTodos, setMostrarTodos] = useState(false);
+    const [restaurant, setRestaurant] = useState<
+        comercio | typeof DEFAULT_RESTAURANT
+    >(DEFAULT_RESTAURANT);
 
-  useEffect(() => {
-    if (!id) return;
-    let ativo = true;
+    const [fotosCarrossel, setFotosCarrossel] = useState<string[]>([]);
+    const [comentariosFiltrados, setComentariosFiltrados] = useState<comentario[]>([]);
+    const [produtos, setProdutos] = useState<produto[]>([]);
+    const [quantidadeAvaliacoes, setQuantidadeAvaliacoes] = useState(0);
+    const [carregando, setCarregando] = useState(true);
+    const [mostrarTodos, setMostrarTodos] = useState(false);
+    const [fotoAtual, setFotoAtual] = useState(0);
 
-    setCarregando(true);
-    Promise.all([
-      getComercioPorId(id),
-      getFotosComercio(id),
-      getComentariosPorComercio(id),
-      getProdutosPorComercio(id),
-      getQuantidadeAvaliacoes(id),
-    ])
-      .then(([comercioEncontrado, fotosExtras, comentarios, listaProdutos, quantidade]) => {
-        if (!ativo) return;
-
-        const comercioAtual = comercioEncontrado ?? DEFAULT_RESTAURANT;
-        setRestaurant(comercioAtual);
-
-        // Monta a lista do carrossel: Foto principal primeiro + fotos extras depois
-        const listaFotos: string[] = [];
-        if (comercioAtual.imageUrl) {
-          listaFotos.push(comercioAtual.imageUrl);
+    useEffect(() => {
+        if (!id) {
+            setCarregando(false);
+            return;
         }
-        fotosExtras.forEach(f => {
-          if (f.url && !listaFotos.includes(f.url)) {
-            listaFotos.push(f.url);
-          }
-        });
-        setFotosCarrossel(listaFotos);
 
-        setComentariosFiltrados(comentarios);
-        setProdutos(listaProdutos);
-        setQuantidadeAvaliacoes(quantidade);
-      })
-      .catch((err) => {
-        console.error('Erro ao buscar detalhes do comércio:', err);
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
+        let ativo = true;
 
-    return () => {
-      ativo = false;
-    };
-  }, [id]);
+        async function carregarDetalhes() {
+            try {
+                setCarregando(true);
 
-  const comentariosExibidos = mostrarTodos ? comentariosFiltrados : comentariosFiltrados.slice(0, 1);
+                const [
+                    comercioEncontrado,
+                    fotosExtras,
+                    comentarios,
+                    listaProdutos,
+                    quantidade,
+                ] = await Promise.all([
+                    getComercioPorId(id),
+                    getFotosComercio(id),
+                    getComentariosPorComercio(id),
+                    getProdutosPorComercio(id),
+                    getQuantidadeAvaliacoes(id),
+                ]);
 
-  if (carregando) {
-    return (
-      <View style={[styles.screenDetalhes, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={Cores.Principal} />
-      </View>
-    );
-  }
-  const abrirNoGoogleMaps = (endereco?: string) => {
-    if (!endereco) return;
+                if (!ativo) return;
 
-    // Encoda o endereço para formatar espaços e caracteres especiais para URL
-    const enderecoEncoded = encodeURIComponent(endereco);
-    const url = `https://www.google.com/maps/search/?api=1&query=${enderecoEncoded}`;
+                const comercioAtual =
+                    comercioEncontrado ?? DEFAULT_RESTAURANT;
 
-    Linking.canOpenURL(url).then((suportado) => {
-      if (suportado) {
-        Linking.openURL(url);
-      } else {
-        console.error("Não foi possível abrir o link do mapa.");
-      }
-    });
-  };
-  return (
-    <View style={styles.screenDetalhes}>
-      {/* Cabeçalho superior do app */}
-      {/* <Header
-        onProfilePress={onProfilePress}
-        onFilterPress={onFilterPress}
-        onHelpPress={onHelpPress}
-      /> */}
+                setRestaurant(comercioAtual);
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
+                const listaFotos: string[] = [];
 
-        {/* ================= SEÇÃO SUPERIOR DO COMÉRCIO ================= */}
-        <View style={{ paddingTop: 16 }}>
+                if (comercioAtual.imageUrl) {
+                    listaFotos.push(comercioAtual.imageUrl);
+                }
 
-          <View style={{ paddingLeft: 10 }}>
-            <Pressable onPress={() => router.push(
-              '/cliente/home')} style={{ marginBottom: 12 }}>
-              <Feather name="arrow-left" size={24} color={Cores.marrom} />
-            </Pressable>
-          </View>
+                fotosExtras.forEach((foto) => {
+                    if (foto.url && !listaFotos.includes(foto.url)) {
+                        listaFotos.push(foto.url);
+                    }
+                });
 
+                setFotosCarrossel(listaFotos);
+                setComentariosFiltrados(comentarios);
+                setProdutos(listaProdutos);
+                setQuantidadeAvaliacoes(quantidade);
+                setFotoAtual(0);
+            } catch (error) {
+                console.error('Erro ao carregar detalhes do comércio:', error);
 
-          {/* 1. Nome no lado esquerdo superior + Estrelas no lado direito + Botão Fechar */}
-          <View style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            paddingHorizontal: 16,
-            marginBottom: 12
-          }}>
-            {/* Nome do comércio */}
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ fontSize: 20, fontWeight: 'bold', color: Cores.Destaques }}>
-                {restaurant.name}
-              </Text>
-            </View>
-
-            {/* Estrelas + Quantidade e Botão Fechar */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ alignItems: 'flex-end' }}>
-                <StarRating rating={restaurant.rating} max={restaurant.maxRating} />
-                <Text style={{ fontSize: 12, color: 'gray', marginTop: 2 }}>
-                  ({quantidadeAvaliacoes} avaliações)
-                </Text>
-              </View>
-
-            </View>
-          </View>
-
-          {/* 2. Carrossel de Fotos cobrindo toda a largura da tela */}
-          {fotosCarrossel.length > 0 ? (
-            <FlatList
-              data={fotosCarrossel}
-              keyExtractor={(item, index) => `${item}-${index}`}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <Image
-                  source={{ uri: item }}
-                  style={{
-                    width: LARGURA_TELA,
-                    height: 220,
-                  }}
-                  resizeMode="cover"
-                />
-              )}
-            />
-          ) : (
-            <View style={{
-              width: LARGURA_TELA,
-              height: 200,
-              backgroundColor: '#EEE',
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}>
-              <Feather name="image" size={40} color="#AAA" />
-            </View>
-          )}
-
-          {/* 3. Endereço abaixo das fotos como link clicável */}
-          {restaurant.address && (
-            <Pressable
-              onPress={() => abrirNoGoogleMaps(restaurant.address)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 16,
-                marginTop: 12,
-                gap: 6
-              }}
-            >
-              <Feather name="map-pin" size={16} color={Cores.Principal} />
-              <Text
-                style={{
-                  fontSize: 14,
-                  color: Cores.Principal,
-                  textDecorationLine: 'underline',
-                  fontWeight: '500',
-                  flex: 1
-                }}
-              >
-                {restaurant.address}
-              </Text>
-            </Pressable>
-          )}
-
-        </View>
-
-        <View style={{ paddingHorizontal: 16 }}>
-          {/* Botão avaliar */}
-          <Pressable
-            style={[styles.botaoAvaliarDetalhes, { marginTop: 16 }]}
-            onPress={() =>
-              router.push({
-                pathname: '/cliente/avaliar',
-                params: { id, nome: restaurant.name },
-              })
-            }
-          >
-            <Feather name="star" size={16} color={Cores.branco} />
-            <Text style={styles.botaoAvaliarTextoDetalhes}>Avaliar estabelecimento</Text>
-          </Pressable>
-
-          {/* Gasto médio */}
-          <Text style={styles.averageSpendDetalhes}>
-            Com base nos registros, a média gasta por pessoa é:{"\n"}
-            <Text style={styles.averageSpendValueDetalhes}>
-              {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
-            </Text>
-          </Text>
-
-          {/* Carrossel de produtos */}
-          {produtos.length > 0 && (
-            <>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 10 }}>
-                <Text style={styles.commentsLabelDetalhes}>
-                  Produtos:
-                </Text>
-
-                {/* Atalho opcional no texto do título */}
-                <Pressable onPress={() => router.push({ pathname: '/cliente/produtos', params: { idComercio: id } })}>
-                  <Text style={{ color: Cores.Destaques, fontWeight: 'bold', fontSize: 13 }}>
-                    Ver todos ({produtos.length})
-                  </Text>
-                </Pressable>
-              </View>
-
-              <FlatList
-                data={[...produtos.slice(0, 2), { id: 'botao-ver-mais', isBotao: true } as any]}
-                // Garante que se item.id for undefined ou nulo, o índice do array será usado
-                keyExtractor={(item, index) => item?.id ? String(item.id) : `prod-item-${index}`}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}
-                renderItem={({ item }) => {
-                  if (item.isBotao) {
-                    return (
-                      <Pressable
-                        style={[
-                          styles.produtoCardDetalhes,
-                          {
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            backgroundColor: '#F0F4F8',
-                            borderWidth: 1,
-                            borderColor: Cores.Principal,
-                            borderStyle: 'dashed',
-                            minWidth: 140,
-                          }
-                        ]}
-                        onPress={() =>
-                          router.push({
-                            pathname: '/cliente/produtos',
-                            params: { idComercio: id },
-                          })
-                        }
-                      >
-                        <Feather name="arrow-right-circle" size={32} color={Cores.Principal} />
-                        <Text
-                          style={{
-                            color: Cores.Principal,
-                            fontWeight: 'bold',
-                            marginTop: 8,
-                            textAlign: 'center',
-                            fontSize: 13
-                          }}
-                        >
-                          Ver todos os{"\n"}produtos
-                        </Text>
-                      </Pressable>
+                if (ativo) {
+                    Alert.alert(
+                        'Não foi possível carregar',
+                        'Ocorreu um erro ao buscar os dados deste comércio.'
                     );
-                  }
+                }
+            } finally {
+                if (ativo) {
+                    setCarregando(false);
+                }
+            }
+        }
 
-                  return <ProdutoCard item={item} />;
-                }}
-              />
-            </>
-          )}
+        carregarDetalhes();
 
-          {/* Comentários */}
-          <Text style={[styles.commentsLabelDetalhes, { marginTop: 20, marginBottom: 10 }]}>
-            Comentários dos Clientes:
-          </Text>
+        return () => {
+            ativo = false;
+        };
+    }, [id]);
 
-          {comentariosFiltrados.length === 0 ? (
-            <Text style={styles.semComentariosDetalhes}>
-              Nenhum comentário ainda.
-            </Text>
-          ) : (
-            <View style={{ gap: 12, paddingHorizontal: 4 }}>
-              {comentariosExibidos.map((comentario) => (
-                <View key={comentario.id} style={[styles.commentsBoxDetalhes, { flexDirection: 'column', padding: 16 }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 }}>
-                    <View style={{ flex: 1 }}>
-                      
-                      <StarRating rating={comentario.rating} />
-                    </View>
-                    <Text style={{ fontSize: 11, color: 'gray' }}>{new Date(comentario.createdAt).toLocaleDateString('pt-BR')}</Text>
-                  </View>
-                  <Text style={{ color: '#444', lineHeight: 20 }}>{comentario.texto}</Text>
+    const abrirNoGoogleMaps = async (endereco?: string) => {
+        if (!endereco) return;
+
+        const url =
+            `https://www.google.com/maps/search/?api=1&query=` +
+            encodeURIComponent(endereco);
+
+        try {
+            await Linking.openURL(url);
+        } catch {
+            Alert.alert(
+                'Erro',
+                'Não foi possível abrir o endereço no mapa.'
+            );
+        }
+    };
+
+    const comentariosExibidos = mostrarTodos
+        ? comentariosFiltrados
+        : comentariosFiltrados.slice(0, 2);
+
+    if (carregando) {
+        return (
+            <SafeAreaView style={estilosDetalhesClientes.tela} edges={['top', 'left', 'right']}>
+                <StatusBar
+                    barStyle="light-content"
+                    backgroundColor={Cores.Principal}
+                />
+
+                <View style={estilosDetalhesClientes.carregando}>
+                    <ActivityIndicator
+                        size="large"
+                        color={Cores.Principal}
+                    />
+                    <Text style={estilosDetalhesClientes.textoCarregando}>
+                        Carregando comércio...
+                    </Text>
                 </View>
-              ))}
+            </SafeAreaView>
+        );
+    }
 
-              {/* Botão "ver mais" */}
-              {comentariosFiltrados.length > 1 && (
+    return (
+        <SafeAreaView style={estilosDetalhesClientes.tela} edges={['top', 'left', 'right']}>
+            <StatusBar
+                barStyle="light-content"
+                backgroundColor={Cores.Principal}
+            />
+
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={estilosDetalhesClientes.conteudo}
+            >
+                {/* Navegação superior */}
+                <View style={estilosDetalhesClientes.topo}>
+                    <Pressable
+                        onPress={() => router.push('/cliente/home')}
+                        style={estilosDetalhesClientes.botaoVoltar}
+                        accessibilityLabel="Voltar para a página inicial"
+                    >
+                        <Feather
+                            name="arrow-left"
+                            size={22}
+                            color={Cores.Principal}
+                        />
+                    </Pressable>
+
+                    <Text style={estilosDetalhesClientes.topoTitulo}>
+                        Detalhes do comércio
+                    </Text>
+
+                    <View style={estilosDetalhesClientes.espacadorTopo} />
+                </View>
+
+                {/* Fotos do comércio */}
+                <View style={estilosDetalhesClientes.fotosContainer}>
+                    {fotosCarrossel.length > 0 ? (
+                        <>
+                            <ScrollView
+                                horizontal
+                                pagingEnabled
+                                showsHorizontalScrollIndicator={false}
+                                onMomentumScrollEnd={(event) => {
+                                    const indice = Math.round(
+                                        event.nativeEvent.contentOffset.x /
+                                            LARGURA_TELA
+                                    );
+                                    setFotoAtual(indice);
+                                }}
+                            >
+                                {fotosCarrossel.map((foto, index) => (
+                                    <Image
+                                        key={`${foto}-${index}`}
+                                        source={{ uri: foto }}
+                                        style={estilosDetalhesClientes.fotoPrincipal}
+                                        resizeMode="cover"
+                                    />
+                                ))}
+                            </ScrollView>
+
+                            {fotosCarrossel.length > 1 && (
+                                <View style={estilosDetalhesClientes.indicadoresFotos}>
+                                    {fotosCarrossel.map((_, index) => (
+                                        <View
+                                            key={index}
+                                            style={[
+                                                estilosDetalhesClientes.indicador,
+                                                fotoAtual === index &&
+                                                    estilosDetalhesClientes.indicadorAtivo,
+                                            ]}
+                                        />
+                                    ))}
+                                </View>
+                            )}
+
+                            {fotosCarrossel.length > 1 && (
+                                <View style={estilosDetalhesClientes.contadorFotos}>
+                                    <Feather
+                                        name="image"
+                                        size={12}
+                                        color="#FFFFFF"
+                                    />
+                                    <Text style={estilosDetalhesClientes.textoContadorFotos}>
+                                        {fotoAtual + 1}/{fotosCarrossel.length}
+                                    </Text>
+                                </View>
+                            )}
+                        </>
+                    ) : (
+                        <View style={estilosDetalhesClientes.semFoto}>
+                            <Feather
+                                name="image"
+                                size={43}
+                                color="#A9A19A"
+                            />
+                            <Text style={estilosDetalhesClientes.textoSemFoto}>
+                                Nenhuma foto disponível
+                            </Text>
+                        </View>
+                    )}
+                </View>
+
+                {/* Informações principais */}
+                <View style={estilosDetalhesClientes.cardPrincipal}>
+                    <View style={estilosDetalhesClientes.nomeERating}>
+                        <View style={estilosDetalhesClientes.nomeContainer}>
+                            <Text style={estilosDetalhesClientes.nomeComercio}>
+                                {restaurant.name}
+                            </Text>
+
+                            <View style={estilosDetalhesClientes.etiquetaLocal}>
+                                <Feather
+                                    name="map-pin"
+                                    size={12}
+                                    color={Cores.Destaques}
+                                />
+                                <Text style={estilosDetalhesClientes.textoEtiqueta}>
+                                    Comércio local
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={estilosDetalhesClientes.notaContainer}>
+                            <View style={estilosDetalhesClientes.notaLinha}>
+                                <AntDesign
+                                    name="star"
+                                    size={19}
+                                    color="#E5A23B"
+                                />
+                                <Text style={estilosDetalhesClientes.notaValor}>
+                                    {Number(restaurant.rating || 0).toFixed(1)}
+                                </Text>
+                            </View>
+
+                            <Text style={estilosDetalhesClientes.quantidadeNotas}>
+                                {quantidadeAvaliacoes}{' '}
+                                {quantidadeAvaliacoes === 1
+                                    ? 'avaliação'
+                                    : 'avaliações'}
+                            </Text>
+                        </View>
+                    </View>
+
+                    <View style={estilosDetalhesClientes.divisor} />
+
+                    {restaurant.address ? (
+                        <Pressable
+                            onPress={() =>
+                                abrirNoGoogleMaps(restaurant.address)
+                            }
+                            style={estilosDetalhesClientes.enderecoLinha}
+                        >
+                            <View style={estilosDetalhesClientes.iconeEndereco}>
+                                <Feather
+                                    name="map-pin"
+                                    size={19}
+                                    color={Cores.Destaques}
+                                />
+                            </View>
+
+                            <View style={estilosDetalhesClientes.enderecoTextoContainer}>
+                                <Text style={estilosDetalhesClientes.rotuloEndereco}>
+                                    ENDEREÇO
+                                </Text>
+                                <Text style={estilosDetalhesClientes.textoEndereco}>
+                                    {restaurant.address}
+                                </Text>
+                            </View>
+
+                            <Feather
+                                name="external-link"
+                                size={18}
+                                color={Cores.Principal}
+                            />
+                        </Pressable>
+                    ) : (
+                        <View style={estilosDetalhesClientes.enderecoLinha}>
+                            <View style={estilosDetalhesClientes.iconeEndereco}>
+                                <Feather
+                                    name="map-pin"
+                                    size={19}
+                                    color={Cores.Principal}
+                                />
+                            </View>
+                            <Text style={estilosDetalhesClientes.textoEndereco}>
+                                Endereço não informado
+                            </Text>
+                        </View>
+                    )}
+                </View>
+
+                {/* Botão de avaliação */}
                 <Pressable
-                  onPress={() => setMostrarTodos(!mostrarTodos)}
-                  style={styles.botaoComentariosDetalhes}
+                    style={estilosDetalhesClientes.botaoAvaliar}
+                    onPress={() =>
+                        router.push({
+                            pathname: '/cliente/avaliar',
+                            params: {
+                                id: String(id),
+                                nome: restaurant.name,
+                            },
+                        })
+                    }
                 >
-                  <Text style={{ color: Cores.Destaques, fontWeight: 'bold' }}>
-                    {mostrarTodos ? "Ver menos" : `Ver mais (${comentariosFiltrados.length - 1})`}
-                  </Text>
-                  <Feather
-                    name={mostrarTodos ? "chevron-up" : "chevron-down"}
-                    size={16}
-                    color={Cores.Destaques}
-                  />
+                    <Feather
+                        name="star"
+                        size={19}
+                        color="#FFFFFF"
+                    />
+
+                    <Text style={estilosDetalhesClientes.textoBotaoAvaliar}>
+                        Avaliar este comércio
+                    </Text>
+
+                    <Feather
+                        name="arrow-up-right"
+                        size={19}
+                        color="#FFFFFF"
+                    />
                 </Pressable>
-              )}
-            </View>
-          )}
-        </View>
 
-      </ScrollView>
+                {/* Gasto médio */}
+                <View style={estilosDetalhesClientes.cardGasto}>
+                    <View style={estilosDetalhesClientes.iconeGasto}>
+                        <Feather
+                            name="credit-card"
+                            size={22}
+                            color={Cores.Principal}
+                        />
+                    </View>
 
-      {/* Navegação inferior */}
-      <Footer
-        activeTab="home"
-        onTabChange={onTabChange}
-        tipoUser='cliente'
-      />
-    </View>
-  );
+                    <View style={estilosDetalhesClientes.gastoTextoContainer}>
+                        <Text style={estilosDetalhesClientes.gastoTitulo}>
+                            Gasto médio por pessoa
+                        </Text>
+
+                        <Text style={estilosDetalhesClientes.gastoDescricao}>
+                            Valor médio informado para este comércio
+                        </Text>
+                    </View>
+
+                    <Text style={estilosDetalhesClientes.gastoValor}>
+                        {formatCurrencyBRL(restaurant.averageSpend ?? 0)}
+                    </Text>
+                </View>
+
+                {/* Produtos */}
+                <View style={estilosDetalhesClientes.secao}>
+                    <View style={estilosDetalhesClientes.cabecalhoSecao}>
+                        <View>
+                            <Text style={estilosDetalhesClientes.tituloSecao}>
+                                Produtos e serviços
+                            </Text>
+                            <Text style={estilosDetalhesClientes.subtituloSecao}>
+                                Conheça o que este comércio oferece
+                            </Text>
+                        </View>
+
+                        {produtos.length > 0 && (
+                            <Pressable
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/cliente/produtos',
+                                        params: {
+                                            idComercio: String(id),
+                                        },
+                                    })
+                                }
+                                style={estilosDetalhesClientes.botaoVerTodos}
+                            >
+                                <Text style={estilosDetalhesClientes.textoVerTodos}>
+                                    Ver todos
+                                </Text>
+                                <Feather
+                                    name="chevron-right"
+                                    size={15}
+                                    color={Cores.Principal}
+                                />
+                            </Pressable>
+                        )}
+                    </View>
+
+                    {produtos.length > 0 ? (
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={estilosDetalhesClientes.listaProdutos}
+                        >
+                            {produtos.slice(0, 5).map((item, index) => (
+                                <View key={String(item.id ?? index)}>
+                                    <ProdutoCard item={item} />
+                                </View>
+                            ))}
+
+                            {produtos.length > 5 && (
+                                <Pressable
+                                    style={estilosDetalhesClientes.cardVerMais}
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: '/cliente/produtos',
+                                            params: {
+                                                idComercio: String(id),
+                                            },
+                                        })
+                                    }
+                                >
+                                    <Feather
+                                        name="arrow-right-circle"
+                                        size={30}
+                                        color={Cores.Principal}
+                                    />
+                                    <Text style={estilosDetalhesClientes.textoCardVerMais}>
+                                        Ver todos os produtos
+                                    </Text>
+                                </Pressable>
+                            )}
+                        </ScrollView>
+                    ) : (
+                        <View style={estilosDetalhesClientes.estadoVazio}>
+                            <Feather
+                                name="shopping-bag"
+                                size={27}
+                                color="#A9A19A"
+                            />
+                            <Text style={estilosDetalhesClientes.textoEstadoVazio}>
+                                Nenhum produto cadastrado por enquanto.
+                            </Text>
+                        </View>
+                    )}
+                </View>
+
+                {/* Avaliações e comentários */}
+                <View style={estilosDetalhesClientes.secao}>
+                    <View style={estilosDetalhesClientes.cabecalhoSecao}>
+                        <View>
+                            <Text style={estilosDetalhesClientes.tituloSecao}>
+                                Opinião dos clientes
+                            </Text>
+                            <Text style={estilosDetalhesClientes.subtituloSecao}>
+                                Veja o que as pessoas estão dizendo
+                            </Text>
+                        </View>
+
+                        <View style={estilosDetalhesClientes.resumoAvaliacoes}>
+                            <AntDesign
+                                name="star"
+                                size={15}
+                                color="#E5A23B"
+                            />
+                            <Text style={estilosDetalhesClientes.resumoNota}>
+                                {Number(restaurant.rating || 0).toFixed(1)}
+                            </Text>
+                        </View>
+                    </View>
+
+                    {comentariosFiltrados.length === 0 ? (
+                        <View style={estilosDetalhesClientes.estadoVazio}>
+                            <View style={estilosDetalhesClientes.iconeSemComentario}>
+                                <Feather
+                                    name="message-circle"
+                                    size={27}
+                                    color={Cores.Principal}
+                                />
+                            </View>
+                            <Text style={estilosDetalhesClientes.semComentarioTitulo}>
+                                Seja o primeiro a comentar!
+                            </Text>
+                            <Text style={estilosDetalhesClientes.textoEstadoVazio}>
+                                Sua opinião pode ajudar outras pessoas a
+                                conhecer este comércio.
+                            </Text>
+                        </View>
+                    ) : (
+                        <View style={estilosDetalhesClientes.listaComentarios}>
+                            {comentariosExibidos.map((item) => (
+                                <View
+                                    key={String(item.id)}
+                                    style={estilosDetalhesClientes.cardComentario}
+                                >
+                                    <View style={estilosDetalhesClientes.topoComentario}>
+                                        <View style={estilosDetalhesClientes.avatarComentario}>
+                                            <Feather
+                                                name="user"
+                                                size={19}
+                                                color={Cores.Principal}
+                                            />
+                                        </View>
+
+                                        <View style={estilosDetalhesClientes.infoComentario}>
+                                            <Text style={estilosDetalhesClientes.nomeAutor}>
+                                                Cliente
+                                            </Text>
+                                            <StarRating
+                                                rating={item.rating}
+                                                size={14}
+                                            />
+                                        </View>
+
+                                        <Text style={estilosDetalhesClientes.dataComentario}>
+                                            {item.createdAt
+                                                ? new Date(
+                                                      item.createdAt
+                                                  ).toLocaleDateString('pt-BR')
+                                                : ''}
+                                        </Text>
+                                    </View>
+
+                                    <Text style={estilosDetalhesClientes.textoComentario}>
+                                        {item.texto || 'Sem comentário escrito.'}
+                                    </Text>
+                                </View>
+                            ))}
+
+                            {comentariosFiltrados.length > 2 && (
+                                <Pressable
+                                    onPress={() =>
+                                        setMostrarTodos(!mostrarTodos)
+                                    }
+                                    style={estilosDetalhesClientes.botaoComentarios}
+                                >
+                                    <Text style={estilosDetalhesClientes.textoBotaoComentarios}>
+                                        {mostrarTodos
+                                            ? 'Mostrar menos'
+                                            : `Ver todos os comentários (${comentariosFiltrados.length})`}
+                                    </Text>
+
+                                    <Feather
+                                        name={
+                                            mostrarTodos
+                                                ? 'chevron-up'
+                                                : 'chevron-down'
+                                        }
+                                        size={17}
+                                        color={Cores.Destaques}
+                                    />
+                                </Pressable>
+                            )}
+                        </View>
+                    )}
+                </View>
+
+                {/* Rodapé visual */}
+                <View style={estilosDetalhesClientes.rodape}>
+                    <Feather
+                        name="heart"
+                        size={14}
+                        color={Cores.Destaques}
+                    />
+                    
+                </View>
+            </ScrollView>
+
+            <Footer
+                activeTab="home"
+                onTabChange={onTabChange}
+                tipoUser="cliente"
+            />
+        </SafeAreaView>
+    );
 }
+

@@ -1,5 +1,7 @@
+
 // src/app/comerciante/anuncios.tsx
-import React, { useCallback, useState } from 'react';
+
+import React, { memo, useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -15,28 +17,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 
-import { Cores } from "../../globais/cores";
-import { styles } from "../../globais/styles";
+import { Cores } from '../../globais/cores';
 import { Props, formatCurrencyBRL } from '../../globais/props';
 import Footer from '../componentes/footer';
 import { getAnuncios, anuncio } from '../../bancoDeDados/anuncios';
 import { comercio, getComercios } from '../../bancoDeDados/lojas';
 import HeaderPadrao from '../componentes/header_padrao';
 import AnuncioModal from '../componentes/AnuncioModal';
+import { estilosAnunciosComerciante } from '../../globais/styles';
 
-/* ---------- datas ---------- */
+/* ---------- Datas ---------- */
 
-// "2026-07-25" -> Date local. new Date("2026-07-25") interpreta como UTC e, no
-// Brasil (UTC-3), vira 24/07 às 21h: o último dia de validade contaria como vencido.
 function isoParaData(iso: string): Date {
   const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
   return new Date(ano, mes - 1, dia);
 }
 
 function hojeZerado(): Date {
-  const h = new Date();
-  h.setHours(0, 0, 0, 0);
-  return h;
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return hoje;
 }
 
 function formatarData(iso: string): string {
@@ -44,177 +44,332 @@ function formatarData(iso: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-// Válido = ainda não passou do último dia (inclui os que começam no futuro)
-function anuncioValido(a: anuncio): boolean {
-  return isoParaData(a.dataFim).getTime() >= hojeZerado().getTime();
+function anuncioValido(item: anuncio): boolean {
+  return isoParaData(item.dataFim).getTime() >= hojeZerado().getTime();
 }
 
-type Tom = 'normal' | 'urgente' | 'agendado';
+type TomPrazo = 'normal' | 'urgente' | 'agendado';
 
-function descreverPrazo(a: anuncio): { texto: string; tom: Tom } {
+function descreverPrazo(
+  item: anuncio
+): { texto: string; tom: TomPrazo } {
   const hoje = hojeZerado();
 
-  if (isoParaData(a.dataInicio).getTime() > hoje.getTime()) {
-    return { texto: `Começa em ${formatarData(a.dataInicio)}`, tom: 'agendado' };
+  if (isoParaData(item.dataInicio).getTime() > hoje.getTime()) {
+    return {
+      texto: `Começa em ${formatarData(item.dataInicio)}`,
+      tom: 'agendado',
+    };
   }
 
   const dias = Math.round(
-    (isoParaData(a.dataFim).getTime() - hoje.getTime()) / 86400000
+    (isoParaData(item.dataFim).getTime() - hoje.getTime()) / 86400000
   );
 
-  if (dias === 0) return { texto: 'Encerra hoje', tom: 'urgente' };
-  if (dias === 1) return { texto: 'Encerra amanhã', tom: 'urgente' };
-  return { texto: `Válido até ${formatarData(a.dataFim)}`, tom: 'normal' };
+  if (dias === 0) {
+    return { texto: 'Encerra hoje', tom: 'urgente' };
+  }
+
+  if (dias === 1) {
+    return { texto: 'Encerra amanhã', tom: 'urgente' };
+  }
+
+  return {
+    texto: `Válido até ${formatarData(item.dataFim)}`,
+    tom: 'normal',
+  };
 }
 
-/* ---------- card ---------- */
+/* ---------- Card de anúncio ---------- */
 
-function AnuncioCard({
-  item,
-  nomeComercio,
-  onPress,
-}: {
+type AnuncioCardProps = {
   item: anuncio;
   nomeComercio: string;
   onPress: (item: anuncio) => void;
-}) {
+};
+
+const AnuncioCard = memo(function AnuncioCard({
+  item,
+  nomeComercio,
+  onPress,
+}: AnuncioCardProps) {
   const prazo = descreverPrazo(item);
 
   return (
     <Pressable
-      style={({ pressed }) => [estilos.card, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [
+        estilosAnunciosComerciante.card,
+        pressed && estilosAnunciosComerciante.cardPressionado,
+      ]}
       onPress={() => onPress(item)}
     >
-      <Image source={{ uri: item.imagem }} style={estilos.cardImagem} resizeMode="cover" />
+      <Image
+        source={{ uri: item.imagem }}
+        style={estilosAnunciosComerciante.cardImagem}
+        resizeMode="cover"
+      />
 
-      <View style={estilos.cardCorpo}>
-        <Text style={estilos.cardTitulo} numberOfLines={2}>
+      <View style={estilosAnunciosComerciante.cardCorpo}>
+        <Text style={estilosAnunciosComerciante.cardTitulo} numberOfLines={2}>
           {item.titulo}
         </Text>
-        <Text style={estilos.cardComercio} numberOfLines={1}>
-          {nomeComercio}
-        </Text>
 
-        <View style={estilos.precoLinha}>
-          <Text style={estilos.precoPromo}>{formatCurrencyBRL(item.precoPromo)}</Text>
-          <Text style={estilos.precoAntigo}>{formatCurrencyBRL(item.precoAntigo)}</Text>
+        <View style={estilosAnunciosComerciante.comercioLinha}>
+          <Feather name="map-pin" size={12} color={Cores.Principal} />
+          <Text style={estilosAnunciosComerciante.cardComercio} numberOfLines={1}>
+            {nomeComercio}
+          </Text>
         </View>
 
-        <Text
+        <View style={estilosAnunciosComerciante.precoLinha}>
+          <Text style={estilosAnunciosComerciante.precoPromo}>
+            {formatCurrencyBRL(item.precoPromo)}
+          </Text>
+
+          <Text style={estilosAnunciosComerciante.precoAntigo}>
+            {formatCurrencyBRL(item.precoAntigo)}
+          </Text>
+        </View>
+
+        <View
           style={[
-            estilos.prazo,
-            prazo.tom === 'urgente' && estilos.prazoUrgente,
-            prazo.tom === 'agendado' && estilos.prazoAgendado,
+            estilosAnunciosComerciante.prazoContainer,
+            prazo.tom === 'urgente' && estilosAnunciosComerciante.prazoContainerUrgente,
+            prazo.tom === 'agendado' && estilosAnunciosComerciante.prazoContainerAgendado,
           ]}
         >
-          {prazo.texto}
-        </Text>
+          <Feather
+            name={prazo.tom === 'urgente' ? 'clock' : prazo.tom === 'agendado' ? 'calendar' : 'check-circle'}
+            size={12}
+            color={
+              prazo.tom === 'urgente'
+                ? Cores.Destaques
+                : Cores.Principal
+            }
+          />
+          <Text
+            style={[
+              estilosAnunciosComerciante.prazo,
+              prazo.tom === 'urgente' && estilosAnunciosComerciante.prazoUrgente,
+              prazo.tom === 'agendado' && estilosAnunciosComerciante.prazoAgendado,
+            ]}
+          >
+            {prazo.texto}
+          </Text>
+        </View>
       </View>
+
+      <Feather
+        name="chevron-right"
+        size={18}
+        color="#A0A0A0"
+        style={estilosAnunciosComerciante.seta}
+      />
     </Pressable>
   );
-}
+});
 
-/* ---------- tela ---------- */
+/* ---------- Tela de anúncios ---------- */
 
-export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: Props) {
+export default function ComercianteAnunciosScreen({
+  onHelpPress,
+  onTabChange,
+}: Props) {
   const [anuncios, setAnuncios] = useState<anuncio[]>([]);
-  const [comerciosPorId, setComerciosPorId] = useState<Record<string, comercio>>({});
+  const [comerciosPorId, setComerciosPorId] = useState<
+    Record<string, comercio>
+  >({});
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [anuncioSelecionado, setAnuncioSelecionado] = useState<anuncio | null>(null);
+  const [anuncioSelecionado, setAnuncioSelecionado] =
+    useState<anuncio | null>(null);
 
   const carregar = useCallback(async () => {
     try {
       setErro(null);
+
       const [listaAnuncios, listaComercios] = await Promise.all([
         getAnuncios(),
         getComercios(),
       ]);
 
-      // Sem login ainda: mostra TODOS os anúncios válidos, os que encerram antes primeiro.
-      // Quando o login funcionar, filtre aqui por comercioId dos comércios do usuário.
+      // Mantém apenas anúncios que ainda não passaram da data final.
       const validos = listaAnuncios
         .filter(anuncioValido)
-        .sort((a, b) => isoParaData(a.dataFim).getTime() - isoParaData(b.dataFim).getTime());
+        .sort(
+          (a, b) =>
+            isoParaData(a.dataFim).getTime() -
+            isoParaData(b.dataFim).getTime()
+        );
 
       const mapa: Record<string, comercio> = {};
-      listaComercios.forEach((c) => {
-        mapa[String(c.id)] = c;
+
+      listaComercios.forEach((item) => {
+        mapa[String(item.id)] = item;
       });
 
       setAnuncios(validos);
       setComerciosPorId(mapa);
-    } catch (err) {
-      console.error('Erro ao buscar anúncios:', err);
-      setErro('Não foi possível carregar os anúncios. Puxe a lista para baixo para tentar de novo.');
+    } catch (error) {
+      console.error('Erro ao buscar anúncios:', error);
+      setErro('Não foi possível carregar os anúncios.');
     } finally {
       setCarregando(false);
       setAtualizando(false);
     }
   }, []);
 
-  // Recarrega sempre que a tela volta ao foco (ex.: depois de publicar um anúncio novo)
   useFocusEffect(
     useCallback(() => {
       carregar();
     }, [carregar])
   );
 
-  return (
-    <SafeAreaView style={styles.safeAreaComerciante}>
-      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
+  const atualizarLista = useCallback(() => {
+    setAtualizando(true);
+    carregar();
+  }, [carregar]);
 
-      <HeaderPadrao titulo="Anúncios" onHelpPress={onHelpPress} />
+  const abrirNovoAnuncio = useCallback(() => {
+    router.push('/comerciante/novo-anuncio');
+  }, []);
+
+  const abrirAnuncio = useCallback((item: anuncio) => {
+    setAnuncioSelecionado(item);
+  }, []);
+
+  const renderizarAnuncio = useCallback(
+    ({ item }: { item: anuncio }) => (
+      <AnuncioCard
+        item={item}
+        nomeComercio={
+          comerciosPorId[String(item.comercioId)]?.name ?? 'Comércio'
+        }
+        onPress={abrirAnuncio}
+      />
+    ),
+    [comerciosPorId, abrirAnuncio]
+  );
+
+  return (
+    <SafeAreaView style={estilosAnunciosComerciante.tela}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={Cores.Principal}
+      />
+
+      <HeaderPadrao
+        titulo="Meus anúncios"
+        onHelpPress={onHelpPress}
+      />
 
       {carregando ? (
-        <View style={estilos.centro}>
+        <View style={estilosAnunciosComerciante.centro}>
           <ActivityIndicator size="large" color={Cores.Principal} />
+          <Text style={estilosAnunciosComerciante.textoCarregando}>
+            Carregando anúncios...
+          </Text>
         </View>
       ) : (
         <FlatList
-          style={estilos.lista}
-          contentContainerStyle={estilos.listaConteudo}
+          style={estilosAnunciosComerciante.lista}
+          contentContainerStyle={estilosAnunciosComerciante.listaConteudo}
           data={anuncios}
           keyExtractor={(item) => String(item.id)}
-          renderItem={({ item }) => (
-            <AnuncioCard
-              item={item}
-              nomeComercio={comerciosPorId[String(item.comercioId)]?.name ?? 'Comércio'}
-              onPress={setAnuncioSelecionado}
-            />
-          )}
+          renderItem={renderizarAnuncio}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+          removeClippedSubviews
           refreshControl={
             <RefreshControl
               refreshing={atualizando}
-              onRefresh={() => {
-                setAtualizando(true);
-                carregar();
-              }}
+              onRefresh={atualizarLista}
               tintColor={Cores.Principal}
               colors={[Cores.Principal]}
             />
           }
           ListHeaderComponent={
-            <Pressable
-              style={estilos.botaoNovo}
-              onPress={() => router.push('/comerciante/novo-anuncio')}
-            >
-              <Feather name="plus" size={18} color={Cores.branco} />
-              <Text style={estilos.botaoNovoTexto}>Novo anúncio</Text>
-            </Pressable>
+            <View style={estilosAnunciosComerciante.cabecalhoLista}>
+              <View style={estilosAnunciosComerciante.introducao}>
+                <Text style={estilosAnunciosComerciante.tituloSecao}>
+                  Ofertas do seu comércio
+                </Text>
+                <Text style={estilosAnunciosComerciante.subtitulo}>
+                  Gerencie suas promoções em um só lugar.
+                </Text>
+              </View>
+
+              <Pressable
+                style={({ pressed }) => [
+                  estilosAnunciosComerciante.botaoNovo,
+                  pressed && estilosAnunciosComerciante.botaoPressionado,
+                ]}
+                onPress={abrirNovoAnuncio}
+              >
+                <Feather
+                  name="plus-circle"
+                  size={19}
+                  color={Cores.branco}
+                />
+                <Text style={estilosAnunciosComerciante.botaoNovoTexto}>
+                  Novo anúncio
+                </Text>
+              </Pressable>
+
+              <View style={estilosAnunciosComerciante.contagem}>
+                <Text style={estilosAnunciosComerciante.contagemTexto}>
+                  Anúncios ativos
+                </Text>
+                <View style={estilosAnunciosComerciante.contagemNumero}>
+                  <Text style={estilosAnunciosComerciante.contagemNumeroTexto}>
+                    {anuncios.length}
+                  </Text>
+                </View>
+              </View>
+            </View>
           }
           ListEmptyComponent={
-            <View style={estilos.vazio}>
-              <Text style={estilos.vazioTexto}>
-                {erro ?? 'Nenhum anúncio ativo no momento. Toque em "Novo anúncio" para publicar o primeiro.'}
+            <View style={estilosAnunciosComerciante.vazio}>
+              <View style={estilosAnunciosComerciante.iconeVazio}>
+                <Feather
+                  name={erro ? 'alert-circle' : 'tag'}
+                  size={28}
+                  color={Cores.Principal}
+                />
+              </View>
+
+              <Text style={estilosAnunciosComerciante.vazioTitulo}>
+                {erro ? 'Algo deu errado' : 'Nenhum anúncio ativo'}
               </Text>
+
+              <Text style={estilosAnunciosComerciante.vazioTexto}>
+                {erro
+                  ? `${erro} Puxe a lista para baixo para tentar novamente.`
+                  : 'Suas promoções aparecerão aqui. Que tal publicar a primeira?'}
+              </Text>
+
+              {erro && (
+                <Pressable
+                  style={estilosAnunciosComerciante.botaoTentar}
+                  onPress={atualizarLista}
+                >
+                  <Text style={estilosAnunciosComerciante.botaoTentarTexto}>
+                    Tentar novamente
+                  </Text>
+                </Pressable>
+              )}
             </View>
           }
         />
       )}
 
-      <Footer onTabChange={onTabChange} activeTab="anuncios" tipoUser="comerciante" />
+      <Footer
+        onTabChange={onTabChange}
+        activeTab="anuncios"
+        tipoUser="comerciante"
+      />
 
       <AnuncioModal
         anuncio={anuncioSelecionado}
@@ -229,100 +384,6 @@ export default function ComercianteAnunciosScreen({ onHelpPress, onTabChange }: 
   );
 }
 
-const estilos = StyleSheet.create({
-  centro: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  lista: {
-    flex: 1,
-  },
-  listaConteudo: {
-    padding: 16,
-    paddingBottom: 24,
-    gap: 12,
-  },
-  botaoNovo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: Cores.Destaques,
-    borderRadius: 12,
-    paddingVertical: 12,
-    marginBottom: 4,
-  },
-  botaoNovoTexto: {
-    color: Cores.branco,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  card: {
-    flexDirection: 'row',
-    gap: 12,
-    padding: 10,
-    backgroundColor: Cores.branco,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#EEE',
-  },
-  cardImagem: {
-    width: 88,
-    height: 88,
-    borderRadius: 10,
-    backgroundColor: '#F0F0F0',
-  },
-  cardCorpo: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  cardTitulo: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#241713',
-  },
-  cardComercio: {
-    fontSize: 12,
-    color: '#8A8A8A',
-    marginTop: 2,
-  },
-  precoLinha: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-    marginTop: 6,
-  },
-  precoPromo: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Cores.Destaques,
-  },
-  precoAntigo: {
-    fontSize: 12,
-    color: '#8A8A8A',
-    textDecorationLine: 'line-through',
-  },
-  prazo: {
-    fontSize: 11,
-    color: '#8A8A8A',
-    marginTop: 4,
-  },
-  prazoUrgente: {
-    color: Cores.Destaques,
-    fontWeight: '600',
-  },
-  prazoAgendado: {
-    color: '#555',
-    fontWeight: '600',
-  },
-  vazio: {
-    padding: 24,
-    alignItems: 'center',
-  },
-  vazioTexto: {
-    color: 'gray',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-});
+
+
+

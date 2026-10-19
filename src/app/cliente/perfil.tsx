@@ -1,107 +1,85 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+import React from 'react';
 import {
     View,
     Text,
     TouchableOpacity,
     StatusBar,
-    Image,
-    ActivityIndicator,
     Alert,
+    ScrollView,
+    StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
-import { styles } from '../../globais/styles';
-import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
+import { Cores } from '../../globais/cores';
+import { estilosPerfilCliente } from '@/src/globais/styles';
 
-
-import Header from '../componentes/header';
 import Footer from '../componentes/footer';
-import { supabase } from '@/src/bancoDeDados/supabaseClient';
 import HeaderPadrao from '../componentes/header_padrao';
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
 
-
-
-/*type UsuarioPerfil = {
-    id: string;
-    nome: string;
-    fotoUrl: string | null;
+type ItemMenu = {
+    chave: string;
+    icone: keyof typeof Ionicons.glyphMap;
+    texto: string;
+    descricao: string;
+    onPress: () => void;
+    destrutivo?: boolean;
 };
-*/
 
 export default function TelaPerfil({
-    onProfilePress,
     onHelpPress,
     onTabChange,
-    activeTab,
 }: Props) {
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState<string | null>(null);/*
-    const [usuario, setUsuario] = useState<UsuarioPerfil | null>(null);
-    
-
-    const buscarUsuarioLogado = useCallback(async () => {
-        try {
-            setCarregando(true);
-            setErro(null);
-
-            const { data: authData, error: authError } = await supabase.auth.getUser();
-            if (authError || !authData?.user) {
-                throw new Error('Não foi possível identificar o usuário logado.');
-            }
-
-            const { data, error } = await supabase
-                .from('usuarios')
-                .select('id, nome, foto_url')
-                .eq('id', authData.user.id)
-                .single();
-
-            if (error || !data) {
-                throw new Error('Não foi possível carregar os dados do perfil.');
-            }
-
-            setUsuario({
-                id: data.id,
-                nome: data.nome,
-                fotoUrl: data.foto_url,
-            });
-        } catch (e) {
-            setErro(e instanceof Error ? e.message : 'Erro ao carregar perfil.');
-        } finally {
-            setCarregando(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        buscarUsuarioLogado();
-    }, [buscarUsuarioLogado]);*/
-
     const handleComerciosAvaliados = () => {
         router.push('./visualizarAvaliacoes');
     };
 
     const handleEditarPerfil = () => {
-        //router.push('/perfil/editar');
+        Alert.alert(
+            'Editar perfil',
+            'A tela de edição de perfil ainda não está disponível.'
+        );
     };
 
     const handleAlterarSenha = () => {
-        //router.push('/perfil/senha');
+        Alert.alert(
+            'Alterar senha',
+            'A funcionalidade de alteração de senha ainda não está disponível.'
+        );
     };
 
     const handleSairDaConta = () => {
-        Alert.alert('Sair da conta', 'Tem certeza que deseja sair?', [
-            { text: 'Cancelar', style: 'cancel' },
-            {
-                text: 'Sair',
-                style: 'destructive',
-                onPress: async () => {
-                    await supabase.auth.signOut();
-                    router.replace('../../usuario/login');
+        Alert.alert(
+            'Sair da conta',
+            'Tem certeza de que deseja sair da sua conta?',
+            [
+                {
+                    text: 'Cancelar',
+                    style: 'cancel',
                 },
-            },
-        ]);
+                {
+                    text: 'Sair',
+                    style: 'destructive',
+                    onPress: async () => {
+                        const { error } = await supabase.auth.signOut();
+
+                        if (error) {
+                            Alert.alert(
+                                'Erro',
+                                'Não foi possível sair da conta. Tente novamente.'
+                            );
+                            return;
+                        }
+
+                        router.replace('../../usuario/login');
+                    },
+                },
+            ]
+        );
     };
 
     const handleExcluirPerfil = () => {
@@ -109,199 +87,306 @@ export default function TelaPerfil({
             'Excluir perfil',
             'Essa ação é permanente e não pode ser desfeita. Deseja continuar?',
             [
-                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Cancelar',
+                    style: 'cancel',
+                },
                 {
                     text: 'Excluir',
                     style: 'destructive',
-                    /*onPress: async () => {
-                        try {
-                            if (!usuario) return;
-                            const { error } = await supabase
-                                .from('usuarios')
-                                .delete()
-                                .eq('id', usuario.id);
-                            if (error) throw error;
-
-                            await supabase.auth.signOut();
-                            //router.replace('/login');
-                        } catch (e) {
-                            Alert.alert('Erro', 'Não foi possível excluir o perfil. Tente novamente.');
-                        }
-                    },*/
+                    onPress: () => {
+                        Alert.alert(
+                            'Funcionalidade indisponível',
+                            'A exclusão de perfil ainda precisa ser implementada.'
+                        );
+                    },
                 },
             ]
         );
     };
 
-    type ItemMenu = {
-        chave: string;
-        icone: keyof typeof Ionicons.glyphMap;
-        texto: string;
-        onPress: () => void;
-        destrutivo?: boolean;
-    };
-
-    const secoes: { titulo: string; itens: ItemMenu[] }[] = [
+    const secoes: {
+        titulo: string;
+        subtitulo: string;
+        itens: ItemMenu[];
+    }[] = [
         {
             titulo: 'Minha atividade',
+            subtitulo: 'Suas interações com o comércio local',
             itens: [
-                { chave: 'avaliados', icone: 'star', texto: 'Comércios avaliados', onPress: handleComerciosAvaliados },
+                {
+                    chave: 'avaliados',
+                    icone: 'star-outline',
+                    texto: 'Comércios avaliados',
+                    descricao: 'Veja as avaliações que você fez',
+                    onPress: handleComerciosAvaliados,
+                },
             ],
         },
         {
             titulo: 'Minha conta',
+            subtitulo: 'Gerencie suas informações',
             itens: [
-                { chave: 'editar', icone: 'pencil', texto: 'Editar perfil', onPress: handleEditarPerfil },
-                { chave: 'senha', icone: 'lock-closed', texto: 'Alterar senha', onPress: handleAlterarSenha },
-            ],
-        },
-        {
-            titulo: 'Conta',
-            itens: [
-                { chave: 'sair', icone: 'log-out', texto: 'Sair da conta', onPress: handleSairDaConta },
-                { chave: 'excluir', icone: 'trash', texto: 'Excluir perfil', onPress: handleExcluirPerfil, destrutivo: true },
+                {
+                    chave: 'editar',
+                    icone: 'person-outline',
+                    texto: 'Editar perfil',
+                    descricao: 'Atualize seus dados pessoais',
+                    onPress: handleEditarPerfil,
+                },
+                {
+                    chave: 'senha',
+                    icone: 'lock-closed-outline',
+                    texto: 'Alterar senha',
+                    descricao: 'Mantenha sua conta protegida',
+                    onPress: handleAlterarSenha,
+                },
             ],
         },
     ];
 
     return (
-        <SafeAreaView style={styles.safeAreaHome}>
-            <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
+        <SafeAreaView style={estilosPerfilCliente.safeArea} edges={['top', 'left', 'right']}>
+            <StatusBar
+                barStyle="light-content"
+                backgroundColor={Cores.Principal}
+            />
 
-            <HeaderPadrao titulo="Meu perfil" onHelpPress={onHelpPress} />
+            <HeaderPadrao
+                titulo="Meu perfil"
+                onHelpPress={onHelpPress}
+            />
 
-            {carregando ? (
-                <View style={{ flex: 1 }}>
-                    <View style={{ alignItems: 'center', paddingVertical: 35 }}>
-                        <Image
-                            // source={
-                            //     // usuario?.fotoUrl
-                            //     //     ? { uri: usuario.fotoUrl }
-                            //     //     : require('../../../assets/imagens/avatar-padrao.png') // ajuste o caminho do avatar padrão
-                            // }
-                            style={{
-                                width: 100,
-                                height: 100,
-                                borderRadius: 48,
-                                backgroundColor: Cores.Destaques,
-                            }}
-                            resizeMode="cover"
-                        />
-                        <Text style={{ fontSize: 25, fontWeight: '700', marginTop: 15 }}>
-                            {/* {usuario?.nome ?? 'Usuário'} */}
-                            User Name
-                        </Text>
+            <ScrollView
+                style={estilosPerfilCliente.scroll}
+                contentContainerStyle={estilosPerfilCliente.conteudo}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Apresentação do perfil */}
+                <View style={estilosPerfilCliente.perfilCard}>
+                    <View style={estilosPerfilCliente.decoracaoSuperior} />
+
+                    <View style={estilosPerfilCliente.avatarContainer}>
+                        <View style={estilosPerfilCliente.avatar}>
+                            <Ionicons
+                                name="person"
+                                size={43}
+                                color={Cores.Principal}
+                            />
+                        </View>
+
+                        <View style={estilosPerfilCliente.selo}>
+                            <Ionicons
+                                name="checkmark"
+                                size={13}
+                                color="#FFFFFF"
+                            />
+                        </View>
                     </View>
 
-                    {secoes.map((secao) => (
-                        <View key={secao.titulo} style={{ marginBottom: 20, paddingHorizontal: 20, borderBottomWidth: 1,
-                                        borderBottomColor: '#fff8f8'}}>
-                            <Text style={styles.cardNameHome}>
+                    <Text style={estilosPerfilCliente.nomePerfil}>
+                        Minha conta
+                    </Text>
+
+                    <Text style={estilosPerfilCliente.descricaoPerfil}>
+                        Explore, avalie e valorize os comércios do Cabral.
+                    </Text>
+
+                    <View style={estilosPerfilCliente.divisorPerfil} />
+
+                    <View style={estilosPerfilCliente.mensagemLocal}>
+                        <Ionicons
+                            name="location-outline"
+                            size={19}
+                            color={Cores.Principal}
+                        />
+                        <Text style={estilosPerfilCliente.textoLocal}>
+                            Conectado ao comércio local
+                        </Text>
+                    </View>
+                </View>
+
+                {/* Seções do menu */}
+                {secoes.map((secao) => (
+                    <View key={secao.titulo} style={estilosPerfilCliente.secao}>
+                        <View style={estilosPerfilCliente.cabecalhoSecao}>
+                            <Text style={estilosPerfilCliente.tituloSecao}>
                                 {secao.titulo}
                             </Text>
 
-                            {secao.itens.map((item) => (
-                                <TouchableOpacity
-                                    key={item.chave}
-                                    onPress={item.onPress}
-                                    style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        paddingVertical: 14,
-                                        
-                                    }}
-                                >
-                                    <Ionicons
-                                        name={item.icone}
-                                        size={25}
-                                        color={item.destrutivo ? Cores.Destaques: Cores.Principal}
-                                        style={{ marginRight: 12 }}
-                                    />
-                                    <Text
-                                        style={{
-                                            fontSize: 17,
-                                            color: item.destrutivo ? Cores.Destaques : Cores.texto,
-                                        }}
+                            <Text style={estilosPerfilCliente.subtituloSecao}>
+                                {secao.subtitulo}
+                            </Text>
+                        </View>
+
+                        <View style={estilosPerfilCliente.cardMenu}>
+                            {secao.itens.map((item, index) => (
+                                <React.Fragment key={item.chave}>
+                                    {index > 0 && (
+                                        <View style={estilosPerfilCliente.divisorItem} />
+                                    )}
+
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
+                                        onPress={item.onPress}
+                                        style={estilosPerfilCliente.itemMenu}
                                     >
-                                        {item.texto}
-                                    </Text>
-                                </TouchableOpacity>
+                                        <View
+                                            style={[
+                                                estilosPerfilCliente.iconeContainer,
+                                                item.destrutivo &&
+                                                    estilosPerfilCliente.iconeDestrutivo,
+                                            ]}
+                                        >
+                                            <Ionicons
+                                                name={item.icone}
+                                                size={22}
+                                                color={
+                                                    item.destrutivo
+                                                        ? '#B83B35'
+                                                        : Cores.Principal
+                                                }
+                                            />
+                                        </View>
+
+                                        <View style={estilosPerfilCliente.textosItem}>
+                                            <Text
+                                                style={[
+                                                    estilosPerfilCliente.textoItem,
+                                                    item.destrutivo &&
+                                                        estilosPerfilCliente.textoDestrutivo,
+                                                ]}
+                                            >
+                                                {item.texto}
+                                            </Text>
+
+                                            <Text style={estilosPerfilCliente.descricaoItem}>
+                                                {item.descricao}
+                                            </Text>
+                                        </View>
+
+                                        <Ionicons
+                                            name="chevron-forward"
+                                            size={19}
+                                            color="#A7A09A"
+                                        />
+                                    </TouchableOpacity>
+                                </React.Fragment>
                             ))}
                         </View>
-                    ))}
-                </View>
-            ) : erro ? (
-                <View style={{ flex: 1, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
-                    <Text style={{ color: 'gray', textAlign: 'center', marginBottom: 12 }}>{erro}</Text>
-                    <TouchableOpacity /*onPress={buscarUsuarioLogado}*/ style={{ padding: 10 }}>
-                        <Text style={{ color: Cores.Principal, fontWeight: '600' }}>Tentar novamente</Text>
-                    </TouchableOpacity>
-                </View>
-            ) : (
-                <View style={{ flex: 1 }}>
-                    <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-                        <Image
-                            // source={
-                            //     // usuario?.fotoUrl
-                            //     //     ? { uri: usuario.fotoUrl }
-                            //     //     : require('../../../assets/imagens/avatar-padrao.png') // ajuste o caminho do avatar padrão
-                            // }
-                            style={{
-                                width: 96,
-                                height: 96,
-                                borderRadius: 48,
-                                backgroundColor: '#eee',
-                            }}
-                            resizeMode="cover"
-                        />
-                        <Text style={{ fontSize: 18, fontWeight: '700', marginTop: 12 }}>
-                            {/* {usuario?.nome ?? 'Usuário'} */}
-                            Sophia
+                    </View>
+                ))}
+
+                {/* Ações da conta */}
+                <View style={estilosPerfilCliente.secao}>
+                    <View style={estilosPerfilCliente.cabecalhoSecao}>
+                        <Text style={estilosPerfilCliente.tituloSecao}>
+                            Acesso e segurança
+                        </Text>
+
+                        <Text style={estilosPerfilCliente.subtituloSecao}>
+                            Gerencie o acesso à sua conta
                         </Text>
                     </View>
 
-                    {secoes.map((secao) => (
-                        <View key={secao.titulo} style={{ marginBottom: 20, paddingHorizontal: 20 }}>
-                            <Text style={{ fontSize: 13, fontWeight: '600', color: 'gray', marginBottom: 8 }}>
-                                {secao.titulo}
-                            </Text>
+                    <View style={estilosPerfilCliente.cardMenu}>
+                        <TouchableOpacity
+                            activeOpacity={0.7}
+                            onPress={handleSairDaConta}
+                            style={estilosPerfilCliente.itemMenu}
+                        >
+                            <View style={estilosPerfilCliente.iconeContainer}>
+                                <Ionicons
+                                    name="log-out-outline"
+                                    size={22}
+                                    color={Cores.Principal}
+                                />
+                            </View>
 
-                            {secao.itens.map((item) => (
-                                <TouchableOpacity
-                                    key={item.chave}
-                                    onPress={item.onPress}
-                                    style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        paddingVertical: 14,
-                                        borderBottomWidth: 1,
-                                        borderBottomColor: '#eee',
-                                    }}
+                            <View style={estilosPerfilCliente.textosItem}>
+                                <Text style={estilosPerfilCliente.textoItem}>
+                                    Sair da conta
+                                </Text>
+
+                                <Text style={estilosPerfilCliente.descricaoItem}>
+                                    Encerrar sua sessão neste dispositivo
+                                </Text>
+                            </View>
+
+                            <Ionicons
+                                name="chevron-forward"
+                                size={19}
+                                color="#A7A09A"
+                            />
+                        </TouchableOpacity>
+
+                        <View style={estilosPerfilCliente.divisorItem} />
+
+                        <TouchableOpacity
+                            activeOpacity={0.7}
+                            onPress={handleExcluirPerfil}
+                            style={estilosPerfilCliente.itemMenu}
+                        >
+                            <View
+                                style={[
+                                    estilosPerfilCliente.iconeContainer,
+                                    estilosPerfilCliente.iconeDestrutivo,
+                                ]}
+                            >
+                                <Ionicons
+                                    name="trash-outline"
+                                    size={22}
+                                    color="#B83B35"
+                                />
+                            </View>
+
+                            <View style={estilosPerfilCliente.textosItem}>
+                                <Text
+                                    style={[
+                                        estilosPerfilCliente.textoItem,
+                                        estilosPerfilCliente.textoDestrutivo,
+                                    ]}
                                 >
-                                    <Ionicons
-                                        name={item.icone}
-                                        size={20}
-                                        color={item.destrutivo ? Cores.Destaques : Cores.Principal}
-                                        style={{ marginRight: 12 }}
-                                    />
-                                    <Text
-                                        style={{
-                                            fontSize: 15,
-                                            color: item.destrutivo ? Cores.Destaques : Cores.Principal,
-                                        }}
-                                    >
-                                        {item.texto}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    ))}
-                </View>
-            )}
+                                    Excluir perfil
+                                </Text>
 
-            <Footer onTabChange={onTabChange} activeTab="perfil"
-            tipoUser='cliente' />
+                                <Text style={estilosPerfilCliente.descricaoItem}>
+                                    Remover sua conta permanentemente
+                                </Text>
+                            </View>
+
+                            <Ionicons
+                                name="chevron-forward"
+                                size={19}
+                                color="#A7A09A"
+                            />
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                <View style={estilosPerfilCliente.rodape}>
+                    <Ionicons
+                        name="heart"
+                        size={14}
+                        color={Cores.Destaques}
+                    />
+
+                    <Text style={estilosPerfilCliente.textoRodape}>
+                        InCharge: feito para valorizar o comércio do Cabral
+                    </Text>
+
+                    <Text style={estilosPerfilCliente.versao}>
+                        Diego, Luísa e Sophia
+                    </Text>
+                </View>
+            </ScrollView>
+
+            <Footer
+                onTabChange={onTabChange}
+                activeTab="perfil"
+                tipoUser="cliente"
+            />
         </SafeAreaView>
     );
-
 }
+

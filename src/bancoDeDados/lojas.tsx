@@ -86,7 +86,6 @@ export async function getCategorias(): Promise<categoria[]> {
     console.error('[getCategorias] erro do Supabase:', error);
     throw error;
   }
-  console.log('[getCategorias] linhas recebidas:', data?.length ?? 0, data);
   return (data ?? []).map(mapCategoria);
 }
 

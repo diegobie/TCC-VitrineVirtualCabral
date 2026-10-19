@@ -177,14 +177,13 @@ const handleEnviar = async () => {
 
             setEnviandoFotosExtras(true);
 
-            console.log(`Enviando ${resultado.assets.length} foto(s) extra...`);
+            
 
             // Cada foto é enviada para o bucket do Supabase.
             // O retorno de uploadImagemComercio é a URL pública.
             const urlsEnviadas = await Promise.all(
                 resultado.assets.map(async (asset) => {
                     const url = await uploadImagemComercio(asset.uri);
-                    console.log('Foto extra enviada:', url);
                     return url;
                 })
             );
@@ -192,7 +191,7 @@ const handleEnviar = async () => {
             // Guarda as URLs que realmente foram retornadas pelo Supabase.
             setFotosExtras((atual) => [...atual, ...urlsEnviadas]);
 
-            console.log('URLs das fotos extras:', urlsEnviadas);
+    
 
         } catch (error) {
             console.error('Erro ao enviar fotos extras:', error);

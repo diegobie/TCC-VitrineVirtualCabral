@@ -1,5 +1,1531 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform, Dimensions } from 'react-native';
 import { Cores } from './cores';
+const LARGURA_TELA = Dimensions.get('window').width;
+export const estilosDetalhesClientes = StyleSheet.create({
+    tela: {
+        flex: 1,
+        backgroundColor: '#FAF8F5',
+    },
+
+    conteudo: {
+        paddingBottom: 25,
+    },
+
+    topo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 18,
+        paddingVertical: 13,
+    },
+
+    botaoVoltar: {
+        width: 42,
+        height: 42,
+        borderRadius: 14,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    topoTitulo: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: Cores.texto,
+    },
+
+    espacadorTopo: {
+        width: 42,
+    },
+
+    fotosContainer: {
+        width: '100%',
+        height: 245,
+        backgroundColor: '#EEE7E0',
+        position: 'relative',
+        overflow: 'hidden',
+    },
+
+    fotoPrincipal: {
+        width: LARGURA_TELA,
+        height: 245,
+    },
+
+    semFoto: {
+        height: 245,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 9,
+    },
+
+    textoSemFoto: {
+        color: '#89817A',
+        fontSize: 13,
+    },
+
+    indicadoresFotos: {
+        position: 'absolute',
+        bottom: 14,
+        alignSelf: 'center',
+        flexDirection: 'row',
+        gap: 6,
+        alignItems: 'center',
+    },
+
+    indicador: {
+        width: 7,
+        height: 7,
+        borderRadius: 5,
+        backgroundColor: 'rgba(255,255,255,0.65)',
+    },
+
+    indicadorAtivo: {
+        width: 20,
+        backgroundColor: '#FFFFFF',
+    },
+
+    contadorFotos: {
+        position: 'absolute',
+        right: 14,
+        bottom: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+        backgroundColor: 'rgba(30,30,30,0.6)',
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 20,
+    },
+
+    textoContadorFotos: {
+        fontSize: 11,
+        color: '#FFFFFF',
+        fontWeight: '600',
+    },
+
+    cardPrincipal: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        padding: 19,
+        marginHorizontal: 16,
+        marginTop: -1,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    nomeERating: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: 10,
+    },
+
+    nomeContainer: {
+        flex: 1,
+        paddingRight: 5,
+    },
+
+    nomeComercio: {
+        fontSize: 23,
+        lineHeight: 29,
+        fontWeight: '800',
+        color: Cores.texto,
+        marginBottom: 10,
+    },
+
+    etiquetaLocal: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 5,
+        backgroundColor: '#F3EDE6',
+        borderRadius: 20,
+        paddingHorizontal: 9,
+        paddingVertical: 5,
+    },
+
+    textoEtiqueta: {
+        fontSize: 11,
+        fontWeight: '600',
+        color: Cores.Destaques,
+    },
+
+    notaContainer: {
+        alignItems: 'flex-end',
+        paddingTop: 3,
+    },
+
+    notaLinha: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+
+    notaValor: {
+        fontSize: 21,
+        fontWeight: '800',
+        color: Cores.texto,
+    },
+
+    quantidadeNotas: {
+        fontSize: 11,
+        color: '#89817A',
+        marginTop: 5,
+        textAlign: 'right',
+    },
+
+    divisor: {
+        height: 1,
+        backgroundColor: '#F0EBE5',
+        marginVertical: 18,
+    },
+
+    enderecoLinha: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 11,
+    },
+
+    iconeEndereco: {
+        width: 42,
+        height: 42,
+        borderRadius: 13,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    enderecoTextoContainer: {
+        flex: 1,
+    },
+
+    rotuloEndereco: {
+        fontSize: 10,
+        letterSpacing: 0.8,
+        fontWeight: '800',
+        color: '#89817A',
+        marginBottom: 4,
+    },
+
+    textoEndereco: {
+        flex: 1,
+        fontSize: 13,
+        lineHeight: 19,
+        color: Cores.Destaques,
+        fontWeight: '600',
+    },
+
+    botaoAvaliar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 11,
+        backgroundColor: Cores.Destaques,
+        marginHorizontal: 16,
+        marginTop: 15,
+        borderRadius: 15,
+        minHeight: 54,
+        paddingHorizontal: 18,
+    },
+
+    textoBotaoAvaliar: {
+        flex: 1,
+        color: '#FFFFFF',
+        fontSize: 15,
+        fontWeight: '700',
+        textAlign: 'center',
+    },
+
+    cardGasto: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 17,
+        padding: 15,
+        marginHorizontal: 16,
+        marginTop: 13,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    iconeGasto: {
+        width: 45,
+        height: 45,
+        borderRadius: 14,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    gastoTextoContainer: {
+        flex: 1,
+    },
+
+    gastoTitulo: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: Cores.texto,
+        marginBottom: 4,
+    },
+
+    gastoDescricao: {
+        fontSize: 11,
+        lineHeight: 16,
+        color: '#89817A',
+    },
+
+    gastoValor: {
+        fontSize: 16,
+        fontWeight: '800',
+        color: Cores.Principal,
+    },
+
+    secao: {
+        marginTop: 28,
+    },
+
+    cabecalhoSecao: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 10,
+        paddingHorizontal: 19,
+        marginBottom: 15,
+    },
+
+    tituloSecao: {
+        fontSize: 19,
+        fontWeight: '800',
+        color: Cores.texto,
+        marginBottom: 5,
+    },
+
+    subtituloSecao: {
+        fontSize: 12,
+        lineHeight: 18,
+        color: '#89817A',
+    },
+
+    botaoVerTodos: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 2,
+    },
+
+    textoVerTodos: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: Cores.Principal,
+    },
+
+    listaProdutos: {
+        paddingHorizontal: 16,
+        gap: 12,
+        paddingBottom: 3,
+    },
+
+    produtoCard: {
+        width: 205,
+        minHeight: 184,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 17,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    produtoIcone: {
+        width: 39,
+        height: 39,
+        borderRadius: 12,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 12,
+    },
+
+    produtoCategoria: {
+        fontSize: 11,
+        color: Cores.Principal,
+        fontWeight: '700',
+        marginBottom: 7,
+    },
+
+    produtoDescricao: {
+        fontSize: 13,
+        lineHeight: 19,
+        color: Cores.texto,
+        flex: 1,
+        marginBottom: 12,
+    },
+
+    produtoLinhaPreco: {
+        borderTopWidth: 1,
+        borderTopColor: '#F0EBE5',
+        paddingTop: 11,
+    },
+
+    produtoPreco: {
+        fontSize: 17,
+        fontWeight: '800',
+        color: Cores.Destaques,
+    },
+
+    cardVerMais: {
+        width: 140,
+        minHeight: 184,
+        backgroundColor: '#F3EDE6',
+        borderRadius: 17,
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 15,
+        gap: 12,
+    },
+
+    textoCardVerMais: {
+        fontSize: 12,
+        lineHeight: 18,
+        fontWeight: '700',
+        textAlign: 'center',
+        color: Cores.Principal,
+    },
+
+    estadoVazio: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginHorizontal: 16,
+        paddingHorizontal: 22,
+        paddingVertical: 28,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 17,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    textoEstadoVazio: {
+        fontSize: 12,
+        lineHeight: 19,
+        color: '#89817A',
+        textAlign: 'center',
+        marginTop: 9,
+    },
+
+    resumoAvaliacoes: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    resumoNota: {
+        fontSize: 14,
+        fontWeight: '800',
+        color: Cores.texto,
+    },
+
+    listaComentarios: {
+        paddingHorizontal: 16,
+        gap: 11,
+    },
+
+    cardComentario: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 17,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    topoComentario: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 13,
+        gap: 10,
+    },
+
+    avatarComentario: {
+        width: 39,
+        height: 39,
+        borderRadius: 20,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    infoComentario: {
+        flex: 1,
+        gap: 5,
+    },
+
+    nomeAutor: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: Cores.texto,
+    },
+
+    estrelas: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+    },
+
+    dataComentario: {
+        fontSize: 10,
+        color: '#89817A',
+    },
+
+    textoComentario: {
+        fontSize: 13,
+        lineHeight: 21,
+        color: '#57514B',
+    },
+
+    botaoComentarios: {
+        minHeight: 45,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 13,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    textoBotaoComentarios: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: Cores.Destaques,
+    },
+
+    iconeSemComentario: {
+        width: 54,
+        height: 54,
+        borderRadius: 18,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    semComentarioTitulo: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: Cores.texto,
+        textAlign: 'center',
+        marginTop: 12,
+    },
+
+    carregando: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 13,
+    },
+
+    textoCarregando: {
+        fontSize: 13,
+        color: '#89817A',
+    },
+
+    rodape: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 7,
+        marginTop: 30,
+        paddingBottom: 8,
+    },
+
+    textoRodape: {
+        fontSize: 11,
+        color: '#89817A',
+    },
+});
+
+export const estilosHome = StyleSheet.create({
+  tela: {
+    flex: 1,
+    backgroundColor: '#FAF8F5',
+  },
+
+  lista: {
+    flex: 1,
+  },
+
+  conteudoLista: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 24,
+    flexGrow: 1,
+  },
+
+  cabecalhoLista: {
+    marginBottom: 12,
+  },
+
+  tituloSecao: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#2D2521',
+  },
+
+  subtitulo: {
+    fontSize: 13,
+    color: '#817872',
+    lineHeight: 19,
+    marginTop: 4,
+  },
+
+  resumo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFE8E1',
+    borderRadius: 13,
+    paddingVertical: 13,
+    paddingHorizontal: 12,
+    marginTop: 17,
+    marginBottom: 20,
+  },
+
+  resumoItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+
+  resumoIcone: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#FAF8F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  resumoTexto: {
+    flex: 1,
+  },
+
+  resumoNumero: {
+    color: '#2D2521',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+
+  resumoLegenda: {
+    color: '#817872',
+    fontSize: 11,
+    marginTop: 2,
+  },
+
+  divisorResumo: {
+    width: 1,
+    height: 35,
+    backgroundColor: '#DCD2C8',
+    marginHorizontal: 10,
+  },
+
+  tituloListaLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  tituloLista: {
+    color: '#2D2521',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
+  contagemLista: {
+    overflow: 'hidden',
+    color: Cores.Principal,
+    fontSize: 12,
+    fontWeight: '700',
+    backgroundColor: '#EFE8E1',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 7,
+  },
+
+  limparFiltros: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: 10,
+    paddingVertical: 5,
+  },
+
+  limparFiltrosTexto: {
+    color: Cores.Principal,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Cores.branco,
+    borderRadius: 13,
+    padding: 10,
+    marginBottom: 11,
+    borderWidth: 1,
+    borderColor: '#EEE8E2',
+  },
+
+  cardPressionado: {
+    opacity: 0.8,
+  },
+
+  imagemContainer: {
+    width: 96,
+    height: 100,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#EFEAE4',
+  },
+
+  imagemCard: {
+    width: '100%',
+    height: '100%',
+  },
+
+  corpoCard: {
+    flex: 1,
+    marginLeft: 12,
+    justifyContent: 'center',
+  },
+
+  nomeCard: {
+    color: '#2D2521',
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+
+  categoriaLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 5,
+  },
+
+  categoriaTexto: {
+    flex: 1,
+    color: '#817872',
+    fontSize: 11,
+  },
+
+  avaliacaoLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 5,
+    marginTop: 8,
+  },
+
+  estrelasLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 1,
+  },
+
+  estrelaPreenchida: {
+    // Mantém o ícone simples e consistente com o restante da tela.
+  },
+
+  notaTexto: {
+    color: '#514741',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+
+  quantidadeAvaliacoes: {
+    color: '#99918B',
+    fontSize: 11,
+  },
+
+  rodapeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+
+  avaliacoesLegenda: {
+    color: '#817872',
+    fontSize: 10,
+  },
+
+  iconeAbrir: {
+    width: 25,
+    height: 25,
+    borderRadius: 8,
+    backgroundColor: '#EFE8E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  centro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
+  textoCarregando: {
+    color: '#817872',
+    fontSize: 13,
+  },
+
+  vazio: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 38,
+  },
+
+  vazioIcone: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: '#EFE8E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+
+  vazioTitulo: {
+    color: '#2D2521',
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  vazioTexto: {
+    color: '#817872',
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 7,
+  },
+
+  botaoLimpar: {
+    marginTop: 15,
+    paddingHorizontal: 17,
+    paddingVertical: 10,
+    borderRadius: 9,
+    backgroundColor: Cores.Principal,
+  },
+
+  botaoLimparTexto: {
+    color: Cores.branco,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+});
+
+export const estilosAnunciosCliente = StyleSheet.create({
+  tela: {
+    flex: 1,
+    backgroundColor: '#FAF8F5',
+  },
+
+  lista: {
+    flex: 1,
+  },
+
+  conteudoLista: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 24,
+    flexGrow: 1,
+  },
+
+  cabecalhoLista: {
+    marginBottom: 14,
+  },
+
+  tituloSecao: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: '#2D2521',
+  },
+
+  subtitulo: {
+    fontSize: 13,
+    color: '#817872',
+    lineHeight: 19,
+    marginTop: 4,
+  },
+
+  resumo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFE8E1',
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 17,
+    marginBottom: 5,
+  },
+
+  resumoIcone: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#FAF8F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  resumoTexto: {
+    flex: 1,
+    marginLeft: 11,
+  },
+
+  resumoTitulo: {
+    color: '#2D2521',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
+  resumoSubtitulo: {
+    color: '#817872',
+    fontSize: 11,
+    marginTop: 3,
+  },
+
+  limparFiltros: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: 10,
+    paddingVertical: 5,
+  },
+
+  limparFiltrosTexto: {
+    color: Cores.Principal,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Cores.branco,
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 11,
+    borderWidth: 1,
+    borderColor: '#EEE8E2',
+  },
+
+  cardPressionado: {
+    opacity: 0.8,
+  },
+
+  imagemCard: {
+    width: 84,
+    height: 94,
+    borderRadius: 9,
+    backgroundColor: '#EFEAE4',
+  },
+
+  corpoCard: {
+    flex: 1,
+    marginLeft: 11,
+    justifyContent: 'center',
+  },
+
+  tituloCard: {
+    color: '#2D2521',
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 19,
+  },
+
+  linhaComercio: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 5,
+  },
+
+  nomeComercio: {
+    flex: 1,
+    color: '#817872',
+    fontSize: 11,
+  },
+
+  linhaPreco: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginTop: 7,
+  },
+
+  precoPromo: {
+    color: Cores.Destaques,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+
+  precoAntigo: {
+    color: '#99918B',
+    fontSize: 11,
+    textDecorationLine: 'line-through',
+  },
+
+  prazoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    marginTop: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: '#EFEAE4',
+  },
+
+  prazoContainerUrgente: {
+    backgroundColor: '#FFF0E8',
+  },
+
+  prazoTexto: {
+    color: Cores.Principal,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+
+  prazoTextoUrgente: {
+    color: Cores.Destaques,
+  },
+
+  seta: {
+    marginLeft: 4,
+    alignSelf: 'center',
+  },
+
+  centro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
+  textoCarregando: {
+    color: '#817872',
+    fontSize: 13,
+  },
+
+  vazio: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 38,
+  },
+
+  vazioIcone: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: '#EFE8E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+
+  vazioTitulo: {
+    color: '#2D2521',
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  vazioTexto: {
+    color: '#817872',
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 7,
+  },
+
+  botaoLimpar: {
+    marginTop: 15,
+    paddingHorizontal: 17,
+    paddingVertical: 10,
+    borderRadius: 9,
+    backgroundColor: Cores.Principal,
+  },
+
+  botaoLimparTexto: {
+    color: Cores.branco,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+});
+
+export const estilosPerfil = StyleSheet.create({
+  centro: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lista: {
+    flex: 1,
+  },
+  listaConteudo: {
+    padding: 16,
+    paddingBottom: 24,
+    gap: 14,
+  },
+  tituloLista: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#241713',
+    marginTop: 18,
+    marginBottom: 2,
+  },
+  tilesLinha: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tile: {
+    flex: 1,
+    backgroundColor: '#F7F5F0',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  tileValor: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#241713',
+  },
+  tileRotulo: {
+    fontSize: 11,
+    color: '#8A8A8A',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: Cores.branco,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#EEE',
+    padding: 14,
+    gap: 12,
+  },
+  cardTopo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  cardImagem: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: '#F0F0F0',
+  },
+  cardNome: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#241713',
+  },
+  cardCategoria: {
+    fontSize: 12,
+    color: '#8A8A8A',
+    marginTop: 2,
+  },
+  secaoTitulo: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#555',
+  },
+  barraLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: -4,
+  },
+  barraRotulo: {
+    width: 10,
+    fontSize: 12,
+    color: '#555',
+    textAlign: 'right',
+  },
+  barraTrilho: {
+    flex: 1,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#EEE',
+    overflow: 'hidden',
+  },
+  barraPreenchida: {
+    height: '100%',
+    borderRadius: 4,
+    backgroundColor: Cores.amarelo,
+  },
+  barraQuantidade: {
+    width: 24,
+    fontSize: 12,
+    color: '#555',
+    textAlign: 'right',
+  },
+  tendencia: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#F7F5F0',
+    borderRadius: 10,
+    padding: 10,
+  },
+  tendenciaTexto: {
+    flex: 1,
+    fontSize: 12,
+    color: '#444',
+    lineHeight: 17,
+  },
+  fatos: {
+    gap: 10,
+  },
+  fato: {
+    gap: 2,
+  },
+  fatoRotulo: {
+    fontSize: 12,
+    color: '#8A8A8A',
+  },
+  fatoValor: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#241713',
+  },
+  ultima: {
+    gap: 6,
+  },
+  ultimaTopo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  ultimaData: {
+    fontSize: 11,
+    color: 'gray',
+  },
+  ultimaTexto: {
+    fontSize: 13,
+    color: '#444',
+    lineHeight: 19,
+  },
+  acoes: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  acao: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 10,
+    paddingVertical: 11,
+  },
+  acaoPrimaria: {
+    backgroundColor: Cores.Destaques,
+  },
+  acaoPrimariaTexto: {
+    color: Cores.branco,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  acaoSecundaria: {
+    borderWidth: 1,
+    borderColor: Cores.Principal,
+  },
+  acaoSecundariaTexto: {
+    color: Cores.Principal,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  vazio: {
+    padding: 24,
+    alignItems: 'center',
+  },
+  vazioTexto: {
+    color: 'gray',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+});
+
+export const estilosAnunciosComerciante = StyleSheet.create({
+  tela: {
+    flex: 1,
+    backgroundColor: '#FAF8F5',
+  },
+
+  lista: {
+    flex: 1,
+  },
+
+  listaConteudo: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 24,
+    flexGrow: 1,
+  },
+
+  cabecalhoLista: {
+    marginBottom: 6,
+  },
+
+  introducao: {
+    marginBottom: 16,
+  },
+
+  tituloSecao: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#2D2521',
+  },
+
+  subtitulo: {
+    fontSize: 13,
+    color: '#817872',
+    marginTop: 4,
+    lineHeight: 19,
+  },
+
+  botaoNovo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Cores.Destaques,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+
+  botaoPressionado: {
+    opacity: 0.8,
+  },
+
+  botaoNovoTexto: {
+    color: Cores.branco,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  contagem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+
+  contagemTexto: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#514741',
+  },
+
+  contagemNumero: {
+    minWidth: 28,
+    height: 26,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    backgroundColor: '#EFE8E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  contagemNumeroTexto: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Cores.Destaques,
+  },
+
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Cores.branco,
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#EEE8E2',
+  },
+
+  cardPressionado: {
+    opacity: 0.8,
+  },
+
+  cardImagem: {
+    width: 82,
+    height: 90,
+    borderRadius: 9,
+    backgroundColor: '#F0ECE8',
+  },
+
+  cardCorpo: {
+    flex: 1,
+    justifyContent: 'center',
+    marginLeft: 11,
+  },
+
+  cardTitulo: {
+    color: '#2D2521',
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 19,
+  },
+
+  comercioLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+
+  cardComercio: {
+    flex: 1,
+    color: '#817872',
+    fontSize: 11,
+  },
+
+  precoLinha: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginTop: 7,
+  },
+
+  precoPromo: {
+    color: Cores.Destaques,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
+  precoAntigo: {
+    color: '#99918B',
+    fontSize: 11,
+    textDecorationLine: 'line-through',
+  },
+  seta: {
+    marginLeft: 4,
+    alignSelf: 'center',
+  },
+  prazoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    marginTop: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 7,
+    borderRadius: 6,
+    backgroundColor: '#F1EEE9',
+  },
+
+  prazoContainerUrgente: {
+    backgroundColor: '#FFF0E8',
+  },
+
+  prazoContainerAgendado: {
+    backgroundColor: '#EDEFF5',
+  },
+
+  prazo: {
+    color: '#655C55',
+    fontSize: 10,
+    fontWeight: '500',
+  },
+
+  prazoUrgente: {
+    color: Cores.Destaques,
+    fontWeight: '700',
+  },
+
+  prazoAgendado: {
+    color: Cores.Principal,
+    fontWeight: '600',
+  },
+
+  centro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
+  textoCarregando: {
+    fontSize: 13,
+    color: '#817872',
+  },
+
+  vazio: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 42,
+  },
+
+  iconeVazio: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#EFE8E1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+
+  vazioTitulo: {
+    color: '#2D2521',
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  vazioTexto: {
+    color: '#817872',
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 7,
+  },
+
+  botaoTentar: {
+    marginTop: 16,
+    backgroundColor: Cores.Principal,
+    borderRadius: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+
+  botaoTentarTexto: {
+    color: Cores.branco,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+});
 export const estilosHomeComerciante = StyleSheet.create({
   tela: {
     flex: 1,
@@ -1422,3 +2948,209 @@ export const styles = StyleSheet.create({
     marginTop: 6,
   },
 });
+export const estilosPerfilCliente = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#FAF8F5',
+    },
+
+    scroll: {
+        flex: 1,
+    },
+
+    conteudo: {
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        paddingBottom: 28,
+    },
+
+    perfilCard: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 22,
+        paddingHorizontal: 22,
+        paddingTop: 25,
+        paddingBottom: 19,
+        alignItems: 'center',
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+        marginBottom: 29,
+    },
+
+    decoracaoSuperior: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 7,
+        backgroundColor: Cores.Principal,
+    },
+
+    avatarContainer: {
+        marginTop: 2,
+        marginBottom: 15,
+        position: 'relative',
+    },
+
+    avatar: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: '#F1E8DF',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 4,
+        borderColor: '#FFFFFF',
+    },
+
+    selo: {
+        position: 'absolute',
+        right: 1,
+        bottom: 3,
+        width: 25,
+        height: 25,
+        borderRadius: 13,
+        backgroundColor: Cores.Principal,
+        borderWidth: 3,
+        borderColor: '#FFFFFF',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    nomePerfil: {
+        fontSize: 23,
+        fontWeight: '800',
+        color: Cores.texto,
+        textAlign: 'center',
+        marginBottom: 7,
+    },
+
+    descricaoPerfil: {
+        fontSize: 14,
+        lineHeight: 21,
+        color: '#77716C',
+        textAlign: 'center',
+        maxWidth: 270,
+    },
+
+    divisorPerfil: {
+        height: 1,
+        backgroundColor: '#F0EBE5',
+        width: '100%',
+        marginTop: 21,
+        marginBottom: 15,
+    },
+
+    mensagemLocal: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 7,
+    },
+
+    textoLocal: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: Cores.Principal,
+    },
+
+    secao: {
+        marginBottom: 27,
+    },
+
+    cabecalhoSecao: {
+        marginBottom: 12,
+        paddingHorizontal: 2,
+    },
+
+    tituloSecao: {
+        fontSize: 19,
+        fontWeight: '800',
+        color: Cores.texto,
+        marginBottom: 5,
+    },
+
+    subtituloSecao: {
+        fontSize: 13,
+        lineHeight: 19,
+        color: '#89817A',
+    },
+
+    cardMenu: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 17,
+        paddingHorizontal: 13,
+        borderWidth: 1,
+        borderColor: '#F0E9E2',
+    },
+
+    itemMenu: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 15,
+        paddingHorizontal: 2,
+        minHeight: 77,
+    },
+
+    iconeContainer: {
+        width: 45,
+        height: 45,
+        borderRadius: 14,
+        backgroundColor: '#F3EDE6',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 13,
+    },
+
+    iconeDestrutivo: {
+        backgroundColor: '#FBEDEC',
+    },
+
+    textosItem: {
+        flex: 1,
+        paddingRight: 8,
+    },
+
+    textoItem: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: Cores.texto,
+        marginBottom: 5,
+    },
+
+    textoDestrutivo: {
+        color: '#B83B35',
+    },
+
+    descricaoItem: {
+        fontSize: 12,
+        lineHeight: 17,
+        color: '#89817A',
+    },
+
+    divisorItem: {
+        height: 1,
+        backgroundColor: '#F1ECE7',
+        marginLeft: 59,
+    },
+
+    rodape: {
+        alignItems: 'center',
+        paddingTop: 5,
+        paddingBottom: 10,
+        gap: 8,
+    },
+
+    textoRodape: {
+        fontSize: 12,
+        color: '#89817A',
+        textAlign: 'center',
+    },
+
+    versao: {
+        fontSize: 11,
+        color: '#AAA29B',
+        marginTop: 2,
+    },
+});
+

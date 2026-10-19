@@ -1,194 +1,500 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, {
+  memo,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
+
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   FlatList,
   StatusBar,
   Image,
   ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
 } from 'react-native';
-import { router, Stack } from 'expo-router';
 
-import { styles } from '../../globais/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useFocusEffect } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+
 import { Cores } from '../../globais/cores';
 import { Props } from '../../globais/props';
-import { getComercios, getCategorias, categoria, comercio } from '../../bancoDeDados/lojas';
+import { estilosHome } from '@/src/globais/styles';
+
+import {
+  getComercios,
+  getCategorias,
+  categoria,
+  comercio,
+} from '../../bancoDeDados/lojas';
+
 import { getQuantidadeAvaliacoesPorComercio } from '../../bancoDeDados/avaliacoes';
-import Header from "../componentes/header";
+
+import Header from '../componentes/header';
 import Footer from '../componentes/footer';
 import FiltroModal from '../componentes/FIltroModal';
 
+/* ---------- Estrelas ---------- */
 
-function Stars({ rating, max = 5 }: { rating: number; max?: number }) {
+const Stars = memo(function Stars({
+  rating,
+}: {
+  rating: number;
+}) {
+  const nota = Math.max(0, Math.min(5, Math.round(rating || 0)));
+
   return (
-    <View style={styles.starsRowHome}>
-      {Array.from({ length: max }).map((_, i) => (
-        <Text
-          key={i}
-          style={[styles.starHome, i < rating ? styles.starFilledHome : styles.starEmptyHome]}
-        >
-          ★
-        </Text>
+    <View style={estilosHome.estrelasLinha}>
+      {Array.from({ length: 5 }).map((_, index) => (
+        <Feather
+          key={index}
+          name="star"
+          size={13}
+          color={index < nota ? '#E5A23B' : '#D8D1CA'}
+          style={index < nota ? estilosHome.estrelaPreenchida : undefined}
+        />
       ))}
     </View>
   );
+});
+
+/* ---------- Card de comércio ---------- */
+
+interface ComercioCardProps {
+  item: comercio;
+  quantidadeAvaliacoes: number;
 }
 
-function ComercioCard({ item, quantidadeAvaliacoes }: { item: comercio; quantidadeAvaliacoes: number }) {
+const ComercioCard = memo(function ComercioCard({
+  item,
+  quantidadeAvaliacoes,
+}: ComercioCardProps) {
+  const abrirDetalhes = useCallback(() => {
+    router.push({
+      pathname: '/cliente/detalhes',
+      params: { id: String(item.id) },
+    });
+  }, [item.id]);
+
   return (
-    <TouchableOpacity
-      style={styles.cardHome}
-      activeOpacity={0.85}
-      onPress={() => router.push({
-        pathname: '/cliente/detalhes',
-        params: { id: item.id }
-      })}
+    <Pressable
+      style={({ pressed }) => [
+        estilosHome.card,
+        pressed && estilosHome.cardPressionado,
+      ]}
+      onPress={abrirDetalhes}
     >
-      <Image source={item.image} style={styles.cardImageHome} resizeMode="cover" />
-      <View style={styles.cardBodyHome}>
-        <Text style={styles.cardNameHome}>{item.name}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={estilosHome.imagemContainer}>
+        <Image
+          source={item.image}
+          style={estilosHome.imagemCard}
+          resizeMode="cover"
+        />
+      </View>
+
+      <View style={estilosHome.corpoCard}>
+        <Text style={estilosHome.nomeCard} numberOfLines={2}>
+          {item.name}
+        </Text>
+
+        {!!item.category && (
+          <View style={estilosHome.categoriaLinha}>
+            <Feather
+              name="tag"
+              size={11}
+              color={Cores.Principal}
+            />
+            <Text style={estilosHome.categoriaTexto} numberOfLines={1}>
+              {item.category}
+            </Text>
+          </View>
+        )}
+
+        <View style={estilosHome.avaliacaoLinha}>
           <Stars rating={item.rating} />
-          <Text style={{ fontSize: 12, color: '#8A8A8A' }}>({quantidadeAvaliacoes})</Text>
+
+          <Text style={estilosHome.notaTexto}>
+            {Number(item.rating || 0).toFixed(1)}
+          </Text>
+
+          <Text style={estilosHome.quantidadeAvaliacoes}>
+            ({quantidadeAvaliacoes})
+          </Text>
+        </View>
+
+        <View style={estilosHome.rodapeCard}>
+          <Text style={estilosHome.avaliacoesLegenda}>
+            {quantidadeAvaliacoes === 1
+              ? '1 avaliação'
+              : `${quantidadeAvaliacoes} avaliações`}
+          </Text>
+
+          <View style={estilosHome.iconeAbrir}>
+            <Feather
+              name="arrow-up-right"
+              size={15}
+              color={Cores.Principal}
+            />
+          </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
-}
+});
+
+/* ---------- Tela inicial do cliente ---------- */
 
 export default function TelaComercios({
   onProfilePress,
   onHelpPress,
   onTabChange,
-  activeTab,
 }: Props) {
-
   const [todosComercios, setTodosComercios] = useState<comercio[]>([]);
-  const [avaliacoesPorComercio, setAvaliacoesPorComercio] = useState<Record<number, number>>({});
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState<string | null>(null);
-  const [filtroVisivel, setFiltroVisivel] = useState(false);
-  const [textoBusca, setTextoBusca] = useState('');
-  const [precoMaximoFiltro, setPrecoMaximoFiltro] = useState<number | null>(null);
-  const [categoriasFiltro, setCategoriasFiltro] = useState<string[] | null>(null);
+  const [avaliacoesPorComercio, setAvaliacoesPorComercio] =
+    useState<Record<string, number>>({});
   const [todasCategorias, setTodasCategorias] = useState<categoria[]>([]);
 
+  const [carregando, setCarregando] = useState(true);
+  const [atualizando, setAtualizando] = useState(false);
+  const [erro, setErro] = useState(false);
+
+  const [filtroVisivel, setFiltroVisivel] = useState(false);
+  const [textoBusca, setTextoBusca] = useState('');
+  const [precoMaximoFiltro, setPrecoMaximoFiltro] =
+    useState<number | null>(null);
+  const [categoriasFiltro, setCategoriasFiltro] =
+    useState<string[] | null>(null);
+
+  const carregar = useCallback(async () => {
+    try {
+      setErro(false);
+
+      const [
+        listaComercios,
+        categorias,
+        contagemAvaliacoes,
+      ] = await Promise.all([
+        getComercios(),
+        getCategorias(),
+        getQuantidadeAvaliacoesPorComercio(),
+      ]);
+
+      setTodosComercios(listaComercios);
+      setTodasCategorias(categorias);
+
+      const contagens: Record<string, number> = {};
+
+      Object.entries(contagemAvaliacoes).forEach(([id, quantidade]) => {
+        contagens[String(id)] = quantidade;
+      });
+
+      setAvaliacoesPorComercio(contagens);
+    } catch (error) {
+      console.error('Erro ao carregar a tela inicial:', error);
+      setErro(true);
+    } finally {
+      setCarregando(false);
+      setAtualizando(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [carregar])
+  );
+
   const nomesCategorias = useMemo(
-    () => todasCategorias.filter((c) => c.categoriaPaiId === null).map((c) => c.nome),
+    () =>
+      todasCategorias
+        .filter((item) => item.categoriaPaiId === null)
+        .map((item) => item.nome),
     [todasCategorias]
   );
 
-  useEffect(() => {
-    let ativo = true;
-
-    Promise.all([
-      getComercios(),
-      getCategorias(),
-      getQuantidadeAvaliacoesPorComercio(),
-    ])
-      .then(([listaComercios, categorias, contagemAvaliacoes]) => {
-        if (!ativo) return;
-        setTodosComercios(listaComercios);
-        setTodasCategorias(categorias); // ← corrigido: popula o estado que o useMemo realmente lê
-        setAvaliacoesPorComercio(contagemAvaliacoes);
-      })
-      .catch((err) => {
-        console.error('Erro ao buscar comércios:', err);
-        if (ativo) setErro('Não foi possível carregar os comércios.');
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
   const comerciosExibidos = useMemo(() => {
-    let lista = todosComercios;
+    let lista = [...todosComercios];
 
-    if (textoBusca.trim() !== '') {
+    // 1. Aplicação dos Filtros (Busca, Preço e Categoria)
+    const busca = textoBusca.trim().toLowerCase();
+
+    if (busca) {
       lista = lista.filter((item) =>
-        item.name.toLowerCase().includes(textoBusca.toLowerCase())
+        item.name.toLowerCase().includes(busca)
       );
     }
 
     if (precoMaximoFiltro !== null) {
-      lista = lista.filter((item) => (item.averageSpend ?? 0) <= precoMaximoFiltro);
-    }
-    if (categoriasFiltro !== null) {
-      lista = lista.filter((item) =>
-        item.category ? categoriasFiltro.includes(item.category) : false
+      lista = lista.filter(
+        (item) => (item.averageSpend ?? 0) <= precoMaximoFiltro
       );
     }
 
+    if (categoriasFiltro && categoriasFiltro.length > 0) {
+      lista = lista.filter(
+        (item) =>
+          !!item.category && categoriasFiltro.includes(item.category)
+      );
+    }
+
+    // 2. Cálculo da Ordenação Bayesiana
+    // Média de nota padrão da plataforma (ex: 3.5)
+    const C = 3.5;
+    // Peso de peso/confiança (número de avaliações virtuais necessárias)
+    const m = 3;
+
+    lista.sort((a, b) => {
+      const vA = avaliacoesPorComercio[String(a.id)] ?? 0;
+      const rA = a.rating || 0;
+      const pontuacaoA = (vA * rA + m * C) / (vA + m);
+
+      const vB = avaliacoesPorComercio[String(b.id)] ?? 0;
+      const rB = b.rating || 0;
+      const pontuacaoB = (vB * rB + m * C) / (vB + m);
+
+      // Ordena da maior pontuação para a menor
+      return pontuacaoB - pontuacaoA;
+    });
+
     return lista;
-  }, [todosComercios, textoBusca, precoMaximoFiltro, categoriasFiltro]);
+  }, [
+    todosComercios,
+    textoBusca,
+    precoMaximoFiltro,
+    categoriasFiltro,
+    avaliacoesPorComercio,
+  ]);
 
-  const handleSearchOnPage = (textoDigitado: string) => {
-    setTextoBusca(textoDigitado);
-  };
+  const aplicarFiltro = useCallback(
+    ({
+      categorias,
+      precoMaximo,
+    }: {
+      categorias: string[] | null;
+      precoMaximo: number | null;
+    }) => {
+      setCategoriasFiltro(categorias);
+      setPrecoMaximoFiltro(precoMaximo);
+      setFiltroVisivel(false);
+    },
+    []
+  );
 
-  const handleAplicarFiltro = ({ categorias, precoMaximo }: { categorias: string[] | null; precoMaximo: number | null }) => {
-    setPrecoMaximoFiltro(precoMaximo);
-    setCategoriasFiltro(categorias);
-    setFiltroVisivel(false);
-  };
+  const limparFiltros = useCallback(() => {
+    setTextoBusca('');
+    setCategoriasFiltro(null);
+    setPrecoMaximoFiltro(null);
+  }, []);
+
+  const renderizarComercio = useCallback(
+    ({ item }: { item: comercio }) => (
+      <ComercioCard
+        item={item}
+        quantidadeAvaliacoes={
+          avaliacoesPorComercio[String(item.id)] ?? 0
+        }
+      />
+    ),
+    [avaliacoesPorComercio]
+  );
+
+  const temFiltros =
+    textoBusca.trim() !== '' ||
+    precoMaximoFiltro !== null ||
+    Boolean(categoriasFiltro?.length);
+
+  const totalAvaliacoes = useMemo(
+    () =>
+      Object.values(avaliacoesPorComercio).reduce(
+        (total, quantidade) => total + quantidade,
+        0
+      ),
+    [avaliacoesPorComercio]
+  );
 
   return (
-    <SafeAreaView style={styles.safeAreaHome}>
+    <SafeAreaView style={estilosHome.tela}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={Cores.Principal}
+      />
 
-      <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
-
-      <Header onProfilePress={onProfilePress}
+      <Header
+        onProfilePress={onProfilePress}
         onFilterPress={() => setFiltroVisivel(true)}
         onHelpPress={onHelpPress}
-        onSearch={handleSearchOnPage} />
+        placeholder="Pesquisar comércios..."
+        onSearch={setTextoBusca}
+      />
 
       {carregando ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={Cores.Principal} />
-        </View>
-      ) : erro ? (
-        <View style={{ padding: 20, alignItems: 'center' }}>
-          <Text style={{ color: 'gray', textAlign: 'center' }}>{erro}</Text>
+        <View style={estilosHome.centro}>
+          <ActivityIndicator
+            size="large"
+            color={Cores.Principal}
+          />
+          <Text style={estilosHome.textoCarregando}>
+            Encontrando comércios...
+          </Text>
         </View>
       ) : (
         <FlatList
           data={comerciosExibidos}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ComercioCard
-              item={item}
-              quantidadeAvaliacoes={avaliacoesPorComercio[Number(item.id)] ?? 0}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={renderizarComercio}
+          style={estilosHome.lista}
+          contentContainerStyle={estilosHome.conteudoLista}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          removeClippedSubviews
+          refreshControl={
+            <RefreshControl
+              refreshing={atualizando}
+              onRefresh={() => {
+                setAtualizando(true);
+                carregar();
+              }}
+              tintColor={Cores.Principal}
+              colors={[Cores.Principal]}
             />
-          )}
-          contentContainerStyle={styles.listContentHome}
-          style={styles.listHome}
-          ListEmptyComponent={() => (
-            <View style={{ padding: 20, alignItems: 'center' }}>
-              <Text style={{ color: 'gray', textAlign: 'center' }}>
-                Nenhum comércio encontrado com esse nome.
+          }
+          ListHeaderComponent={
+            <View style={estilosHome.cabecalhoLista}>
+              <Text style={estilosHome.tituloSecao}>
+                Descubra o Cabral
               </Text>
+
+              <Text style={estilosHome.subtitulo}>
+                Encontre comércios e serviços perto de você.
+              </Text>
+
+              <View style={estilosHome.resumo}>
+                <View style={estilosHome.resumoItem}>
+                  <View style={estilosHome.resumoIcone}>
+                    <Feather
+                      name="shopping-bag"
+                      size={17}
+                      color={Cores.Principal}
+                    />
+                  </View>
+
+                  <View style={estilosHome.resumoTexto}>
+                    <Text style={estilosHome.resumoNumero}>
+                      {todosComercios.length}
+                    </Text>
+                    <Text style={estilosHome.resumoLegenda}>
+                      comércios
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={estilosHome.divisorResumo} />
+
+                <View style={estilosHome.resumoItem}>
+                  <View style={estilosHome.resumoIcone}>
+                    <Feather
+                      name="star"
+                      size={17}
+                      color="#D69A32"
+                    />
+                  </View>
+
+                  <View style={estilosHome.resumoTexto}>
+                    <Text style={estilosHome.resumoNumero}>
+                      {totalAvaliacoes}
+                    </Text>
+                    <Text style={estilosHome.resumoLegenda}>
+                      avaliações
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <View style={estilosHome.tituloListaLinha}>
+                <Text style={estilosHome.tituloLista}>
+                  Comércios disponíveis
+                </Text>
+
+                <Text style={estilosHome.contagemLista}>
+                  {comerciosExibidos.length}
+                </Text>
+              </View>
+
+              {temFiltros && (
+                <Pressable
+                  style={estilosHome.limparFiltros}
+                  onPress={limparFiltros}
+                >
+                  <Feather
+                    name="x-circle"
+                    size={15}
+                    color={Cores.Principal}
+                  />
+                  <Text style={estilosHome.limparFiltrosTexto}>
+                    Limpar pesquisa e filtros
+                  </Text>
+                </Pressable>
+              )}
             </View>
-          )}
+          }
+          ListEmptyComponent={
+            <View style={estilosHome.vazio}>
+              <View style={estilosHome.vazioIcone}>
+                <Feather
+                  name={erro ? 'alert-circle' : 'search'}
+                  size={28}
+                  color={Cores.Principal}
+                />
+              </View>
+
+              <Text style={estilosHome.vazioTitulo}>
+                {erro
+                  ? 'Não foi possível carregar'
+                  : temFiltros
+                    ? 'Nenhum comércio encontrado'
+                    : 'Nenhum comércio cadastrado'}
+              </Text>
+
+              <Text style={estilosHome.vazioTexto}>
+                {erro
+                  ? 'Verifique sua conexão e puxe a lista para baixo para tentar novamente.'
+                  : temFiltros
+                    ? 'Experimente mudar a pesquisa ou ajustar os filtros.'
+                    : 'Os comércios cadastrados aparecerão aqui.'}
+              </Text>
+
+              {temFiltros && !erro && (
+                <Pressable
+                  style={estilosHome.botaoLimpar}
+                  onPress={limparFiltros}
+                >
+                  <Text style={estilosHome.botaoLimparTexto}>
+                    Limpar filtros
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          }
         />
       )}
 
-      <Footer onTabChange={onTabChange}
+      <Footer
+        onTabChange={onTabChange}
         activeTab="home"
-        tipoUser='cliente' />
+        tipoUser="cliente"
+      />
 
       <FiltroModal
         visible={filtroVisivel}
         onClose={() => setFiltroVisivel(false)}
         categoriasDisponiveis={nomesCategorias}
-        onAplicar={handleAplicarFiltro}
+        onAplicar={aplicarFiltro}
       />
-
     </SafeAreaView>
   );
 }

@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { AntDesign, Feather, MaterialIcons } from '@expo/vector-icons';
 
-import { styles } from '../../globais/styles';
+import { styles, estilosPerfil } from '../../globais/styles';
 import { Cores } from '../../globais/cores';
 import { Props, formatCurrencyBRL } from '../../globais/props';
 import Footer from '../componentes/footer';
@@ -172,9 +172,9 @@ function formatarNota(nota: number, total: number): string {
 
 function Tile({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
-    <View style={estilos.tile}>
-      <Text style={estilos.tileValor}>{valor}</Text>
-      <Text style={estilos.tileRotulo}>{rotulo}</Text>
+    <View style={estilosPerfil.tile}>
+      <Text style={estilosPerfil.tileValor}>{valor}</Text>
+      <Text style={estilosPerfil.tileRotulo}>{rotulo}</Text>
     </View>
   );
 }
@@ -191,13 +191,13 @@ function BarraNota({
   const pct = total > 0 ? (quantidade / total) * 100 : 0;
 
   return (
-    <View style={estilos.barraLinha}>
-      <Text style={estilos.barraRotulo}>{estrelas}</Text>
+    <View style={estilosPerfil.barraLinha}>
+      <Text style={estilosPerfil.barraRotulo}>{estrelas}</Text>
       <AntDesign name="star" size={11} color={Cores.amarelo} />
-      <View style={estilos.barraTrilho}>
-        <View style={[estilos.barraPreenchida, { width: `${pct}%` }]} />
+      <View style={estilosPerfil.barraTrilho}>
+        <View style={[estilosPerfil.barraPreenchida, { width: `${pct}%` }]} />
       </View>
-      <Text style={estilos.barraQuantidade}>{quantidade}</Text>
+      <Text style={estilosPerfil.barraQuantidade}>{quantidade}</Text>
     </View>
   );
 }
@@ -222,24 +222,24 @@ function ComercioInsightsCard({ dados }: { dados: InsightsComercio }) {
   const tendencia = descreverTendencia(dados.ultimos30, dados.anteriores30);
 
   return (
-    <View style={estilos.card}>
-      <View style={estilos.cardTopo}>
-        <Image source={c.image} style={estilos.cardImagem} resizeMode="cover" />
+    <View style={estilosPerfil.card}>
+      <View style={estilosPerfil.cardTopo}>
+        <Image source={c.image} style={estilosPerfil.cardImagem} resizeMode="cover" />
         <View style={{ flex: 1 }}>
-          <Text style={estilos.cardNome} numberOfLines={2}>
+          <Text style={estilosPerfil.cardNome} numberOfLines={2}>
             {c.name}
           </Text>
-          {c.category ? <Text style={estilos.cardCategoria}>{c.category}</Text> : null}
+          {c.category ? <Text style={estilosPerfil.cardCategoria}>{c.category}</Text> : null}
         </View>
       </View>
 
-      <View style={estilos.tilesLinha}>
+      <View style={estilosPerfil.tilesLinha}>
         <Tile valor={formatarNota(dados.notaMedia, dados.totalAvaliacoes)} rotulo="Nota média" />
         <Tile valor={String(dados.totalAvaliacoes)} rotulo="Avaliações" />
         <Tile valor={String(dados.anunciosAtivos)} rotulo="Anúncios ativos" />
       </View>
 
-      <Text style={estilos.secaoTitulo}>Avaliações por nota</Text>
+      <Text style={estilosPerfil.secaoTitulo}>Avaliações por nota</Text>
       {[5, 4, 3, 2, 1].map((estrelas) => (
         <BarraNota
           key={estrelas}
@@ -249,15 +249,15 @@ function ComercioInsightsCard({ dados }: { dados: InsightsComercio }) {
         />
       ))}
 
-      <View style={estilos.tendencia}>
+      <View style={estilosPerfil.tendencia}>
         <Feather name={tendencia.icone} size={16} color={tendencia.cor} />
-        <Text style={estilos.tendenciaTexto}>{tendencia.texto}</Text>
+        <Text style={estilosPerfil.tendenciaTexto}>{tendencia.texto}</Text>
       </View>
 
-      <View style={estilos.fatos}>
-        <View style={estilos.fato}>
-          <Text style={estilos.fatoRotulo}>Gasto médio por pessoa</Text>
-          <Text style={estilos.fatoValor}>
+      <View style={estilosPerfil.fatos}>
+        <View style={estilosPerfil.fato}>
+          <Text style={estilosPerfil.fatoRotulo}>Gasto médio por pessoa</Text>
+          <Text style={estilosPerfil.fatoValor}>
             {dados.gastoMedio != null
               ? `${formatCurrencyBRL(dados.gastoMedio)} (${dados.respostasGasto} ${
                   dados.respostasGasto === 1 ? 'resposta' : 'respostas'
@@ -266,60 +266,52 @@ function ComercioInsightsCard({ dados }: { dados: InsightsComercio }) {
           </Text>
         </View>
 
-        <View style={estilos.fato}>
-          <Text style={estilos.fatoRotulo}>Produtos</Text>
-          <Text style={estilos.fatoValor}>
+        <View style={estilosPerfil.fato}>
+          <Text style={estilosPerfil.fatoRotulo}>Produtos</Text>
+          <Text style={estilosPerfil.fatoValor}>
             {dados.totalProdutos === 0
               ? 'Nenhum cadastrado'
               : `${dados.totalProdutos} cadastrados`}
           </Text>
         </View>
 
-        <View style={estilos.fato}>
-          <Text style={estilos.fatoRotulo}>Próximo anúncio a encerrar</Text>
-          <Text style={estilos.fatoValor}>
+        <View style={estilosPerfil.fato}>
+          <Text style={estilosPerfil.fatoRotulo}>Próximo anúncio a encerrar</Text>
+          <Text style={estilosPerfil.fatoValor}>
             {dados.proximoAEncerrar ? formatarData(dados.proximoAEncerrar) : 'Nenhum anúncio ativo'}
           </Text>
         </View>
       </View>
 
       {dados.ultimaAvaliacao ? (
-        <View style={estilos.ultima}>
-          <Text style={estilos.secaoTitulo}>Última avaliação</Text>
-          <View style={estilos.ultimaTopo}>
+        <View style={estilosPerfil.ultima}>
+          <Text style={estilosPerfil.secaoTitulo}>Última avaliação</Text>
+          <View style={estilosPerfil.ultimaTopo}>
             <EstrelasFixas nota={dados.ultimaAvaliacao.rating} />
-            <Text style={estilos.ultimaData}>
+            <Text style={estilosPerfil.ultimaData}>
               {new Date(dados.ultimaAvaliacao.createdAt).toLocaleDateString('pt-BR')}
             </Text>
           </View>
           {dados.ultimaAvaliacao.texto ? (
-            <Text style={estilos.ultimaTexto} numberOfLines={3}>
+            <Text style={estilosPerfil.ultimaTexto} numberOfLines={3}>
               {dados.ultimaAvaliacao.texto}
             </Text>
           ) : null}
         </View>
       ) : null}
 
-      <View style={estilos.acoes}>
+      <View style={estilosPerfil.acoes}>
         <Pressable
-          style={[estilos.acao, estilos.acaoPrimaria]}
+          style={[estilosPerfil.acao, estilosPerfil.acaoPrimaria]}
           onPress={() =>
             router.push({ pathname: '/comerciante/alterar', params: { id: String(c.id) } })
           }
         >
           <Feather name="edit-2" size={15} color={Cores.branco} />
-          <Text style={estilos.acaoPrimariaTexto}>Editar dados</Text>
+          <Text style={estilosPerfil.acaoPrimariaTexto}>Editar dados</Text>
         </Pressable>
 
-        <Pressable
-          style={[estilos.acao, estilos.acaoSecundaria]}
-          onPress={() =>
-            router.push({ pathname: '/cliente/detalhes', params: { id: String(c.id) } })
-          }
-        >
-          <Feather name="eye" size={15} color={Cores.Principal} />
-          <Text style={estilos.acaoSecundariaTexto}>Ver como cliente</Text>
-        </Pressable>
+        
       </View>
     </View>
   );
@@ -378,13 +370,13 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
       <HeaderPadrao titulo="Meu perfil" onHelpPress={onHelpPress} />
 
       {carregando ? (
-        <View style={estilos.centro}>
+        <View style={estilosPerfil.centro}>
           <ActivityIndicator size="large" color={Cores.Principal} />
         </View>
       ) : (
         <FlatList
-          style={estilos.lista}
-          contentContainerStyle={estilos.listaConteudo}
+          style={estilosPerfil.lista}
+          contentContainerStyle={estilosPerfil.listaConteudo}
           data={insights}
           keyExtractor={(item) => String(item.comercio.id)}
           renderItem={({ item }) => <ComercioInsightsCard dados={item} />}
@@ -402,7 +394,7 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
           ListHeaderComponent={
             insights.length > 0 ? (
               <View>
-                <View style={estilos.tilesLinha}>
+                <View style={estilosPerfil.tilesLinha}>
                   <Tile valor={String(resumo.comercios)} rotulo="Comércios" />
                   <Tile valor={String(resumo.avaliacoes)} rotulo="Avaliações" />
                   <Tile
@@ -410,13 +402,13 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
                     rotulo="Nota média geral"
                   />
                 </View>
-                <Text style={estilos.tituloLista}>Seus comércios</Text>
+                <Text style={estilosPerfil.tituloLista}>Seus comércios</Text>
               </View>
             ) : null
           }
           ListEmptyComponent={
-            <View style={estilos.vazio}>
-              <Text style={estilos.vazioTexto}>
+            <View style={estilosPerfil.vazio}>
+              <Text style={estilosPerfil.vazioTexto}>
                 {erro ?? 'Nenhum comércio cadastrado. Cadastre o primeiro na tela inicial.'}
               </Text>
             </View>
@@ -429,197 +421,3 @@ export default function ComerciantePerfilScreen({ onHelpPress, onTabChange }: Pr
   );
 }
 
-const estilos = StyleSheet.create({
-  centro: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  lista: {
-    flex: 1,
-  },
-  listaConteudo: {
-    padding: 16,
-    paddingBottom: 24,
-    gap: 14,
-  },
-  tituloLista: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#241713',
-    marginTop: 18,
-    marginBottom: 2,
-  },
-  tilesLinha: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  tile: {
-    flex: 1,
-    backgroundColor: '#F7F5F0',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-  },
-  tileValor: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#241713',
-  },
-  tileRotulo: {
-    fontSize: 11,
-    color: '#8A8A8A',
-    marginTop: 2,
-    textAlign: 'center',
-  },
-  card: {
-    backgroundColor: Cores.branco,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#EEE',
-    padding: 14,
-    gap: 12,
-  },
-  cardTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  cardImagem: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    backgroundColor: '#F0F0F0',
-  },
-  cardNome: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#241713',
-  },
-  cardCategoria: {
-    fontSize: 12,
-    color: '#8A8A8A',
-    marginTop: 2,
-  },
-  secaoTitulo: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#555',
-  },
-  barraLinha: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: -4,
-  },
-  barraRotulo: {
-    width: 10,
-    fontSize: 12,
-    color: '#555',
-    textAlign: 'right',
-  },
-  barraTrilho: {
-    flex: 1,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#EEE',
-    overflow: 'hidden',
-  },
-  barraPreenchida: {
-    height: '100%',
-    borderRadius: 4,
-    backgroundColor: Cores.amarelo,
-  },
-  barraQuantidade: {
-    width: 24,
-    fontSize: 12,
-    color: '#555',
-    textAlign: 'right',
-  },
-  tendencia: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#F7F5F0',
-    borderRadius: 10,
-    padding: 10,
-  },
-  tendenciaTexto: {
-    flex: 1,
-    fontSize: 12,
-    color: '#444',
-    lineHeight: 17,
-  },
-  fatos: {
-    gap: 10,
-  },
-  fato: {
-    gap: 2,
-  },
-  fatoRotulo: {
-    fontSize: 12,
-    color: '#8A8A8A',
-  },
-  fatoValor: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#241713',
-  },
-  ultima: {
-    gap: 6,
-  },
-  ultimaTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  ultimaData: {
-    fontSize: 11,
-    color: 'gray',
-  },
-  ultimaTexto: {
-    fontSize: 13,
-    color: '#444',
-    lineHeight: 19,
-  },
-  acoes: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  acao: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderRadius: 10,
-    paddingVertical: 11,
-  },
-  acaoPrimaria: {
-    backgroundColor: Cores.Principal,
-  },
-  acaoPrimariaTexto: {
-    color: Cores.branco,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  acaoSecundaria: {
-    borderWidth: 1,
-    borderColor: Cores.Principal,
-  },
-  acaoSecundariaTexto: {
-    color: Cores.Principal,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  vazio: {
-    padding: 24,
-    alignItems: 'center',
-  },
-  vazioTexto: {
-    color: 'gray',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-});
