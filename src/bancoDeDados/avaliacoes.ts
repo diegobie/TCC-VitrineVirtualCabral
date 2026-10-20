@@ -94,38 +94,35 @@ export async function getComentariosComComercioPorCliente(
 }
 
 // Salva uma nova avaliação
-export async function salvarComentario({
-  comercioId,
-  rating,
-  texto,
-  gasto,
-  clienteId,
-}: {
+
+type DadosComentario = {
   comercioId: string;
+  usuarioId: string;
   rating: number;
   texto: string;
   gasto?: number;
-  clienteId?: number | null;
-}): Promise<comentario> {
-  const comercioIdNumero = Number(comercioId);
-  if (Number.isNaN(comercioIdNumero)) {
-    throw new Error('ID do comércio inválido.');
-  }
+};
 
-  const { data, error } = await supabase
+export async function salvarComentario({
+  comercioId,
+  usuarioId,
+  rating,
+  texto,
+  gasto,
+}: DadosComentario) {
+  const { error } = await supabase
     .from('avaliacoes')
     .insert({
-      comercio_id: comercioIdNumero,
+      comercio_id: comercioId,
+      user_id: usuarioId,
       rating: rating,
       texto: texto,
       gasto: gasto ?? null,
-      user_id: clienteId ?? null,
-    })
-    .select()
-    .single();
+    });
 
-  if (error) throw new Error(error.message);
-  return mapComentario(data);
+  if (error) {
+    throw error;
+  }
 }
 
 // Conta quantas avaliações UM comércio específico tem (tela de detalhes)

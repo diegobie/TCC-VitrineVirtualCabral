@@ -17,6 +17,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { styles } from "../../globais/styles";
 import { Cores } from "../../globais/cores";
 import { salvarComentario } from "@/src/bancoDeDados/avaliacoes";
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
 
 function StarRatingInput({ rating, onChange, max = 5 }: { rating: number; onChange: (n: number) => void; max?: number }) {
   return (
@@ -43,6 +44,15 @@ export default function TelaAvaliar() {
   const [enviando, setEnviando] = useState(false);
 
   const handleEnviar = async () => {
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      Alert.alert('Erro', 'Você precisa estar logado para avaliar.');
+      return;
+    }
+
+    const uid = user.id;
+
     if (notaSelecionada === 0) {
       Alert.alert('Selecione uma nota', 'Escolha de 1 a 5 estrelas antes de enviar.');
       return;
@@ -63,6 +73,7 @@ export default function TelaAvaliar() {
     try {
       await salvarComentario({
         comercioId: id,
+        usuarioId: uid,
         rating: notaSelecionada,
         texto: comentarioTexto,
         gasto: gastoNumero,
