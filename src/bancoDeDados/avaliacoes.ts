@@ -25,7 +25,7 @@ function mapComentario(row: any): comentario {
     texto: row.texto,
     gasto: row.gasto,
     createdAt: row.created_at,
-    clienteId: row.cliente_id,
+    clienteId: row.user_id,
     identificar: row.identificar,
   };
 }
@@ -62,7 +62,7 @@ export async function getComentariosPorCliente(clienteId: number): Promise<comen
   const { data, error } = await supabase
     .from('avaliacoes')
     .select('*')
-    .eq('cliente_id', clienteId)
+    .eq('user_id', clienteId)
     .order('created_at', { ascending: false });
 
   if (error) throw error;
@@ -71,7 +71,7 @@ export async function getComentariosPorCliente(clienteId: number): Promise<comen
 
 // Mesma coisa, já trazendo o nome do comércio junto
 export async function getComentariosComComercioPorCliente(
-  clienteId: number
+  clienteId: string
 ): Promise<comentarioComComercio[]> {
   const { data, error } = await supabase
     .from('avaliacoes')
@@ -82,13 +82,14 @@ export async function getComentariosComComercioPorCliente(
       texto,
       gasto,
       created_at,
-      cliente_id,
+      user_id,
       comercios ( name )
     `)
-    .eq('cliente_id', clienteId)
+    .eq('user_id', clienteId)
     .order('created_at', { ascending: false });
 
   if (error) throw error;
+
   return (data ?? []).map(mapComentarioComComercio);
 }
 
@@ -118,7 +119,7 @@ export async function salvarComentario({
       rating: rating,
       texto: texto,
       gasto: gasto ?? null,
-      cliente_id: clienteId ?? null,
+      user_id: clienteId ?? null,
     })
     .select()
     .single();

@@ -57,49 +57,85 @@ export default function LoginScreen() {
   };
 
   async function handleLogin() {
-    if (loading || !validate()) {
+  if (loading || !validate()) {
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    // 1. Fazer login
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: senha,
+    });
+
+    if (error) {
+      if (error.message.toLowerCase().includes('invalid login')) {
+        setErrors({
+          senha: 'E-mail ou senha incorretos.',
+        });
+      } else {
+        setErrors({
+          senha: error.message,
+        });
+      }
+
       return;
     }
 
-    setLoading(true);
+    const user = data.user;
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: senha,
-      });
-
-      if (error) {
-        setErrors({
-          email: undefined,
-          senha: undefined,
-        });
-
-        // Mensagem mais amigável para erros de autenticação.
-        if (
-          error.message.toLowerCase().includes('invalid login')
-        ) {
-          setErrors({
-            senha: 'E-mail ou senha incorretos.',
-          });
-        } else {
-          setErrors({
-            senha: error.message,
-          });
-        }
-
-        return;
-      }
-
-      router.replace('/cliente/home');
-    } catch (error) {
+    if (!user) {
       setErrors({
-        senha: 'Não foi possível entrar. Tente novamente.',
+        senha: 'Não foi possível identificar o usuário.',
       });
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    // 2. Buscar o tipo de usuário no banco
+    const { data: perfil, error: perfilError } = await supabase
+      .from('usuarios')
+      .select('tipo_usuario')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (perfilError) {
+      console.error('Erro ao consultar perfil:', perfilError);
+
+      setErrors({
+        senha: 'Não foi possível verificar seu tipo de usuário.',
+      });
+
+      return;
+    }
+
+    // 3. Se ainda não escolheu o tipo, ir para a tela de escolha
+    if (!perfil || !perfil.tipo_usuario) {
+      router.replace('/usuario/escolher');
+      return;
+    }
+
+    // 4. Redirecionar de acordo com o tipo salvo
+    if (perfil.tipo_usuario === 'cliente') {
+      router.replace('/cliente/home');
+    } else if (perfil.tipo_usuario === 'comerciante') {
+      router.replace('/comerciante/home');
+    } else {
+      setErrors({
+        senha: 'Tipo de usuário inválido. Entre em contato com o suporte.',
+      });
+    }
+  } catch (error) {
+    console.error('Erro no login:', error);
+
+    setErrors({
+      senha: 'Não foi possível entrar. Tente novamente.',
+    });
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <SafeAreaView style={estilos.safeArea}>

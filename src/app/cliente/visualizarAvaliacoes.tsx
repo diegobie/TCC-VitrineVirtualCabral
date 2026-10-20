@@ -25,6 +25,7 @@ import {
 
 import Header from '../componentes/header';
 import Footer from '../componentes/footer';
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
 
 // ID do cliente logado (troque futuramente por auth.getUser())
 const CLIENTE_ID = 1;
@@ -70,18 +71,35 @@ export default function TelaPerfil({
     const [painelVisivel, setPainelVisivel] = useState(false);
 
 const buscarAvaliacoesDoCliente = useCallback(async () => {
-    try {
-        setCarregando(true);
-        setErro(null);
+  try {
+    setCarregando(true);
+    setErro(null);
 
-        const lista = await getComentariosComComercioPorCliente(CLIENTE_ID); 
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-        setAvaliacoes(lista);
-    } catch (e) {
-        setErro(e instanceof Error ? e.message : 'Não foi possível carregar suas avaliações.');
-    } finally {
-        setCarregando(false);
+    if (authError) throw authError;
+
+    if (!user) {
+      throw new Error('Você precisa estar logado para ver suas avaliações.');
     }
+
+    const lista = await getComentariosComComercioPorCliente(user.id);
+
+    setAvaliacoes(lista);
+  } catch (e) {
+    console.error('Erro ao carregar avaliações:', e);
+
+    setErro(
+      e instanceof Error
+        ? e.message
+        : 'Não foi possível carregar suas avaliações.'
+    );
+  } finally {
+    setCarregando(false);
+  }
 }, []);
 
     useEffect(() => {

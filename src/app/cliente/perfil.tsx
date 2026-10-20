@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -7,8 +7,8 @@ import {
     StatusBar,
     Alert,
     ScrollView,
-    StyleSheet,
 } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -20,6 +20,8 @@ import { estilosPerfilCliente } from '@/src/globais/styles';
 import Footer from '../componentes/footer';
 import HeaderPadrao from '../componentes/header_padrao';
 import { supabase } from '@/src/bancoDeDados/supabaseClient';
+
+
 
 type ItemMenu = {
     chave: string;
@@ -34,8 +36,27 @@ export default function TelaPerfil({
     onHelpPress,
     onTabChange,
 }: Props) {
+    const [nomeUsuario, setNomeUsuario] = useState('');
+
+    useEffect(() => {
+        const buscarUsuario = async () => {
+            const { data, error } = await supabase.auth.getUser();
+
+            if (error || !data.user) {
+                console.log('Erro ao buscar usuário:', error);
+                return;
+            }
+
+            const nome = data.user.user_metadata?.nome;
+
+            setNomeUsuario(nome || 'Minha conta');
+        };
+
+        buscarUsuario();
+    }, []);
+
     const handleComerciosAvaliados = () => {
-        router.push('./visualizarAvaliacoes');
+        router.push('/cliente/visualizarAvaliacoes');
     };
 
     const handleEditarPerfil = () => {
@@ -44,7 +65,7 @@ export default function TelaPerfil({
             'A tela de edição de perfil ainda não está disponível.'
         );
     };
-
+ 
     const handleAlterarSenha = () => {
         Alert.alert(
             'Alterar senha',
@@ -185,7 +206,7 @@ export default function TelaPerfil({
                     </View>
 
                     <Text style={estilosPerfilCliente.nomePerfil}>
-                        Minha conta
+                        {nomeUsuario || 'Minha conta'}
                     </Text>
 
                     <Text style={estilosPerfilCliente.descricaoPerfil}>

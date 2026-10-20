@@ -11,6 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import { styles } from '../../globais/styles';
+import { supabase } from '@/src/bancoDeDados/supabaseClient';
 
 interface EscolhaScreenProps {
   onFazerCadastro?: () => void;
@@ -23,22 +24,56 @@ export default function EscolhaScreen({ onFazerCadastro }: EscolhaScreenProps) {
   const [tipoCarregando, setTipoCarregando] = useState<TipoUsuario | null>(null);
 
   const handleEscolha = async (tipo: TipoUsuario) => {
-    setLoading(true);
-    setTipoCarregando(tipo);
+  setLoading(true);
+  setTipoCarregando(tipo);
 
-    try {
-      if (tipo === 'cliente') {
-        router.push('../cliente/home');
-      } else {
-        router.push('../comerciante/home');
-      }
-    } catch (error) {
-      Alert.alert('Erro', 'Ocorreu um erro ao confirmar. Tente novamente.');
-    } finally {
-      setLoading(false);
-      setTipoCarregando(null);
+  try {
+    // Verifica se existe um usuário autenticado
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      Alert.alert(
+        'Erro',
+        'Usuário não autenticado. Faça login novamente.'
+      );
+      return;
     }
-  };
+
+    // Salva o tipo escolhido no perfil do usuário
+    const { error } = await supabase
+      .from('usuarios')
+      .upsert(
+        {
+          id: user.id,
+          tipo_usuario: tipo,
+        },
+        {
+          onConflict: 'id',
+        }
+      );
+
+    if (error) {
+      console.error('Erro ao salvar tipo de usuário:', error);
+      Alert.alert('Erro', 'Não foi possível salvar seu tipo de usuário.');
+      return;
+    }
+
+    // Redireciona de acordo com o tipo escolhido
+    if (tipo === 'cliente') {
+      router.replace('/cliente/home');
+    } else {
+      router.replace('/comerciante/home');
+    }
+  } catch (error) {
+    Alert.alert('Erro', 'Ocorreu um erro ao confirmar. Tente novamente.');
+  } finally {
+    setLoading(false);
+    setTipoCarregando(null);
+  }
+};
 
   return (
     

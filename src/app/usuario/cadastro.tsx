@@ -94,8 +94,20 @@ export default function RegisterScreen({ onCadastrar }: RegisterScreenProps) {
 
       await onCadastrar?.({ nomeCompleto, email: email.trim(), senha, confirmarSenha });
 
-      Alert.alert('Sucesso', 'Cadastro realizado! Verifique seu e-mail para confirmar sua conta.');
-      router.push('./escolher');
+      if (session) {
+        router.replace('/usuario/escolher');
+      } else {
+        Alert.alert(
+          'Confirme seu e-mail',
+          'Sua conta foi criada! Confirme seu e-mail e depois faça login para escolher seu perfil.',
+          [
+            {
+              text: 'OK',
+              onPress: () => router.replace('/usuario/login'),
+            },
+          ]
+        );
+      }
 
     } catch (error) {
       Alert.alert('Erro', 'Ocorreu um erro ao cadastrar. Tente novamente.');
