@@ -395,10 +395,6 @@ export default function TelaAnuncios({
                 Ofertas para você
               </Text>
 
-              <Text style={estilosAnunciosCliente.subtitulo}>
-                Encontre promoções dos comércios da sua região.
-              </Text>
-
               <View style={estilosAnunciosCliente.resumo}>
                 <View style={estilosAnunciosCliente.resumoIcone}>
                   <Feather
@@ -507,6 +503,4 @@ export default function TelaAnuncios({
     </SafeAreaView>
   );
 }
-
-/* ---------- Estilos exclusivos desta tela ---------- */
 

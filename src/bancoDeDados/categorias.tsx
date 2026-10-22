@@ -15,8 +15,19 @@ function mapCategoria(row: any): categoria {
     descricao: row.descricao,
   };
 }
-export async function getCategoria(): Promise<categoria[]> {
-  const { data, error } = await supabase.from('produtos').select('*');
-  if (error) throw error;
-  return (data ?? []).map(mapCategoria);
+export async function getCategoria(
+  categoryId: string
+): Promise<string> {
+  const { data, error } = await supabase
+    .from('categorias')
+    .select('nome')
+    .eq('id', categoryId)
+    .single();
+
+  if (error) {
+    console.error('Erro ao buscar categoria:', error);
+    return '';
+  }
+
+  return data?.nome ?? '';
 }

@@ -195,10 +195,8 @@ export default function ComercianteHomeScreen({
               <Text style={estilosHomeComerciante.saudacao}>
                 Gerencie seus estabelecimentos
               </Text>
-              <Text style={estilosHomeComerciante.subtitulo}>
-                Acesse os dados de cada comércio ou cadastre um novo.
-              </Text>
 
+              <View style={estilosHomeComerciante.adicionarContainer}>
               <Pressable
                 style={({ pressed }) => [
                   estilosHomeComerciante.botaoAdicionar,
@@ -229,6 +227,7 @@ export default function ComercianteHomeScreen({
                   color={Cores.Destaques}
                 />
               </Pressable>
+                </View>
 
               <View style={estilosHomeComerciante.tituloLista}>
                 <Text style={estilosHomeComerciante.tituloSecao}>

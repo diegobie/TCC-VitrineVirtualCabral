@@ -213,8 +213,9 @@ export const estilosDetalhesClientes = StyleSheet.create({
         flex: 1,
         fontSize: 13,
         lineHeight: 19,
-        color: Cores.Destaques,
+        color: Cores.Principal,
         fontWeight: '600',
+        textDecorationLine: 'underline',
     },
 
     botaoAvaliar: {
@@ -638,6 +639,7 @@ export const estilosHome = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 30,
   },
 
   tituloLista: {
@@ -648,7 +650,7 @@ export const estilosHome = StyleSheet.create({
 
   contagemLista: {
     overflow: 'hidden',
-    color: Cores.Principal,
+    color: Cores.Destaques,
     fontSize: 12,
     fontWeight: '700',
     backgroundColor: '#EFE8E1',
@@ -1531,7 +1533,9 @@ export const estilosHomeComerciante = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F7F6F3',
   },
-
+  adicionarContainer:{
+    marginTop: 20,
+  },
   lista: {
     paddingHorizontal: 16,
     paddingTop: 20,
@@ -1872,7 +1876,7 @@ export const estilos = StyleSheet.create({
   acaoPrincipal: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Cores.Principal,
+    backgroundColor: Cores.Destaques,
     padding: 15,
     borderRadius: 17,
     marginTop: 14,
@@ -1979,7 +1983,7 @@ export const estilos = StyleSheet.create({
   contadorNumero: {
     fontSize: 17,
     fontWeight: '800',
-    color: Cores.Principal,
+    color: Cores.Destaques,
   },
 
   listaCabecalho: {
@@ -2060,7 +2064,7 @@ export const estilos = StyleSheet.create({
   produtoPreco: {
     fontSize: 13,
     fontWeight: '800',
-    color: Cores.Principal,
+    color: Cores.Destaques,
     maxWidth: 105,
     textAlign: 'right',
   },
@@ -2229,19 +2233,10 @@ export const styles = StyleSheet.create({
     borderBottomColor: "#F0F0F0",
     paddingBottom: 6,
   },
-  cardCategoriaProdutos: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: Cores.Destaques || "#E67E22",
-    backgroundColor: "#FFF3E0",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
   cardPrecoProdutos: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#2E7D32",
+    color: Cores.Principal,
   },
   cardBodyProdutos: {
     flexDirection: "row",
@@ -2983,7 +2978,7 @@ export const estilosPerfilCliente = StyleSheet.create({
         left: 0,
         right: 0,
         height: 7,
-        backgroundColor: Cores.Principal,
+        backgroundColor: Cores.Destaques,
     },
 
     avatarContainer: {
@@ -3003,34 +2998,12 @@ export const estilosPerfilCliente = StyleSheet.create({
         borderColor: '#FFFFFF',
     },
 
-    selo: {
-        position: 'absolute',
-        right: 1,
-        bottom: 3,
-        width: 25,
-        height: 25,
-        borderRadius: 13,
-        backgroundColor: Cores.Principal,
-        borderWidth: 3,
-        borderColor: '#FFFFFF',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
     nomePerfil: {
         fontSize: 23,
         fontWeight: '800',
         color: Cores.texto,
         textAlign: 'center',
         marginBottom: 7,
-    },
-
-    descricaoPerfil: {
-        fontSize: 14,
-        lineHeight: 21,
-        color: '#77716C',
-        textAlign: 'center',
-        maxWidth: 270,
     },
 
     divisorPerfil: {
@@ -3051,7 +3024,7 @@ export const estilosPerfilCliente = StyleSheet.create({
     textoLocal: {
         fontSize: 13,
         fontWeight: '600',
-        color: Cores.Principal,
+        color: Cores.Destaques,
     },
 
     secao: {
@@ -3116,10 +3089,6 @@ export const estilosPerfilCliente = StyleSheet.create({
         fontWeight: '700',
         color: Cores.texto,
         marginBottom: 5,
-    },
-
-    textoDestrutivo: {
-        color: '#B83B35',
     },
 
     descricaoItem: {

@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, AntDesign } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { estilosDetalhesClientes } from '@/src/globais/styles';
+import {  getCategoria } from '@/src/bancoDeDados/categorias';
 
 import {
     DEFAULT_RESTAURANT,
@@ -50,6 +51,8 @@ interface StarRatingProps {
   rating: number;
   size?: number;
 }
+
+
 
 export function StarRating({ rating, size = 16 }: StarRatingProps) {
   const notaValida = Math.max(0, Math.min(5, Math.round(rating || 0)));
@@ -128,7 +131,7 @@ export default function TelaDetalhes({
     const [carregando, setCarregando] = useState(true);
     const [mostrarTodos, setMostrarTodos] = useState(false);
     const [fotoAtual, setFotoAtual] = useState(0);
-
+    const [categoriaComercio, setCategoriaComercio] = useState('');
     useEffect(() => {
         if (!id) {
             setCarregando(false);
@@ -353,14 +356,10 @@ export default function TelaDetalhes({
                             </Text>
 
                             <View style={estilosDetalhesClientes.etiquetaLocal}>
-                                <Feather
-                                    name="map-pin"
-                                    size={12}
-                                    color={Cores.Destaques}
-                                />
-                                <Text style={estilosDetalhesClientes.textoEtiqueta}>
-                                    Comércio local
-                                </Text>
+
+                                    <Text style={estilosDetalhesClientes.textoEtiqueta}>
+                                        {restaurant.category || 'Categoria não informada'}
+                                    </Text>
                             </View>
                         </View>
 
@@ -398,7 +397,7 @@ export default function TelaDetalhes({
                                 <Feather
                                     name="map-pin"
                                     size={19}
-                                    color={Cores.Destaques}
+                                    color={Cores.Principal}
                                 />
                             </View>
 
@@ -495,9 +494,6 @@ export default function TelaDetalhes({
                             <Text style={estilosDetalhesClientes.tituloSecao}>
                                 Produtos e serviços
                             </Text>
-                            <Text style={estilosDetalhesClientes.subtituloSecao}>
-                                Conheça o que este comércio oferece
-                            </Text>
                         </View>
 
                         {produtos.length > 0 && (
@@ -579,9 +575,6 @@ export default function TelaDetalhes({
                         <View>
                             <Text style={estilosDetalhesClientes.tituloSecao}>
                                 Opinião dos clientes
-                            </Text>
-                            <Text style={estilosDetalhesClientes.subtituloSecao}>
-                                Veja o que as pessoas estão dizendo
                             </Text>
                         </View>
 
@@ -682,16 +675,7 @@ export default function TelaDetalhes({
                         </View>
                     )}
                 </View>
-
-                {/* Rodapé visual */}
-                <View style={estilosDetalhesClientes.rodape}>
-                    <Feather
-                        name="heart"
-                        size={14}
-                        color={Cores.Destaques}
-                    />
-                    
-                </View>
+                
             </ScrollView>
 
             <Footer

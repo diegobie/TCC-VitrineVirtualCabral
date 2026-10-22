@@ -106,7 +106,7 @@ const ComercioCard = memo(function ComercioCard({
             <Feather
               name="tag"
               size={11}
-              color={Cores.Principal}
+              color={Cores.Destaques}
             />
             <Text style={estilosHome.categoriaTexto} numberOfLines={1}>
               {item.category}
@@ -137,7 +137,7 @@ const ComercioCard = memo(function ComercioCard({
             <Feather
               name="arrow-up-right"
               size={15}
-              color={Cores.Principal}
+              color={Cores.Destaques}
             />
           </View>
         </View>
@@ -241,10 +241,9 @@ export default function TelaComercios({
       );
     }
 
-    // 2. Cálculo da Ordenação Bayesiana
-    // Média de nota padrão da plataforma (ex: 3.5)
+    
     const C = 3.5;
-    // Peso de peso/confiança (número de avaliações virtuais necessárias)
+
     const m = 3;
 
     lista.sort((a, b) => {
@@ -368,52 +367,6 @@ export default function TelaComercios({
               <Text style={estilosHome.tituloSecao}>
                 Descubra o Cabral
               </Text>
-
-              <Text style={estilosHome.subtitulo}>
-                Encontre comércios e serviços perto de você.
-              </Text>
-
-              <View style={estilosHome.resumo}>
-                <View style={estilosHome.resumoItem}>
-                  <View style={estilosHome.resumoIcone}>
-                    <Feather
-                      name="shopping-bag"
-                      size={17}
-                      color={Cores.Principal}
-                    />
-                  </View>
-
-                  <View style={estilosHome.resumoTexto}>
-                    <Text style={estilosHome.resumoNumero}>
-                      {todosComercios.length}
-                    </Text>
-                    <Text style={estilosHome.resumoLegenda}>
-                      comércios
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={estilosHome.divisorResumo} />
-
-                <View style={estilosHome.resumoItem}>
-                  <View style={estilosHome.resumoIcone}>
-                    <Feather
-                      name="star"
-                      size={17}
-                      color="#D69A32"
-                    />
-                  </View>
-
-                  <View style={estilosHome.resumoTexto}>
-                    <Text style={estilosHome.resumoNumero}>
-                      {totalAvaliacoes}
-                    </Text>
-                    <Text style={estilosHome.resumoLegenda}>
-                      avaliações
-                    </Text>
-                  </View>
-                </View>
-              </View>
 
               <View style={estilosHome.tituloListaLinha}>
                 <Text style={estilosHome.tituloLista}>

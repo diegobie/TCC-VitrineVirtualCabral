@@ -9,11 +9,10 @@ import {
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-
+import { styles, estilosDetalhesClientes } from "../../globais/styles";
 import Header from "../componentes/header";
 import Footer from "../componentes/footer";
 import { Cores } from "../../globais/cores";
-import { styles } from "../../globais/styles";
 import { formatCurrencyBRL, Props } from "../../globais/props";
 import {
   getProdutosPorComercio,
@@ -248,11 +247,13 @@ export default function TelaProdutosComercio({
           renderItem={({ item }) => (
             <View style={styles.cardProdutos}>
               <View style={styles.cardHeaderProdutos}>
-                <Text style={styles.cardCategoriaProdutos}>
-                  {item.categoria
+                <View style={estilosDetalhesClientes.etiquetaLocal}>
+                  <Text style={estilosDetalhesClientes.textoEtiqueta}>
+                    {item.categoria
                     ? item.categoria.toUpperCase()
                     : "GERAL"}
-                </Text>
+                  </Text>
+                </View>
 
                 <Text style={styles.cardPrecoProdutos}>
                   {formatCurrencyBRL(item.preco)}

@@ -24,6 +24,8 @@ export interface Props {
 export interface RestaurantDetail {
   name: string;
   address: string;
+  category?: string;
+  subcategory?: string;
   /** Nota de 0 a maxRating (padrão 5) */
   rating: number;
   maxRating?: number;

@@ -300,19 +300,7 @@ function ComercioInsightsCard({ dados }: { dados: InsightsComercio }) {
         </View>
       ) : null}
 
-      <View style={estilosPerfil.acoes}>
-        <Pressable
-          style={[estilosPerfil.acao, estilosPerfil.acaoPrimaria]}
-          onPress={() =>
-            router.push({ pathname: '/comerciante/alterar', params: { id: String(c.id) } })
-          }
-        >
-          <Feather name="edit-2" size={15} color={Cores.branco} />
-          <Text style={estilosPerfil.acaoPrimariaTexto}>Editar dados</Text>
-        </Pressable>
-
-        
-      </View>
+      
     </View>
   );
 }

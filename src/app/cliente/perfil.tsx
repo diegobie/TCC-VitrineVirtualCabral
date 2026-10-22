@@ -37,7 +37,7 @@ export default function TelaPerfil({
     onTabChange,
 }: Props) {
     const [nomeUsuario, setNomeUsuario] = useState('');
-
+    const [emailUsuario, setEmailUsuario] = useState('');
     useEffect(() => {
         const buscarUsuario = async () => {
             const { data, error } = await supabase.auth.getUser();
@@ -48,8 +48,10 @@ export default function TelaPerfil({
             }
 
             const nome = data.user.user_metadata?.nome;
+            const email = data.user.email;
 
             setNomeUsuario(nome || 'Minha conta');
+            setEmailUsuario(email || '');
         };
 
         buscarUsuario();
@@ -128,12 +130,10 @@ export default function TelaPerfil({
 
     const secoes: {
         titulo: string;
-        subtitulo: string;
         itens: ItemMenu[];
     }[] = [
         {
             titulo: 'Minha atividade',
-            subtitulo: 'Suas interações com o comércio local',
             itens: [
                 {
                     chave: 'avaliados',
@@ -146,7 +146,6 @@ export default function TelaPerfil({
         },
         {
             titulo: 'Minha conta',
-            subtitulo: 'Gerencie suas informações',
             itens: [
                 {
                     chave: 'editar',
@@ -183,7 +182,7 @@ export default function TelaPerfil({
                 contentContainerStyle={estilosPerfilCliente.conteudo}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Apresentação do perfil */}
+                {/* Card de perfil do usuário */}
                 <View style={estilosPerfilCliente.perfilCard}>
                     <View style={estilosPerfilCliente.decoracaoSuperior} />
 
@@ -192,15 +191,7 @@ export default function TelaPerfil({
                             <Ionicons
                                 name="person"
                                 size={43}
-                                color={Cores.Principal}
-                            />
-                        </View>
-
-                        <View style={estilosPerfilCliente.selo}>
-                            <Ionicons
-                                name="checkmark"
-                                size={13}
-                                color="#FFFFFF"
+                                color={Cores.Destaques}
                             />
                         </View>
                     </View>
@@ -209,20 +200,16 @@ export default function TelaPerfil({
                         {nomeUsuario || 'Minha conta'}
                     </Text>
 
-                    <Text style={estilosPerfilCliente.descricaoPerfil}>
-                        Explore, avalie e valorize os comércios do Cabral.
-                    </Text>
-
                     <View style={estilosPerfilCliente.divisorPerfil} />
 
                     <View style={estilosPerfilCliente.mensagemLocal}>
                         <Ionicons
-                            name="location-outline"
+                            name="mail-outline"
                             size={19}
-                            color={Cores.Principal}
+                            color={Cores.Destaques}
                         />
                         <Text style={estilosPerfilCliente.textoLocal}>
-                            Conectado ao comércio local
+                            {emailUsuario || 'Sem e-mail cadastrado'}
                         </Text>
                     </View>
                 </View>
@@ -233,10 +220,6 @@ export default function TelaPerfil({
                         <View style={estilosPerfilCliente.cabecalhoSecao}>
                             <Text style={estilosPerfilCliente.tituloSecao}>
                                 {secao.titulo}
-                            </Text>
-
-                            <Text style={estilosPerfilCliente.subtituloSecao}>
-                                {secao.subtitulo}
                             </Text>
                         </View>
 
@@ -272,11 +255,9 @@ export default function TelaPerfil({
 
                                         <View style={estilosPerfilCliente.textosItem}>
                                             <Text
-                                                style={[
-                                                    estilosPerfilCliente.textoItem,
-                                                    item.destrutivo &&
-                                                        estilosPerfilCliente.textoDestrutivo,
-                                                ]}
+                                                style={
+                                                    estilosPerfilCliente.textoItem
+                                                }
                                             >
                                                 {item.texto}
                                             </Text>
@@ -305,9 +286,6 @@ export default function TelaPerfil({
                             Acesso e segurança
                         </Text>
 
-                        <Text style={estilosPerfilCliente.subtituloSecao}>
-                            Gerencie o acesso à sua conta
-                        </Text>
                     </View>
 
                     <View style={estilosPerfilCliente.cardMenu}>
@@ -357,7 +335,7 @@ export default function TelaPerfil({
                                 <Ionicons
                                     name="trash-outline"
                                     size={22}
-                                    color="#B83B35"
+                                    color={Cores.Destaques}
                                 />
                             </View>
 
@@ -365,7 +343,7 @@ export default function TelaPerfil({
                                 <Text
                                     style={[
                                         estilosPerfilCliente.textoItem,
-                                        estilosPerfilCliente.textoDestrutivo,
+                                        { color: Cores.Destaques }
                                     ]}
                                 >
                                     Excluir perfil

@@ -197,12 +197,7 @@ export default function ComercianteDetalhesScreen({
               />
 
               <View style={estilos.comercioConteudo}>
-                <View style={estilos.statusLinha}>
-                  <View style={estilos.statusPonto} />
-                  <Text style={estilos.statusTexto}>
-                    SEU ESTABELECIMENTO
-                  </Text>
-                </View>
+                
 
                 <Text style={estilos.comercioNome}>
                   {comercioAtual.name}
@@ -291,7 +286,7 @@ export default function ComercianteDetalhesScreen({
                 <Feather
                   name="package"
                   size={21}
-                  color={Cores.Principal}
+                  color={Cores.Destaques}
                 />
               </View>
 
@@ -307,7 +302,7 @@ export default function ComercianteDetalhesScreen({
               <Feather
                 name="chevron-right"
                 size={22}
-                color="#8A827D"
+                color={Cores.Destaques}
               />
             </Pressable>
 
@@ -317,9 +312,7 @@ export default function ComercianteDetalhesScreen({
                 <Text style={estilos.secaoTitulo}>
                   Produtos e serviços
                 </Text>
-                <Text style={estilos.secaoSubtitulo}>
-                  Uma prévia do que seu comércio oferece
-                </Text>
+                
               </View>
 
               <View style={estilos.contadorProdutos}>
