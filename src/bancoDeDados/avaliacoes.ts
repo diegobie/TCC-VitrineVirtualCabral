@@ -11,6 +11,7 @@ export interface comentario {
   createdAt: string;
   clienteId: number | null;
   identificar: boolean;
+  nomeCliente: string | null;
 }
 
 export interface comentarioComComercio extends comentario {
@@ -18,6 +19,9 @@ export interface comentarioComComercio extends comentario {
 }
 
 function mapComentario(row: any): comentario {
+  const usuario = Array.isArray(row.usuarios)
+    ? row.usuarios[0]
+    : row.usuarios;
   return {
     id: row.id,
     comercioId: row.comercio_id,
@@ -27,6 +31,7 @@ function mapComentario(row: any): comentario {
     createdAt: row.created_at,
     clienteId: row.user_id,
     identificar: row.identificar,
+    nomeCliente: usuario?.nome ?? null,
   };
 }
 
@@ -49,7 +54,7 @@ export async function getComentarios(): Promise<comentario[]> {
 export async function getComentariosPorComercio(comercioId: string): Promise<comentario[]> {
   const { data, error } = await supabase
     .from('avaliacoes')
-    .select('*')
+    .select('*, usuarios(nome)')
     .eq('comercio_id', comercioId)
     .order('created_at', { ascending: false });
 
@@ -101,6 +106,7 @@ type DadosComentario = {
   rating: number;
   texto: string;
   gasto?: number;
+  identificar: boolean;
 };
 
 export async function salvarComentario({
@@ -109,6 +115,7 @@ export async function salvarComentario({
   rating,
   texto,
   gasto,
+  identificar,
 }: DadosComentario) {
   const { error } = await supabase
     .from('avaliacoes')
@@ -118,6 +125,7 @@ export async function salvarComentario({
       rating: rating,
       texto: texto,
       gasto: gasto ?? null,
+      identificar: identificar,
     });
 
   if (error) {

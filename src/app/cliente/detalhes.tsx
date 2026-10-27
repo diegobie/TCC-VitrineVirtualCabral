@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, AntDesign } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { estilosDetalhesClientes } from '@/src/globais/styles';
-import {  getCategoria } from '@/src/bancoDeDados/categorias';
+import { getCategoria } from '@/src/bancoDeDados/categorias';
 
 import {
     DEFAULT_RESTAURANT,
@@ -48,44 +48,44 @@ import {
 const LARGURA_TELA = Dimensions.get('window').width;
 
 interface StarRatingProps {
-  rating: number;
-  size?: number;
+    rating: number;
+    size?: number;
 }
 
 
 
 export function StarRating({ rating, size = 16 }: StarRatingProps) {
-  const notaValida = Math.max(0, Math.min(5, Math.round(rating || 0)));
+    const notaValida = Math.max(0, Math.min(5, Math.round(rating || 0)));
 
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      {Array.from({ length: 5 }).map((_, index) => {
-        const preenchida = index < notaValida;
+    return (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            {Array.from({ length: 5 }).map((_, index) => {
+                const preenchida = index < notaValida;
 
-        // Se a estrela estiver no intervalo da nota, renderiza AntDesign
-        if (preenchida) {
-          return (
-            <AntDesign
-              key={index}
-              name="star"
-              size={size}
-              color="#E5A23B"
-            />
-          );
-        }
+                // Se a estrela estiver no intervalo da nota, renderiza AntDesign
+                if (preenchida) {
+                    return (
+                        <AntDesign
+                            key={index}
+                            name="star"
+                            size={size}
+                            color="#E5A23B"
+                        />
+                    );
+                }
 
-        // Se a estrela for vazia, renderiza Feather
-        return (
-          <Feather
-            key={index}
-            name="star"
-            size={size}
-            color="#D8D1CA"
-          />
-        );
-      })}
-    </View>
-  );
+                // Se a estrela for vazia, renderiza Feather
+                return (
+                    <Feather
+                        key={index}
+                        name="star"
+                        size={size}
+                        color="#D8D1CA"
+                    />
+                );
+            })}
+        </View>
+    );
 }
 function ProdutoCard({ item }: { item: produto }) {
     return (
@@ -290,7 +290,7 @@ export default function TelaDetalhes({
                                 onMomentumScrollEnd={(event) => {
                                     const indice = Math.round(
                                         event.nativeEvent.contentOffset.x /
-                                            LARGURA_TELA
+                                        LARGURA_TELA
                                     );
                                     setFotoAtual(indice);
                                 }}
@@ -313,7 +313,7 @@ export default function TelaDetalhes({
                                             style={[
                                                 estilosDetalhesClientes.indicador,
                                                 fotoAtual === index &&
-                                                    estilosDetalhesClientes.indicadorAtivo,
+                                                estilosDetalhesClientes.indicadorAtivo,
                                             ]}
                                         />
                                     ))}
@@ -357,9 +357,9 @@ export default function TelaDetalhes({
 
                             <View style={estilosDetalhesClientes.etiquetaLocal}>
 
-                                    <Text style={estilosDetalhesClientes.textoEtiqueta}>
-                                        {restaurant.category || 'Categoria não informada'}
-                                    </Text>
+                                <Text style={estilosDetalhesClientes.textoEtiqueta}>
+                                    {restaurant.category || 'Categoria não informada'}
+                                </Text>
                             </View>
                         </View>
 
@@ -625,7 +625,10 @@ export default function TelaDetalhes({
 
                                         <View style={estilosDetalhesClientes.infoComentario}>
                                             <Text style={estilosDetalhesClientes.nomeAutor}>
-                                                Cliente
+                                                {item.identificar && item.nomeCliente
+                                                    ? item.nomeCliente
+                                                    : 'Não identificado'}
+                                                
                                             </Text>
                                             <StarRating
                                                 rating={item.rating}
@@ -636,8 +639,8 @@ export default function TelaDetalhes({
                                         <Text style={estilosDetalhesClientes.dataComentario}>
                                             {item.createdAt
                                                 ? new Date(
-                                                      item.createdAt
-                                                  ).toLocaleDateString('pt-BR')
+                                                    item.createdAt
+                                                ).toLocaleDateString('pt-BR')
                                                 : ''}
                                         </Text>
                                     </View>
@@ -675,7 +678,7 @@ export default function TelaDetalhes({
                         </View>
                     )}
                 </View>
-                
+
             </ScrollView>
 
             <Footer

@@ -1,4 +1,3 @@
-
 // src/app/anuncios.tsx
 
 import React, {
@@ -40,21 +39,34 @@ import AnuncioModal from '../componentes/AnuncioModal';
 
 type StatusAnuncio = 'ativo' | 'vencendo' | 'expirado';
 
+// Ordem na lista: ativos, depois os que estão acabando, expirados por último
+const ORDEM_STATUS: Record<StatusAnuncio, number> = {
+  ativo: 0,
+  vencendo: 1,
+  expirado: 2,
+};
+
 function dataLocal(iso: string): Date {
   const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
   return new Date(ano, mes - 1, dia);
 }
 
-function getStatusAnuncio(dataFim: string): StatusAnuncio {
+// Anúncios que venceram há mais dias que isso somem da lista
+const DIAS_EXPIRADO_VISIVEL = 3;
+
+// Dias até o último dia de validade (negativo = já venceu há N dias)
+function diasAteVencer(dataFim: string): number {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
 
   const fim = dataLocal(dataFim);
   fim.setHours(0, 0, 0, 0);
 
-  const diasRestantes = Math.round(
-    (fim.getTime() - hoje.getTime()) / 86400000
-  );
+  return Math.round((fim.getTime() - hoje.getTime()) / 86400000);
+}
+
+function getStatusAnuncio(dataFim: string): StatusAnuncio {
+  const diasRestantes = diasAteVencer(dataFim);
 
   if (diasRestantes < 0) return 'expirado';
   if (diasRestantes <= 2) return 'vencendo';
@@ -67,24 +79,24 @@ function formatarData(iso: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
+// Mantém os expirados que venceram há até 3 dias e manda todos para o fim da lista.
+// Dentro de cada grupo, os que encerram antes vêm primeiro; entre os
+// expirados, os que acabaram de expirar vêm primeiro.
 function ordenarAnuncios(lista: anuncio[]): anuncio[] {
   return lista
-    .filter((item) => getStatusAnuncio(item.dataFim) !== 'expirado')
+    .filter((item) => diasAteVencer(item.dataFim) >= -DIAS_EXPIRADO_VISIVEL)
     .sort((a, b) => {
       const statusA = getStatusAnuncio(a.dataFim);
       const statusB = getStatusAnuncio(b.dataFim);
 
-      if (statusA === statusB) {
-        return (
-          dataLocal(a.dataFim).getTime() -
-          dataLocal(b.dataFim).getTime()
-        );
+      if (statusA !== statusB) {
+        return ORDEM_STATUS[statusA] - ORDEM_STATUS[statusB];
       }
 
-      if (statusA === 'vencendo') return 1;
-      if (statusB === 'vencendo') return -1;
+      const diferenca =
+        dataLocal(a.dataFim).getTime() - dataLocal(b.dataFim).getTime();
 
-      return 0;
+      return statusA === 'expirado' ? -diferenca : diferenca;
     });
 }
 
@@ -103,6 +115,7 @@ const AnunciosCard = memo(function AnunciosCard({
 }: AnunciosCardProps) {
   const status = getStatusAnuncio(item.dataFim);
   const vencendo = status === 'vencendo';
+  const expirado = status === 'expirado';
 
   const textoPrazo =
     vencendo
@@ -114,6 +127,7 @@ const AnunciosCard = memo(function AnunciosCard({
       style={({ pressed }) => [
         estilosAnunciosCliente.card,
         pressed && estilosAnunciosCliente.cardPressionado,
+        expirado && extras.cardExpirado,
       ]}
       onPress={() => onPress(item)}
     >
@@ -149,27 +163,34 @@ const AnunciosCard = memo(function AnunciosCard({
           </Text>
         </View>
 
-        <View
-          style={[
-            estilosAnunciosCliente.prazoContainer,
-            vencendo && estilosAnunciosCliente.prazoContainerUrgente,
-          ]}
-        >
-          <Feather
-            name={vencendo ? 'clock' : 'calendar'}
-            size={11}
-            color={vencendo ? Cores.Destaques : Cores.Principal}
-          />
-
-          <Text
+        {expirado ? (
+          <View style={extras.pillExpirado}>
+            <Feather name="x-circle" size={11} color="#444" />
+            <Text style={extras.pillExpiradoTexto}>EXPIRADO</Text>
+          </View>
+        ) : (
+          <View
             style={[
-              estilosAnunciosCliente.prazoTexto,
-              vencendo && estilosAnunciosCliente.prazoTextoUrgente,
+              estilosAnunciosCliente.prazoContainer,
+              vencendo && estilosAnunciosCliente.prazoContainerUrgente,
             ]}
           >
-            {textoPrazo}
-          </Text>
-        </View>
+            <Feather
+              name={vencendo ? 'clock' : 'calendar'}
+              size={11}
+              color={vencendo ? Cores.Destaques : Cores.Principal}
+            />
+
+            <Text
+              style={[
+                estilosAnunciosCliente.prazoTexto,
+                vencendo && estilosAnunciosCliente.prazoTextoUrgente,
+              ]}
+            >
+              {textoPrazo}
+            </Text>
+          </View>
+        )}
       </View>
 
       <Feather
@@ -298,6 +319,15 @@ export default function TelaAnuncios({
     comerciosPorId,
   ]);
 
+  // O contador do topo fala só das ofertas que ainda valem
+  const ofertasAtivas = useMemo(
+    () =>
+      anunciosFiltrados.filter(
+        (item) => getStatusAnuncio(item.dataFim) !== 'expirado'
+      ).length,
+    [anunciosFiltrados]
+  );
+
   const abrirAnuncio = useCallback((item: anuncio) => {
     setAnuncioSelecionado(item);
   }, []);
@@ -406,10 +436,10 @@ export default function TelaAnuncios({
 
                 <View style={estilosAnunciosCliente.resumoTexto}>
                   <Text style={estilosAnunciosCliente.resumoTitulo}>
-                    {anunciosFiltrados.length}{' '}
-                    {anunciosFiltrados.length === 1
-                      ? 'oferta encontrada'
-                      : 'ofertas encontradas'}
+                    {ofertasAtivas}{' '}
+                    {ofertasAtivas === 1
+                      ? 'oferta ativa'
+                      : 'ofertas ativas'}
                   </Text>
 
                   <Text style={estilosAnunciosCliente.resumoSubtitulo}>
@@ -504,3 +534,26 @@ export default function TelaAnuncios({
   );
 }
 
+/* ---------- Estilos só dos anúncios expirados ---------- */
+
+const extras = StyleSheet.create({
+  cardExpirado: {
+    opacity: 0.55,
+  },
+  pillExpirado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: '#E6E6E6',
+  },
+  pillExpiradoTexto: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    color: '#444',
+  },
+});

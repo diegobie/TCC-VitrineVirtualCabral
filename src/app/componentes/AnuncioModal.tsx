@@ -17,6 +17,7 @@ import { Cores } from '../../globais/cores';
 import { anuncio } from '../../bancoDeDados/anuncios';
 import { comercio } from '../../bancoDeDados/lojas';
 import { formatCurrencyBRL } from '../../globais/props';
+import { router } from 'expo-router';
 
 interface AnuncioModalProps {
   anuncio: anuncio | null;
@@ -104,10 +105,18 @@ export default function AnuncioModal({
                 </View>
 
                 <View style={estilos.dadosComercio}>
+                  <Pressable onPress={()=>{
+                    onClose();
+                    router.push({
+                    pathname: '/cliente/detalhes',
+                    params: {
+                      id: String(comercio?.id),
+                    },
+                    }); }}>
                   <Text style={estilos.nomeComercio}>
                     {comercio?.name ?? 'Comércio'}
                   </Text>
-
+                    </Pressable>
                   {comercio?.address ? (
                     <View style={estilos.linhaEndereco}>
                       <Feather

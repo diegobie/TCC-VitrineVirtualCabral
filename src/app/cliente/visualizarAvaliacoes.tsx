@@ -5,240 +5,322 @@ import {
     Text,
     TouchableOpacity,
     StatusBar,
-    Image,
     ActivityIndicator,
     Modal,
     ScrollView,
     Pressable,
+    StyleSheet,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
 
-import { styles } from '../../globais/styles';
+import { estilosDetalhesClientes, styles } from '../../globais/styles';
 import { Cores } from '../../globais/cores';
-import { Props } from '../../globais/props';
+import { Props, formatCurrencyBRL } from '../../globais/props';
 
 import {
     getComentariosComComercioPorCliente,
     comentarioComComercio,
 } from '../../bancoDeDados/avaliacoes';
 
-import Header from '../componentes/header';
 import Footer from '../componentes/footer';
+import HeaderPadrao from '../componentes/header_padrao';
 import { supabase } from '@/src/bancoDeDados/supabaseClient';
+import { router } from 'expo-router';
 
-// ID do cliente logado (troque futuramente por auth.getUser())
-const CLIENTE_ID = 1;
-
-// Converte um Date -> "01-06-2024"
+// "2026-07-23T14:29:03+00:00" -> "23/07/2026"
 function formatarData(iso: string): string {
-    const data = new Date(iso);
-    const dia = String(data.getDate()).padStart(2, '0');
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    const ano = data.getFullYear();
-    return `${dia}-${mes}-${ano}`;
+    return new Date(iso).toLocaleDateString('pt-BR');
 }
 
-// Renderiza as estrelinhas (1 a 5) de acordo com o rating
-function Estrelas({ rating, tamanho = 16 }: { rating: Number; tamanho?: number }) {
-    const notaArredondada = Math.round(Number(rating));
+// Mesmas estrelas da tela de detalhes do comércio
+function Estrelas({ rating, tamanho = 16 }: { rating: number; tamanho?: number }) {
+    const nota = Math.round(Number(rating));
     return (
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', gap: 2 }}>
             {[1, 2, 3, 4, 5].map((posicao) => (
-                <Ionicons
+                <AntDesign
                     key={posicao}
-                    name={posicao <= notaArredondada ? 'star' : 'star-outline'}
+                    name="star"
                     size={tamanho}
-                    color={Cores.amarelo}
-                    style={{ marginRight: 2 }}
+                    color={posicao <= nota ? Cores.amarelo : Cores.cinza}
                 />
             ))}
         </View>
     );
 }
 
-export default function TelaPerfil({
-    onProfilePress,
-    onHelpPress,
-    onTabChange,
-    activeTab,
-}: Props) {
+export default function TelaPerfil({ onHelpPress, onTabChange }: Props) {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
     const [avaliacoes, setAvaliacoes] = useState<comentarioComComercio[]>([]);
 
     const [avaliacaoSelecionada, setAvaliacaoSelecionada] = useState<comentarioComComercio | null>(null);
-    const [painelVisivel, setPainelVisivel] = useState(false);
 
-const buscarAvaliacoesDoCliente = useCallback(async () => {
-  try {
-    setCarregando(true);
-    setErro(null);
+    const buscarAvaliacoesDoCliente = useCallback(async () => {
+        try {
+            setCarregando(true);
+            setErro(null);
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+            const {
+                data: { user },
+                error: authError,
+            } = await supabase.auth.getUser();
 
-    if (authError) throw authError;
+            if (authError) throw authError;
 
-    if (!user) {
-      throw new Error('Você precisa estar logado para ver suas avaliações.');
-    }
+            if (!user) {
+                throw new Error('Você precisa estar logado para ver suas avaliações.');
+            }
 
-    const lista = await getComentariosComComercioPorCliente(user.id);
+            const lista = await getComentariosComComercioPorCliente(user.id);
 
-    setAvaliacoes(lista);
-  } catch (e) {
-    console.error('Erro ao carregar avaliações:', e);
+            setAvaliacoes(lista);
+        } catch (e) {
+            console.error('Erro ao carregar avaliações:', e);
 
-    setErro(
-      e instanceof Error
-        ? e.message
-        : 'Não foi possível carregar suas avaliações.'
-    );
-  } finally {
-    setCarregando(false);
-  }
-}, []);
+            setErro(
+                e instanceof Error
+                    ? e.message
+                    : 'Não foi possível carregar suas avaliações.'
+            );
+        } finally {
+            setCarregando(false);
+        }
+    }, []);
 
     useEffect(() => {
         buscarAvaliacoesDoCliente();
     }, [buscarAvaliacoesDoCliente]);
 
-    function abrirPainel(avaliacao: comentarioComComercio) {
-        setAvaliacaoSelecionada(avaliacao);
-        setPainelVisivel(true);
-    }
-
-    function fecharPainel() {
-        setPainelVisivel(false);
-        setAvaliacaoSelecionada(null);
-    }
-
     return (
         <SafeAreaView style={styles.safeAreaHome}>
             <StatusBar barStyle="light-content" backgroundColor={Cores.Principal} />
+            
 
-            {/* <Header
-                onProfilePress={onProfilePress}
-                onHelpPress={onHelpPress}
-            /> */}
-
+            <HeaderPadrao titulo="Perfil" onHelpPress={onHelpPress} />
+            <Pressable
+                                    onPress={() => router.push('/cliente/visualizarAvaliacoes')}
+                                    style={estilosDetalhesClientes.botaoVoltar}
+                                    accessibilityLabel="Voltar para a página inicial"
+                                >
+                                    <Feather
+                                        name="arrow-left"
+                                        size={22}
+                                        color={Cores.Principal}
+                                    />
+                                </Pressable>
+            
             {carregando ? (
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <View style={estilos.centro}>
                     <ActivityIndicator size="large" color={Cores.Principal} />
                 </View>
             ) : erro ? (
-                <View style={{ flex: 1, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
-                    <Text style={{ color: 'gray', textAlign: 'center', marginBottom: 12 }}>{erro}</Text>
-                    <TouchableOpacity onPress={buscarAvaliacoesDoCliente} style={{ padding: 10 }}>
-                        <Text style={{ color: Cores.Principal, fontWeight: '600' }}>Tentar novamente</Text>
+                <View style={estilos.centro}>
+                    <Text style={estilos.vazioTexto}>{erro}</Text>
+                    <TouchableOpacity onPress={buscarAvaliacoesDoCliente} style={estilos.botaoTentar}>
+                        <Text style={estilos.botaoTentarTexto}>Tentar novamente</Text>
                     </TouchableOpacity>
                 </View>
             ) : avaliacoes.length === 0 ? (
-                <View style={{ flex: 1, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
-                    <Ionicons name="star-outline" size={40} color="#ccc" style={{ marginBottom: 8 }} />
-                    <Text style={{ color: 'gray', textAlign: 'center' }}>
+                <View style={estilos.centro}>
+                    <Ionicons name="star-outline" size={40} color="#CCC" style={{ marginBottom: 8 }} />
+                    <Text style={estilos.vazioTexto}>
                         Você ainda não avaliou nenhum comércio.
                     </Text>
                 </View>
             ) : (
-                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
-                    <Text style={{ fontSize: 18, fontWeight: '700', color: '#222', marginBottom: 16 }}>
-                        Minhas avaliações
-                    </Text>
+                <ScrollView style={estilos.lista} contentContainerStyle={estilos.listaConteudo}>
+                    <Text style={estilos.titulo}>Minhas avaliações</Text>
 
                     {avaliacoes.map((avaliacao) => (
-                        <TouchableOpacity
+                        <Pressable
                             key={String(avaliacao.id)}
-                            onPress={() => abrirPainel(avaliacao)}
-                            activeOpacity={0.7}
-                            style={{
-                                backgroundColor: '#fff',
-                                borderRadius: 12,
-                                padding: 14,
-                                marginBottom: 12,
-                                shadowColor: '#000',
-                                shadowOpacity: 0.08,
-                                shadowRadius: 6,
-                                shadowOffset: { width: 0, height: 2 },
-                                elevation: 2,
-                            }}
+                            onPress={() => setAvaliacaoSelecionada(avaliacao)}
+                            style={({ pressed }) => [estilos.card, pressed && { opacity: 0.85 }]}
                         >
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <Text style={{ fontSize: 15, fontWeight: '600', color: '#222', flexShrink: 1 }}>
+                            <View style={estilos.cardTopo}>
+                                <Text style={estilos.cardNome} numberOfLines={1}>
                                     {avaliacao.comercioNome}
                                 </Text>
-                                <Text style={{ fontSize: 12, color: 'gray' }}>
-                                    {formatarData(avaliacao.createdAt)}
-                                </Text>
+                                <Text style={estilos.cardData}>{formatarData(avaliacao.createdAt)}</Text>
                             </View>
 
-                            <View style={{ marginTop: 8 }}>
-                                <Estrelas rating={avaliacao.rating} />
-                            </View>
-                        </TouchableOpacity>
+                            <Estrelas rating={avaliacao.rating} />
+
+                            {avaliacao.texto ? (
+                                <Text style={estilos.cardTexto} numberOfLines={2}>
+                                    {avaliacao.texto}
+                                </Text>
+                            ) : null}
+                        </Pressable>
                     ))}
                 </ScrollView>
             )}
 
-            {/* Painel com detalhes da avaliação */}
+            {/* Detalhes da avaliação, no mesmo formato do modal de anúncio */}
             <Modal
-                visible={painelVisivel}
+                visible={avaliacaoSelecionada !== null}
                 transparent
-                animationType="slide"
-                onRequestClose={fecharPainel}
+                animationType="fade"
+                onRequestClose={() => setAvaliacaoSelecionada(null)}
             >
-                <Pressable
-                    style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' }}
-                    onPress={fecharPainel}
-                >
-                    <Pressable
-                        onPress={() => {}} // evita fechar ao tocar dentro do painel
-                        style={{
-                            marginTop: 60,
-                            marginHorizontal: 16,
-                            backgroundColor: '#fff',
-                            borderRadius: 16,
-                            padding: 20,
-                            shadowColor: '#000',
-                            shadowOpacity: 0.2,
-                            shadowRadius: 10,
-                            shadowOffset: { width: 0, height: 4 },
-                            elevation: 6,
-                        }}
-                    >
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <Text style={{ fontSize: 17, fontWeight: '700', color: '#222', flexShrink: 1 }}>
-                                {avaliacaoSelecionada?.comercioNome}
-                            </Text>
-                            <TouchableOpacity onPress={fecharPainel}>
-                                <Ionicons name="close" size={22} color="gray" />
-                            </TouchableOpacity>
-                        </View>
-
+                <Pressable style={estilos.overlay} onPress={() => setAvaliacaoSelecionada(null)}>
+                    <Pressable style={estilos.modalCard} onPress={(e) => e.stopPropagation()}>
                         {avaliacaoSelecionada && (
                             <>
-                                <Text style={{ fontSize: 12, color: 'gray', marginTop: 4 }}>
-                                    {formatarData(avaliacaoSelecionada.createdAt)}
-                                </Text>
+                                <ScrollView showsVerticalScrollIndicator={false}>
+                                    <Text style={estilos.modalNome}>{avaliacaoSelecionada.comercioNome}</Text>
+                                    <Text style={estilos.modalData}>
+                                        {formatarData(avaliacaoSelecionada.createdAt)}
+                                    </Text>
 
-                                <View style={{ marginTop: 10 }}>
-                                    <Estrelas rating={avaliacaoSelecionada.rating} tamanho={20} />
-                                </View>
+                                    <View style={estilos.modalEstrelas}>
+                                        <Estrelas rating={avaliacaoSelecionada.rating} tamanho={22} />
+                                    </View>
 
-                                <Text style={{ fontSize: 14, color: '#444', marginTop: 14, lineHeight: 20 }}>
-                                    {String(avaliacaoSelecionada.texto)}
-                                </Text>
+                                    <Text style={estilos.modalTexto}>
+                                        {avaliacaoSelecionada.texto
+                                            ? avaliacaoSelecionada.texto
+                                            : 'Sem comentário escrito.'}
+                                    </Text>
+
+                                    {avaliacaoSelecionada.gasto != null && (
+                                        <Text style={estilos.modalGasto}>
+                                            Gasto informado: {formatCurrencyBRL(avaliacaoSelecionada.gasto)}
+                                        </Text>
+                                    )}
+                                </ScrollView>
+
+                                <TouchableOpacity
+                                    style={estilos.modalFechar}
+                                    onPress={() => setAvaliacaoSelecionada(null)}
+                                >
+                                    <Text style={estilos.modalFecharTexto}>Fechar</Text>
+                                </TouchableOpacity>
                             </>
                         )}
                     </Pressable>
                 </Pressable>
             </Modal>
 
-            <Footer onTabChange={onTabChange} activeTab="perfil" 
-            tipoUser='cliente'/>
+            <Footer onTabChange={onTabChange} activeTab="perfil" tipoUser="cliente" />
         </SafeAreaView>
     );
 }
+
+const estilos = StyleSheet.create({
+    centro: {
+        flex: 1,
+        padding: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    lista: {
+        flex: 1,
+    },
+    listaConteudo: {
+        padding: 16,
+        paddingBottom: 24,
+        gap: 12,
+    },
+    titulo: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#241713',
+        marginBottom: 2,
+    },
+    card: {
+        backgroundColor: Cores.branco,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: '#EEE',
+        padding: 14,
+        gap: 8,
+    },
+    cardTopo: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 8,
+    },
+    cardNome: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#241713',
+        flexShrink: 1,
+    },
+    cardData: {
+        fontSize: 11,
+        color: '#8A8A8A',
+    },
+    cardTexto: {
+        fontSize: 13,
+        color: '#444',
+        lineHeight: 19,
+    },
+    vazioTexto: {
+        color: 'gray',
+        textAlign: 'center',
+        lineHeight: 20,
+    },
+    botaoTentar: {
+        marginTop: 12,
+        borderWidth: 1,
+        borderColor: Cores.Principal,
+        borderRadius: 10,
+        paddingVertical: 10,
+        paddingHorizontal: 18,
+    },
+    botaoTentarTexto: {
+        color: Cores.Principal,
+        fontWeight: '700',
+    },
+    overlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalCard: {
+        width: '85%',
+        maxHeight: '80%',
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        padding: 16,
+    },
+    modalNome: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#241713',
+    },
+    modalData: {
+        fontSize: 12,
+        color: '#8A8A8A',
+        marginTop: 4,
+    },
+    modalEstrelas: {
+        marginTop: 10,
+    },
+    modalTexto: {
+        fontSize: 14,
+        color: '#444',
+        lineHeight: 20,
+        marginTop: 14,
+    },
+    modalGasto: {
+        fontSize: 12,
+        color: '#8A8A8A',
+        marginTop: 12,
+    },
+    modalFechar: {
+        marginTop: 16,
+        backgroundColor: Cores.Principal,
+        borderRadius: 8,
+        paddingVertical: 10,
+        alignItems: 'center',
+    },
+    modalFecharTexto: {
+        color: '#fff',
+        fontWeight: 'bold',
+    },
+});

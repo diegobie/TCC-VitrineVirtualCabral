@@ -9,9 +9,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
+import { AntDesign, Feather, FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
 import { styles } from "../../globais/styles";
@@ -42,6 +43,7 @@ export default function TelaAvaliar() {
   const [comentarioTexto, setComentarioTexto] = useState('');
   const [gastoMedio, setGastoMedio] = useState(''); // ← faltava isso
   const [enviando, setEnviando] = useState(false);
+  const [identificar, setIdentificar] = useState(false);
 
   const handleEnviar = async () => {
     const { data: { user }, error } = await supabase.auth.getUser();
@@ -77,6 +79,7 @@ export default function TelaAvaliar() {
         rating: notaSelecionada,
         texto: comentarioTexto,
         gasto: gastoNumero,
+        identificar: identificar,
       });
 
       router.back();
@@ -90,6 +93,7 @@ export default function TelaAvaliar() {
 
   return (
     <SafeAreaView style={styles.safeAreaAvaliar}>
+      <ScrollView>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -118,6 +122,35 @@ export default function TelaAvaliar() {
             multiline
             numberOfLines={5}
           />
+          <Pressable
+            onPress={() => setIdentificar((valor) => !valor)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              marginTop: 16,
+              marginBottom: 18,
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: identificar }}
+          >
+            <Ionicons
+              name={identificar ? "checkbox" : "square-outline"}
+              size={24}
+              color={Cores.Principal}
+            />
+
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: Cores.Principal, fontWeight: "600" }}>
+                Quero me identificar nesta avaliação
+              </Text>
+              <Text style={{ color: "#777", fontSize: 12, marginTop: 3 }}>
+                {identificar
+                  ? "Seu nome será exibido junto ao comentário."
+                  : "Seu nome não será exibido junto ao comentário."}
+              </Text>
+            </View>
+          </Pressable>
           <Text style={styles.labelAvaliar}>Quanto gastou? (R$)</Text>
           <TextInput
             style={styles.inputGastoAvaliar}
@@ -142,7 +175,10 @@ export default function TelaAvaliar() {
             )}
           </TouchableOpacity>
         </View>
+        
       </KeyboardAvoidingView>
+      </ScrollView>
+      
     </SafeAreaView>
   );
 }
